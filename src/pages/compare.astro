@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getVerifiedHubs, getVerifiedModels } from '../lib/data';
+import { CompareView } from '../components/CompareView';
+
+const hubs = getVerifiedHubs();
+const models = getVerifiedModels();
+---
+
+<BaseLayout
+  title="나란히 비교"
+  description="최대 4개 허브·모델을 수수료·단가·한도 항목별로 나란히 비교"
+  currentPath="/compare"
+>
+  <div class="space-y-5">
+    <div>
+      <h1 class="display-h1 text-3xl sm:text-4xl text-[#1A1919]">나란히 비교</h1>
+      <p class="mt-2 text-sm text-[#1A1919]/65 max-w-2xl leading-relaxed">
+        최대 4개의 허브 또는 모델을 선택해 마크업·수수료·한도·단가를 항목별로 비교합니다.
+        디렉토리 카드의 &lsquo;비교&rsquo; 버튼에서 선택한 항목이 자동으로 연결됩니다.
+      </p>
+    </div>
+    <CompareView client:load hubs={hubs} models={models} />
+  </div>
+</BaseLayout>

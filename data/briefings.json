@@ -1,0 +1,107 @@
+[
+  {
+    "id": "brief-2026-12-09-muse-ember-price",
+    "date": "2026-12-09",
+    "detectedAt": "2026-12-09T00:05:12Z",
+    "type": "new-model",
+    "severity": "signal",
+    "title": "Meta Muse Ember 1.1 공식 카탈로그 편입 ($0.07 / $0.35 per 1M)",
+    "summary": "입력 1M 토큰당 $0.07·출력 $0.35의 초저비용 코딩·텍스트 모델 Meta Muse Ember 1.1이 OrcaRouter, OpenRouter, OpenCode Console에 0% 마크업으로 동시 등재되었습니다.",
+    "relatedHubIds": ["orcarouter", "openrouter", "opencode", "groq"],
+    "relatedModelIds": ["meta-muse-ember-1.1"],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": null,
+      "after": "$0.07 / $0.35"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://ai.meta.com",
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-07-glm-53-flash-drop",
+    "date": "2026-12-07",
+    "detectedAt": "2026-12-07T00:03:44Z",
+    "type": "price-drop",
+    "severity": "signal",
+    "title": "Z.ai GLM 5.3 Flash 공식 출력 단가 23% 인하 및 캐시 단가 $0.04 적용",
+    "summary": "Z.ai 공식 API 가격표 갱신에 따라 GLM 5.3 Flash의 출력 단가가 $0.65에서 $0.50/1M로 인하되었으며, OrcaRouter 및 OpenRouter 경유가에도 즉시 동일 단가가 반영되었습니다.",
+    "relatedHubIds": ["orcarouter", "openrouter", "opencode"],
+    "relatedModelIds": ["glm-5.3-flash"],
+    "metricsDelta": {
+      "label": "Output 1M 단가",
+      "before": "$0.65 / 1M",
+      "after": "$0.50 / 1M (-23.1%)"
+    },
+    "verifiedBy": "tier2-llm-doc",
+    "sourceUrls": [
+      "https://docs.z.ai",
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-04-openrouter-rpd-policy",
+    "date": "2026-12-04",
+    "detectedAt": "2026-12-04T00:04:19Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "OpenRouter 누적 $10 크레딧 해금 정책 유지 및 BYOK 월 1M 무료 요청 확인",
+    "summary": "OpenRouter 공식 Limits 문서 검증 결과, 누적 $10 충전 계정의 `:free` 모델 일일 1,000 RPD 한도와 외부 키(BYOK) 연동 시 월 1,000,000건 수수료 면제 정책이 정상 유지되고 있습니다.",
+    "relatedHubIds": ["openrouter"],
+    "relatedModelIds": [],
+    "metricsDelta": {
+      "label": ":free 일일 요청 한도",
+      "before": "50 RPD (미충전)",
+      "after": "1,000 RPD ($10 누적 충전 시)"
+    },
+    "verifiedBy": "tier2-llm-doc",
+    "sourceUrls": [
+      "https://openrouter.ai/docs/api-reference/limits",
+      "https://openrouter.ai/docs/faq"
+    ]
+  },
+  {
+    "id": "brief-2026-11-29-cohere-transcribe-nano",
+    "date": "2026-11-29",
+    "detectedAt": "2026-11-29T00:06:02Z",
+    "type": "new-model",
+    "severity": "info",
+    "title": "Cohere Transcribe 2.0 & Transcribe Nano 음성 STT 라인업 추가",
+    "summary": "실시간 보이스 에이전트용 초저가 STT 모델 Cohere Transcribe Nano($0.12/$0.30)와 화자 분리 특화 Transcribe 2.0이 음성 카탈로그에 편입되었습니다.",
+    "relatedHubIds": ["orcarouter", "openrouter", "cloudflare-workers-ai"],
+    "relatedModelIds": ["cohere-transcribe-2.0", "cohere-transcribe-nano"],
+    "metricsDelta": {
+      "label": "Transcribe Nano 단가",
+      "before": null,
+      "after": "$0.12 / $0.30 per 1M"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://docs.cohere.com",
+      "https://cohere.com/pricing"
+    ]
+  },
+  {
+    "id": "brief-2026-11-22-github-models-sunset",
+    "date": "2026-11-22",
+    "detectedAt": "2026-11-22T00:02:50Z",
+    "type": "deprecation",
+    "severity": "caution",
+    "title": "GitHub Models 레거시 무료 프로토타이핑 엔드포인트 종료 상태(Retired) 전환",
+    "summary": "구 무료 프로토타이핑 엔드포인트의 단계적 종료와 조직 과금 전환이 공식 문서에서 확인되어 허브 상태를 retired로 분류하고 0% 마크업 라우터 마이그레이션 가이드를 연결했습니다.",
+    "relatedHubIds": ["github-models", "orcarouter", "openrouter"],
+    "relatedModelIds": [],
+    "metricsDelta": {
+      "label": "허브 운영 상태",
+      "before": "active (무료 프로토타이핑)",
+      "after": "retired (유료 전환·엄격 제한)"
+    },
+    "verifiedBy": "seed-audit",
+    "sourceUrls": [
+      "https://docs.github.com/en/github-models",
+      "https://github.blog/changelog/"
+    ]
+  }
+]

@@ -1,0 +1,4 @@
+# ValueRate AI — Cloudflare Pages project (Direct Upload via GitHub Actions)
+name = "valuerate-ai"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-06-01"

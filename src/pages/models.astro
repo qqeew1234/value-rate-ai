@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getVerifiedHubs, getVerifiedModels } from '../lib/data';
+import { ModelsCatalog } from '../components/ModelsCatalog';
+
+const hubs = getVerifiedHubs();
+const models = getVerifiedModels();
+---
+
+<BaseLayout
+  title="가성비 AI 모델 카탈로그"
+  description="제조사 공식 원가 vs OrcaRouter·OpenRouter·OpenCode 경유가를 비교하는 가성비 AI 모델 카탈로그"
+  currentPath="/models"
+>
+  <div class="space-y-5">
+    <div>
+      <h1 class="display-h1 text-3xl sm:text-4xl text-[#1A1919]">가성비 AI 모델 카탈로그</h1>
+      <p class="mt-2 text-sm text-[#1A1919]/65 max-w-2xl leading-relaxed">
+        제조사 공식 원가와 주요 허브(OrcaRouter · OpenRouter · OpenCode) 경유가를 나란히 표기합니다.
+        모든 단가는 1M(백만) 토큰 USD(입력 / 출력) 기준이며 구매 가능 허브 배지로 상세 드로어에 연결됩니다.
+      </p>
+    </div>
+    <ModelsCatalog client:load models={models} hubs={hubs} />
+  </div>
+</BaseLayout>

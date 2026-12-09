@@ -1,0 +1,63 @@
+name: Deploy to Cloudflare Pages
+
+# GitHub Actions → Cloudflare Pages 자동 배포
+# - main 푸시(사람/봇 커밋 모두) 시 빌드 후 Pages에 production 배포
+# - daily-sync 봇의 GITHUB_TOKEN 푸시는 푸시 이벤트를 트리거하지 않으므로
+#   daily-sync 워크플로가 workflow_dispatch로 이 워크플로를 명시 호출한다.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate data (Zod + 1st-party whitelist)
+        run: npm run validate:data
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Notice — Cloudflare token not configured
+        if: env.HAS_CF_TOKEN != 'true'
+        run: |
+          echo "::warning::CLOUDFLARE_API_TOKEN secret이 없어 배포를 건너뜁니다."
+          echo "설정 방법:"
+          echo "  1) https://dash.cloudflare.com/profile/api-tokens 에서 Pages 배포용 토큰 생성 (Account · Cloudflare Pages · Edit)"
+          echo "  2) gh secret set CLOUDFLARE_API_TOKEN"
+          echo "  3) gh variable set CLOUDFLARE_ACCOUNT_ID --body <account-id>"
+
+      - name: Deploy to Cloudflare Pages
+        if: env.HAS_CF_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy dist --project-name=valuerate-ai --branch=main --commit-dirty=true

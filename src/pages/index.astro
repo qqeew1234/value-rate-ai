@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getVerifiedBriefings, getVerifiedHubs, getVerifiedModels, getHubKpis } from '../lib/data';
+import { formatUtcTimestamp, HUB_CATEGORY_LABELS } from '../lib/format';
+import { CostCalculator } from '../components/CostCalculator';
+
+const hubs = getVerifiedHubs();
+const models = getVerifiedModels();
+const briefings = getVerifiedBriefings();
+const kpis = getHubKpis(hubs);
+const zeroMarkupHubs = hubs.filter((h) => h.status === 'active' && h.attributes.zeroMarkup);
+const cheapestModels = [...models]
+  .filter((m) => m.officialPricing.inputPer1M !== null)
+  .sort((a, b) => (a.officialPricing.inputPer1M ?? 9) - (b.officialPricing.inputPer1M ?? 9))
+  .slice(0, 4);
+const recentBriefings = briefings.slice(0, 3);
+---
+
+<BaseLayout title="검증된 저비용 AI 허브 · 가성비 모델 디렉토리" currentPath="/">
+  <div class="space-y-8">
+    <!-- Hero: Carbon Ledger Block -->
+    <section class="rounded-[12px] bg-[#1A1919] text-[#FDFDFC] p-6 sm:p-10 space-y-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-[#E4F222] px-3 py-1 tnum text-[11px] font-semibold text-[#1A1919]">1ST-PARTY VERIFIED LEDGER</span>
+        <span class="tnum text-xs uppercase tracking-wider text-white/60">Daily 00:00 UTC auto-sync</span>
+      </div>
+      <h1 class="display-h1 text-4xl sm:text-5xl max-w-3xl">
+        검증된 저비용 AI 허브와<br />
+        <span class="two-tone-muted">가성비 모델을 원가 기준으로 비교합니다.</span>
+      </h1>
+      <p class="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed">
+        무료 한도에만 의존하지 않고, 공식 API·공식 문서 화이트리스트로만 검증한
+        라우터·게이트웨이·코딩 에이전트와 모델의 마크업·충전 수수료·한도를
+        매일 자동으로 추적합니다. 확인되지 않은 수치는 추측 없이 <span class="tnum text-[#E4F222]">null</span>로 표기합니다.
+      </p>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+        <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
+          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">활성 허브</span>
+          <span class="tnum text-3xl font-normal">{kpis.activeCount}</span>
+          <span class="text-xs text-white/55 block mt-1">전체 {kpis.totalCount}개 중 검증 활성</span>
+        </div>
+        <div class="rounded-[12px] bg-[#E4F222] text-[#1A1919] p-4">
+          <span class="tnum text-[11px] uppercase tracking-wider font-medium block">마크업 0% 허브</span>
+          <span class="tnum text-3xl font-medium">{kpis.zeroMarkupCount}</span>
+          <span class="text-xs block mt-1 opacity-75">원가 패스스루 라우터·하네스</span>
+        </div>
+        <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
+          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">가성비 모델</span>
+          <span class="tnum text-3xl font-normal">{models.filter((m) => m.status === 'active').length}</span>
+          <span class="text-xs text-white/55 block mt-1">텍스트·음성·이미지/비디오</span>
+        </div>
+        <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
+          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">마지막 자동 검증</span>
+          <span class="tnum text-sm font-normal block pt-2">{formatUtcTimestamp(kpis.latestVerifiedAt)}</span>
+          <span class="text-xs text-white/55 block mt-1">GitHub Actions 일일 동기화</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 pt-2">
+        <a href="/hubs" class="rounded-[8px] bg-[#E4F222] px-4 py-2.5 text-sm font-semibold text-[#1A1919] hover:bg-[#D9E815]">허브 디렉토리 탐색</a>
+        <a href="/models" class="rounded-[8px] bg-white/10 px-4 py-2.5 text-sm text-[#FDFDFC] hover:bg-white/15 border border-white/15">가성비 모델 카탈로그</a>
+        <a href="/calculator" class="rounded-[8px] bg-white/10 px-4 py-2.5 text-sm text-[#FDFDFC] hover:bg-white/15 border border-white/15">월간 비용 계산기</a>
+      </div>
+    </section>
+
+    <!-- Zero-markup hubs strip -->
+    <section aria-label="마크업 0% 허브" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">마크업 0% · 원가 패스스루 허브</h2>
+        <a href="/hubs" class="tnum text-xs text-[#1A1919]/65 underline underline-offset-4 hover:text-[#1A1919]">전체 허브 보기 →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {zeroMarkupHubs.slice(0, 6).map((hub) => (
+          <a href={`/hubs?open=${hub.id}`} class="hub-card p-4 block space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="ledger-label">{HUB_CATEGORY_LABELS[hub.category]}</span>
+              <span class="rounded-full bg-[#E4F222] px-2 py-0.5 tnum text-[10px] font-semibold text-[#1A1919]">0% MARKUP</span>
+            </div>
+            <h3 class="text-base font-normal text-[#1A1919]">{hub.name}</h3>
+            <p class="text-xs text-[#1A1919]/65 leading-relaxed line-clamp-2">{hub.tagline}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Cheapest models -->
+    <section aria-label="최저가 가성비 모델" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">입력 단가 최저 가성비 모델</h2>
+        <a href="/models" class="tnum text-xs text-[#1A1919]/65 underline underline-offset-4 hover:text-[#1A1919]">전체 모델 보기 →</a>
+      </div>
+      <div class="surface-frame divide-y divide-[#E4E1DA]">
+        {cheapestModels.map((model, i) => (
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class:list={['inline-flex h-6 w-6 items-center justify-center rounded-full tnum text-xs shrink-0', i === 0 ? 'bg-[#E4F222] font-semibold text-[#1A1919] ring-1 ring-[#1A1919]' : 'bg-[#F3F1EE] text-[#1A1919]/70']}>{i + 1}</span>
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-[#1A1919] truncate">{model.name} <span class="tnum text-[11px] font-normal text-[#1A1919]/50">{model.provider}</span></p>
+                <p class="text-xs text-[#1A1919]/60 truncate">{model.summary}</p>
+              </div>
+            </div>
+            <span class="rounded-[8px] bg-[#1A1919] px-3 py-1.5 tnum text-xs text-[#FDFDFC] shrink-0">
+              ${model.officialPricing.inputPer1M?.toFixed(2)} / ${model.officialPricing.outputPer1M?.toFixed(2)} <span class="text-white/50">per 1M</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Calculator preview -->
+    <section aria-label="월간 비용 계산기 미리보기" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">월간 예상 비용 계산기 (미리보기)</h2>
+        <a href="/calculator" class="tnum text-xs text-[#1A1919]/65 underline underline-offset-4 hover:text-[#1A1919]">전체 계산기 열기 →</a>
+      </div>
+      <CostCalculator client:load models={models} hubs={hubs} compactPreview={true} />
+    </section>
+
+    <!-- Recent briefings -->
+    <section aria-label="최근 자동 브리핑" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">최근 자동 브리핑</h2>
+        <a href="/briefings" class="tnum text-xs text-[#1A1919]/65 underline underline-offset-4 hover:text-[#1A1919]">브리핑 로그 전체 →</a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {recentBriefings.map((b) => (
+          <a href="/briefings" class="hub-card p-4 block space-y-2">
+            <span class="tnum text-[11px] text-[#1A1919]/55">{b.date} · {b.type}</span>
+            <h3 class="text-sm font-medium leading-snug text-[#1A1919]">{b.title}</h3>
+            <p class="text-xs text-[#1A1919]/65 leading-relaxed line-clamp-3">{b.summary}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

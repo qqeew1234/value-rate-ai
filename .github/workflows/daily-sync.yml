@@ -1,0 +1,104 @@
+name: Daily Sync (1st-party pricing ledger)
+
+on:
+  schedule:
+    # 매일 00:00 UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '데이터를 쓰지 않고 리포트만 생성'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: daily-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate current datasets (Zod + whitelist)
+        run: npm run validate:data
+
+      - name: Run Tier1/Tier2 sync
+        id: sync
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            npm run sync:dry-run
+          else
+            npm run sync
+          fi
+
+      # 이상치 가드: 가격 50% 급변 / 30% 동시 변경 / retired 전환 시 자동 커밋 대신 PR 생성
+      - name: Create review PR when anomaly gate triggers
+        if: steps.sync.outputs.requires_review == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: bot/daily-sync-review
+          delete-branch: true
+          title: '⚠️ [Sync Review] 일일 동기화 이상치 감지 — 수동 확인 필요'
+          body: |
+            일일 동기화 이상치 가드가 발동했습니다. 자동 커밋을 중단하고 변경 내역을 PR로 올렸습니다.
+
+            - 리포트: `reports/sync-report.json` (원문 URL 포함)
+            - 사유: PRICE_JUMP / MASS_CHANGE(30%) / RETIRED_TRANSITION 중 하나 이상
+
+            확인 후 Merge하면 다음 배포에 반영됩니다.
+          commit-message: 'chore(sync): anomaly review snapshot'
+
+      - name: Commit data updates (normal path)
+        if: steps.sync.outputs.requires_review != 'true' && inputs.dry_run != true
+        run: |
+          if git diff --quiet -- data/; then
+            echo "변경 없음 — 커밋 생략"
+            exit 0
+          fi
+          git config user.name "valuerate-bot"
+          git config user.email "valuerate-bot@users.noreply.github.com"
+          git add data/hubs.json data/models.json data/briefings.json
+          git commit -m "chore(data): daily 1st-party sync $(date -u +%Y-%m-%d)"
+          git push
+
+      # GITHUB_TOKEN 푸시는 push 이벤트를 트리거하지 않으므로 배포를 명시 호출
+      - name: Trigger Cloudflare Pages deploy
+        if: steps.sync.outputs.requires_review != 'true' && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-cloudflare.yml --ref main
+
+      - name: Open issue on repeated source failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const today = new Date().toISOString().slice(0, 10);
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[Sync Alert] 일일 동기화 실패 ${today} — 실패 격리로 기존 데이터 유지됨`,
+              body: 'daily-sync 워크플로가 실패했습니다. reports/sync-report.json 과 failures 로그를 확인하세요. 3일 연속 실패 시 수동 개입이 필요합니다.',
+              labels: ['sync-alert'],
+            });

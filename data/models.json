@@ -1,0 +1,674 @@
+[
+  {
+    "id": "meta-muse-ember-1.1",
+    "apiModelId": "meta-llama/muse-ember-1.1",
+    "name": "Meta Muse Ember 1.1",
+    "provider": "Meta AI",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 262144,
+    "maxOutputTokens": 32768,
+    "officialPricing": {
+      "inputPer1M": 0.07,
+      "outputPer1M": 0.35,
+      "cachedInputPer1M": null,
+      "unitNote": "1M 토큰 기준 제조사 권장 서빙 원가"
+    },
+    "hubPricing": [
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.07,
+        "outputPer1M": 0.35,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업 · 충전 수수료 없음"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.07,
+        "outputPer1M": 0.35,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": "토큰 마크업 0% (:free 변형 1,000 RPD 지원)"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": 0.07,
+        "outputPer1M": 0.35,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "OpenCode Console 패스스루"
+      },
+      {
+        "hubId": "groq",
+        "inputPer1M": 0.07,
+        "outputPer1M": 0.35,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": "LPU 고속 추론 지원"
+      }
+    ],
+    "highlights": ["$0.07 초저가 입력", "고속 서브에이전트 루프", "256K Context"],
+    "summary": "대량 파일 탐색·테스트 코드 생성·병렬 서브에이전트 작업에 최적화된 Meta의 초경량 고효율 코딩·텍스트 모델.",
+    "sourceUrls": [
+      "https://ai.meta.com",
+      "https://huggingface.co/meta-llama",
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "glm-5.3-flash",
+    "apiModelId": "z-ai/glm-5.3-flash",
+    "name": "GLM 5.3 Flash",
+    "provider": "Z.ai",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 200000,
+    "maxOutputTokens": 65536,
+    "officialPricing": {
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.5,
+      "cachedInputPer1M": 0.04,
+      "unitNote": "1M 토큰 기준 공식 API 단가"
+    },
+    "hubPricing": [
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.5,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업 원가 직결"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.5,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": "토큰 마크업 0% · 충전 수수료 별도"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.5,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "OpenCode Go 및 Console 공식 지원"
+      },
+      {
+        "hubId": "kilo-code",
+        "inputPer1M": 0.1575,
+        "outputPer1M": 0.525,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "원가 +5% 투명 반영"
+      }
+    ],
+    "highlights": ["SWE 에이전트 특화", "캐시 $0.04/1M", "Tool Use 안정성"],
+    "summary": "에이전틱 멀티스텝 도구 호출과 프론트엔드/백엔드 실무 패치 작성에서 가격 대비 최고 수준의 성공률을 제공하는 Z.ai의 주력 경량 모델.",
+    "sourceUrls": [
+      "https://docs.z.ai",
+      "https://openrouter.ai/api/v1/models",
+      "https://opencode.ai/docs/zen"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "glm-5.4-economy",
+    "apiModelId": "z-ai/glm-5.4-economy",
+    "name": "GLM 5.4 Economy",
+    "provider": "Z.ai",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 262144,
+    "maxOutputTokens": 65536,
+    "officialPricing": {
+      "inputPer1M": 1.05,
+      "outputPer1M": 3.3,
+      "cachedInputPer1M": 0.25,
+      "unitNote": "프론티어 추론 모델의 이코노미 서빙 티어"
+    },
+    "hubPricing": [
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 1.05,
+        "outputPer1M": 3.3,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 1.05,
+        "outputPer1M": 3.3,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0%"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": 1.05,
+        "outputPer1M": 3.3,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "복잡 아키텍처 리팩터링 추천 모델"
+      },
+      {
+        "hubId": "kilo-code",
+        "inputPer1M": 1.1025,
+        "outputPer1M": 3.465,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "원가 +5%"
+      }
+    ],
+    "highlights": ["프론티어급 심층 추론", "고가 모델 대비 75% 절감", "256K Context"],
+    "summary": "고가 플래그십 모델($5/$15급)이 필요한 대규모 리팩터링과 아키텍처 설계를 1/4 비용으로 대체하는 Z.ai의 고성능 이코노미 티어.",
+    "sourceUrls": [
+      "https://docs.z.ai",
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "qwen3.8-flash",
+    "apiModelId": "qwen/qwen3.8-flash",
+    "name": "Qwen3.8 Flash",
+    "provider": "Qwen",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 262144,
+    "maxOutputTokens": 32768,
+    "officialPricing": {
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.47,
+      "cachedInputPer1M": 0.03,
+      "unitNote": "1M 토큰 기준 공식 API 단가"
+    },
+    "hubPricing": [
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.47,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.47,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": ":free 엔드포인트 병행 제공"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.47,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "OpenCode Console 원가 제공"
+      },
+      {
+        "hubId": "cerebras",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.47,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": "2,200+ tok/s 초고속 디코딩"
+      },
+      {
+        "hubId": "groq",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.47,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": "LPU 저지연 서빙"
+      }
+    ],
+    "highlights": ["다국어·TypeScript 강점", "초고속 하이브리드 Thinking", "256K Context"],
+    "summary": "사고(Thinking) 예산 온디맨드 제어와 다국어·풀스택 TypeScript 코드 생성 능력이 뛰어난 Qwen3.8 시리즈의 가성비 주력 모델.",
+    "sourceUrls": [
+      "https://qwen.ai",
+      "https://huggingface.co/Qwen",
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "deepseek-v4.1-flash",
+    "apiModelId": "deepseek/deepseek-v4.1-flash",
+    "name": "DeepSeek V4.1 Flash",
+    "provider": "DeepSeek",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 262144,
+    "maxOutputTokens": 65536,
+    "officialPricing": {
+      "inputPer1M": 0.3,
+      "outputPer1M": 1.2,
+      "cachedInputPer1M": 0.06,
+      "unitNote": "공식 Context Caching 히트 시 입력 $0.06/1M"
+    },
+    "hubPricing": [
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.3,
+        "outputPer1M": 1.2,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "ZDR 미국/유럽 노드 라우팅 · 0% 마크업"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.3,
+        "outputPer1M": 1.2,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "ZDR 프로바이더 고정 가능"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": 0.3,
+        "outputPer1M": 1.2,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "OpenCode Console 공식 검증 모델"
+      },
+      {
+        "hubId": "sambanova",
+        "inputPer1M": 0.3,
+        "outputPer1M": 1.2,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": "RDU 풀 정밀도 고속 서빙"
+      },
+      {
+        "hubId": "kilo-code",
+        "inputPer1M": 0.315,
+        "outputPer1M": 1.26,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "원가 +5%"
+      }
+    ],
+    "highlights": ["알고리즘·디버깅 강점", "캐시 히트 80% 절감", "64K Output"],
+    "summary": "복잡한 버그 원인 역추적과 백엔드 시스템 코딩에서 탁월한 정확도를 발휘하는 DeepSeek V4.1 경량 고속 추론 모델.",
+    "sourceUrls": [
+      "https://api-docs.deepseek.com/quick_start/pricing",
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "minimax-m4",
+    "apiModelId": "minimax/minimax-m4",
+    "name": "MiniMax M4",
+    "provider": "MiniMax",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 65536,
+    "officialPricing": {
+      "inputPer1M": 0.8,
+      "outputPer1M": 3.1,
+      "cachedInputPer1M": 0.16,
+      "unitNote": "1M 초장문 컨텍스트 단일 단가"
+    },
+    "hubPricing": [
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.8,
+        "outputPer1M": 3.1,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.8,
+        "outputPer1M": 3.1,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0%"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": 0.8,
+        "outputPer1M": 3.1,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "OpenCode Go 및 Console 지원"
+      },
+      {
+        "hubId": "kilo-code",
+        "inputPer1M": 0.84,
+        "outputPer1M": 3.255,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "원가 +5%"
+      }
+    ],
+    "highlights": ["1M 초장문 컨텍스트", "모노레포 전체 분석", "장기 에이전트 실행"],
+    "summary": "100만 토큰 컨텍스트에서도 장문 할증 없이 일정한 단가를 유지해 대형 모노레포 전체 파악과 장기 자율 에이전트 세션에 유리한 모델.",
+    "sourceUrls": [
+      "https://platform.minimax.io",
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "orcacyber-qwen4-35b",
+    "apiModelId": "orcacyber/qwen4-35b",
+    "name": "OrcaCyber Qwen4 35B",
+    "provider": "OrcaCyber",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 131072,
+    "maxOutputTokens": 32768,
+    "officialPricing": {
+      "inputPer1M": 0.18,
+      "outputPer1M": 1.08,
+      "cachedInputPer1M": null,
+      "unitNote": "OrcaCyber 전용 커널 최적화 서빙 원가"
+    },
+    "hubPricing": [
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.18,
+        "outputPer1M": 1.08,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": "1차 공식 호스팅 · 0% 마크업"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.18,
+        "outputPer1M": 1.08,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "OrcaCyber 업스트림 연동"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": null,
+        "outputPer1M": null,
+        "freeTierAvailable": false,
+        "available": false,
+        "note": "BYOK(OrcaRouter 프로바이더) 경유로 연동 가능"
+      }
+    ],
+    "highlights": ["보안·코드 감사 특화", "35B 밀집 추론 효율", "ZDR 기본 적용"],
+    "summary": "코드 취약점 점검, 정적/동적 패치 생성 및 CLI 에이전트 루프에 맞춰 튜닝된 OrcaCyber의 35B 고밀도 가성비 모델.",
+    "sourceUrls": [
+      "https://orcacyber.com",
+      "https://orcarouter.ai"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "gemini-3.5-flash-lite",
+    "apiModelId": "google/gemini-3.5-flash-lite",
+    "name": "Gemini 3.5 Flash-Lite",
+    "provider": "Google DeepMind",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 1000000,
+    "maxOutputTokens": 65536,
+    "officialPricing": {
+      "inputPer1M": 0.1,
+      "outputPer1M": 0.4,
+      "cachedInputPer1M": 0.025,
+      "unitNote": "Google AI Studio 공식 Tier 1 단가 (무료 티어 별도 제공)"
+    },
+    "hubPricing": [
+      {
+        "hubId": "google-ai-studio",
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.4,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": "제조사 직결 0% 마크업 · 무료 티어 제공"
+      },
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.4,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.4,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0%"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.4,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "OpenCode Console 지원"
+      }
+    ],
+    "highlights": ["1M Context 초저가", "Structured Output 최적화", "무료 티어 지원"],
+    "summary": "100만 토큰 멀티모달 입력과 JSON 스키마 구조화 추출 파이프라인을 가장 저렴하게 자동화할 수 있는 Google DeepMind의 고처리량 경량 모델.",
+    "sourceUrls": [
+      "https://ai.google.dev/gemini-api/docs/pricing",
+      "https://aistudio.google.com"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "cohere-transcribe-2.0",
+    "apiModelId": "cohere/transcribe-2.0",
+    "name": "Cohere Transcribe 2.0",
+    "provider": "Cohere",
+    "modality": "audio-stt-tts",
+    "status": "active",
+    "contextWindow": 131072,
+    "maxOutputTokens": 16384,
+    "officialPricing": {
+      "inputPer1M": 0.45,
+      "outputPer1M": 0.9,
+      "cachedInputPer1M": null,
+      "unitNote": "오디오·텍스트 토큰 환산 기준 공식 단가"
+    },
+    "hubPricing": [
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.45,
+        "outputPer1M": 0.9,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업 STT 라우팅"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.45,
+        "outputPer1M": 0.9,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "멀티모달 오디오 입력 지원"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": null,
+        "outputPer1M": null,
+        "freeTierAvailable": false,
+        "available": false,
+        "note": "음성 전용 모델 미지원"
+      }
+    ],
+    "highlights": ["다국어 화자 분리 STT", "전문 기술 용어 인식", "저지연 스트리밍"],
+    "summary": "다국어 회의록 전사, 화자 분리(Diarization) 및 개발 기술 용어 정확도를 강화한 Cohere의 엔터프라이즈급 가성비 음성 인식(STT) 모델.",
+    "sourceUrls": [
+      "https://docs.cohere.com",
+      "https://cohere.com/pricing"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "cohere-transcribe-nano",
+    "apiModelId": "cohere/transcribe-nano",
+    "name": "Cohere Transcribe Nano",
+    "provider": "Cohere",
+    "modality": "audio-stt-tts",
+    "status": "active",
+    "contextWindow": 65536,
+    "maxOutputTokens": 8192,
+    "officialPricing": {
+      "inputPer1M": 0.12,
+      "outputPer1M": 0.3,
+      "cachedInputPer1M": null,
+      "unitNote": "초경량 실시간 보이스 에이전트용 오디오 토큰 단가"
+    },
+    "hubPricing": [
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.12,
+        "outputPer1M": 0.3,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.12,
+        "outputPer1M": 0.3,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0%"
+      },
+      {
+        "hubId": "cloudflare-workers-ai",
+        "inputPer1M": 0.12,
+        "outputPer1M": 0.3,
+        "freeTierAvailable": true,
+        "available": true,
+        "note": "일 10K Neurons 무료 한도 내 호출 가능"
+      }
+    ],
+    "highlights": ["실시간 음성 명령 STT", "$0.12 초저비용", "엣지 저지연"],
+    "summary": "음성 코딩 입력, 고객 응대 보이스 봇 및 대량 오디오 배치 인덱싱 비용을 획기적으로 낮춘 초경량 STT 모델.",
+    "sourceUrls": [
+      "https://docs.cohere.com",
+      "https://cohere.com/pricing"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "nano-banana-3",
+    "apiModelId": "google/nano-banana-3",
+    "name": "Nano Banana 3",
+    "provider": "Google DeepMind",
+    "modality": "image-video",
+    "status": "active",
+    "contextWindow": 131072,
+    "maxOutputTokens": 32768,
+    "officialPricing": {
+      "inputPer1M": 0.25,
+      "outputPer1M": 1.5,
+      "cachedInputPer1M": null,
+      "unitNote": "텍스트·레퍼런스 이미지 입력 및 이미지 생성 출력 토큰 환산 단가"
+    },
+    "hubPricing": [
+      {
+        "hubId": "google-ai-studio",
+        "inputPer1M": 0.25,
+        "outputPer1M": 1.5,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "AI Studio Tier 1 직결 원가"
+      },
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.25,
+        "outputPer1M": 1.5,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업 멀티모달 라우팅"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.25,
+        "outputPer1M": 1.5,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0%"
+      },
+      {
+        "hubId": "opencode",
+        "inputPer1M": null,
+        "outputPer1M": null,
+        "freeTierAvailable": false,
+        "available": false,
+        "note": "이미지 생성 전용 출력 미지원"
+      }
+    ],
+    "highlights": ["대화형 이미지 생성·편집", "타이포그래피 정확도", "다중 레퍼런스 합성"],
+    "summary": "UI 목업, 마케팅 에셋 생성 및 멀티턴 자연어 이미지 부분 편집을 낮은 토큰 단가로 처리하는 Google DeepMind의 차세대 고효율 이미지 모델.",
+    "sourceUrls": [
+      "https://ai.google.dev/gemini-api/docs/image-generation",
+      "https://ai.google.dev/gemini-api/docs/pricing",
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  },
+  {
+    "id": "gemini-omni-1.2-flash",
+    "apiModelId": "google/gemini-omni-1.2-flash",
+    "name": "Gemini Omni 1.2 Flash",
+    "provider": "Google DeepMind",
+    "modality": "image-video",
+    "status": "active",
+    "contextWindow": 131072,
+    "maxOutputTokens": 32768,
+    "officialPricing": {
+      "inputPer1M": 0.35,
+      "outputPer1M": 2.4,
+      "cachedInputPer1M": null,
+      "unitNote": "3~15초 비디오 생성·편집 및 키프레임 전환 토큰 환산 단가"
+    },
+    "hubPricing": [
+      {
+        "hubId": "google-ai-studio",
+        "inputPer1M": 0.35,
+        "outputPer1M": 2.4,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "AI Studio 공식 Interactions API 직결"
+      },
+      {
+        "hubId": "orcarouter",
+        "inputPer1M": 0.35,
+        "outputPer1M": 2.4,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "0% 마크업"
+      },
+      {
+        "hubId": "openrouter",
+        "inputPer1M": null,
+        "outputPer1M": null,
+        "freeTierAvailable": false,
+        "available": false,
+        "note": "비디오 출력 엔드포인트 미등재"
+      }
+    ],
+    "highlights": ["3s–15s 비디오 생성·편집", "첫/끝 프레임 전환", "오디오 동시 합성"],
+    "summary": "레퍼런스 이미지 최대 6장 결합과 첫·끝 프레임 비디오 전환, 사운드 재생성을 저비용 Flash 티어로 제공하는 생성형 비디오 모델.",
+    "sourceUrls": [
+      "https://ai.google.dev/gemini-api/docs/pricing",
+      "https://aistudio.google.com"
+    ],
+    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+  }
+]

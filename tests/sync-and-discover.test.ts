@@ -1,0 +1,212 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+  HubsDatasetSchema,
+  ModelsDatasetSchema,
+  BriefingsDatasetSchema,
+  type Model,
+} from '../shared/schema.ts';
+import {
+  parseOpenRouterModels,
+  meetsAutoAddCriteria,
+  detectPriceJumps,
+  evaluateReviewGate,
+  runSync,
+} from '../scripts/sync.ts';
+import {
+  parseGithubSearch,
+  extractGithubReposFromHtml,
+  runDiscover,
+} from '../scripts/discover.ts';
+
+const hubs = HubsDatasetSchema.parse(
+  JSON.parse(readFileSync(resolve(process.cwd(), 'data/hubs.json'), 'utf-8'))
+);
+const models = ModelsDatasetSchema.parse(
+  JSON.parse(readFileSync(resolve(process.cwd(), 'data/models.json'), 'utf-8'))
+);
+const briefings = BriefingsDatasetSchema.parse(
+  JSON.parse(readFileSync(resolve(process.cwd(), 'data/briefings.json'), 'utf-8'))
+);
+
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+
+describe('openrouter parsing & auto-add criteria', () => {
+  it('converts per-token USD strings to per-1M rates', () => {
+    const parsed = parseOpenRouterModels({
+      data: [
+        {
+          id: 'z-ai/glm-5.3-flash',
+          name: 'GLM 5.3 Flash',
+          context_length: 200000,
+          pricing: { prompt: '0.00000015', completion: '0.0000005' },
+          architecture: { modality: 'text->text' },
+        },
+      ],
+    });
+    assert.equal(parsed.length, 1);
+    assert.equal(parsed[0].inputPer1M, 0.15);
+    assert.equal(parsed[0].outputPer1M, 0.5);
+  });
+
+  it('auto-adds major providers and <= $1 input models, rejects expensive unknown', () => {
+    assert.equal(
+      meetsAutoAddCriteria({
+        apiModelId: 'acme/tiny',
+        name: 'Tiny',
+        provider: 'acme',
+        contextWindow: null,
+        inputPer1M: 0.2,
+        outputPer1M: 0.4,
+        modality: 'text-coding',
+      }),
+      true
+    );
+    assert.equal(
+      meetsAutoAddCriteria({
+        apiModelId: 'acme/pricey',
+        name: 'Pricey',
+        provider: 'acme',
+        contextWindow: null,
+        inputPer1M: 9,
+        outputPer1M: 30,
+        modality: 'text-coding',
+      }),
+      false
+    );
+    assert.equal(
+      meetsAutoAddCriteria({
+        apiModelId: 'google/gemini-x',
+        name: 'Gemini X',
+        provider: 'google',
+        contextWindow: null,
+        inputPer1M: 9,
+        outputPer1M: 30,
+        modality: 'text-coding',
+      }),
+      true
+    );
+  });
+});
+
+describe('anomaly guard', () => {
+  it('flags >=50% price jumps', () => {
+    const before = clone(models);
+    const after = clone(models) as Model[];
+    const target = after.find((m) => m.id === 'glm-5.3-flash')!;
+    target.officialPricing = { ...target.officialPricing, outputPer1M: 1.1 };
+    const jumps = detectPriceJumps(before, after);
+    assert.equal(jumps.length, 1);
+    assert.equal(jumps[0].field, 'outputPer1M');
+  });
+
+  it('review gate triggers on jumps, mass change, retired', () => {
+    assert.equal(
+      evaluateReviewGate({ priceJumps: [{ modelId: 'x', field: 'inputPer1M', before: 1, after: 2, changePercent: 100 }], retiredTransitions: [], changedCount: 1, totalCount: 100 }).requiresReview,
+      true
+    );
+    assert.equal(
+      evaluateReviewGate({ priceJumps: [], retiredTransitions: [], changedCount: 31, totalCount: 100 }).requiresReview,
+      true
+    );
+    assert.equal(
+      evaluateReviewGate({ priceJumps: [], retiredTransitions: ['y'], changedCount: 1, totalCount: 100 }).requiresReview,
+      true
+    );
+    assert.equal(
+      evaluateReviewGate({ priceJumps: [], retiredTransitions: [], changedCount: 3, totalCount: 100 }).requiresReview,
+      false
+    );
+  });
+});
+
+describe('network failure isolation', () => {
+  it('sync keeps existing data intact when every fetch fails (dry-run)', async () => {
+    const failingFetch = async () => {
+      throw new Error('ECONNRESET simulated outage');
+    };
+    const beforeHubs = clone(hubs);
+    const beforeModels = clone(models);
+    const { report, hubs: outHubs, models: outModels } = await runSync({
+      dryRun: true,
+      fetchFn: failingFetch,
+      hubs: clone(hubs),
+      models: clone(models),
+      briefings: clone(briefings),
+      now: new Date('2026-12-10T00:00:00Z'),
+    });
+    assert.deepEqual(outHubs, beforeHubs);
+    assert.deepEqual(outModels, beforeModels);
+    assert.ok(report.failures.length >= 1);
+    assert.equal(report.addedModelIds.length, 0);
+  });
+
+  it('discover --offline returns empty candidates without touching network', async () => {
+    const report = await runDiscover({
+      dryRun: true,
+      offline: true,
+      hubs: clone(hubs),
+      now: new Date('2026-12-10T00:00:00Z'),
+    });
+    assert.equal(report.candidates.length, 0);
+    assert.equal(report.failures.length, 0);
+  });
+
+  it('discover isolates GitHub search failures', async () => {
+    const failingFetch = async () => {
+      throw new Error('429 rate limited (simulated)');
+    };
+    const report = await runDiscover({
+      dryRun: true,
+      fetchFn: failingFetch,
+      hubs: clone(hubs),
+      now: new Date('2026-12-10T00:00:00Z'),
+    });
+    assert.ok(report.failures.length >= 3); // 3 topics attempted & isolated
+    assert.equal(report.candidates.length, 0);
+  });
+});
+
+describe('discover parsing', () => {
+  it('skips repos already in hubs.json', () => {
+    const existingSlugs = new Set(hubs.map((h) => h.id));
+    const existingRepos = new Set(
+      hubs.map((h) => h.githubRepo).filter((r): r is string => Boolean(r)).map((r) => r.toLowerCase())
+    );
+    const found = parseGithubSearch(
+      {
+        items: [
+          {
+            full_name: 'sst/opencode',
+            html_url: 'https://github.com/sst/opencode',
+            homepage: 'https://opencode.ai',
+            stargazers_count: 99999,
+            license: { spdx_id: 'MIT' },
+          },
+          {
+            full_name: 'someone/new-agent',
+            html_url: 'https://github.com/someone/new-agent',
+            homepage: null,
+            stargazers_count: 1234,
+            license: { spdx_id: 'MIT' },
+          },
+        ],
+      },
+      existingSlugs,
+      existingRepos,
+      '2026-12-10T00:00:00Z',
+      'coding-agent'
+    );
+    assert.equal(found.length, 1);
+    assert.equal(found[0].slug, 'new-agent');
+  });
+
+  it('extracts github repos from partner docs html', () => {
+    const repos = extractGithubReposFromHtml(
+      '<a href="https://github.com/foo/bar-baz">x</a> https://github.com/acme/llm-gateway-y'
+    );
+    assert.deepEqual(repos.sort(), ['acme/llm-gateway-y', 'foo/bar-baz']);
+  });
+});

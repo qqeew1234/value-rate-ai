@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getVerifiedHubs, getHubKpis } from '../lib/data';
+import { HubsDirectory } from '../components/HubsDirectory';
+
+const hubs = getVerifiedHubs();
+const kpis = getHubKpis(hubs);
+---
+
+<BaseLayout
+  title="허브 & 에이전트 디렉토리"
+  description="0% 마크업 라우터, 누적 해금 게이트웨이, MIT 코딩 하네스를 1차 공식 출처로 검증한 디렉토리"
+  currentPath="/hubs"
+>
+  <div class="space-y-5">
+    <div>
+      <h1 class="display-h1 text-3xl sm:text-4xl text-[#1A1919]">허브 &amp; 에이전트 디렉토리</h1>
+      <p class="mt-2 text-sm text-[#1A1919]/65 max-w-2xl leading-relaxed">
+        API 라우터·게이트웨이와 코딩 에이전트 하네스를 마크업·충전 수수료·무료 한도·누적 해금 기준으로 비교합니다.
+        카드를 클릭하면 요금 원장과 연동 스니펫(.env / opencode.json)이 드로어로 열립니다.
+      </p>
+    </div>
+    <HubsDirectory client:load hubs={hubs} kpis={kpis} />
+  </div>
+</BaseLayout>

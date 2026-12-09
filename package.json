@@ -1,0 +1,38 @@
+{
+  "name": "value-rate-ai",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ValueRate AI — Verified low-cost AI hubs, gateways, coding agents & cost-effective AI model ledger directory",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "tsc --noEmit",
+    "validate:data": "tsx scripts/validate-data.ts",
+    "sync": "tsx scripts/sync.ts",
+    "sync:dry-run": "tsx scripts/sync.ts --dry-run",
+    "discover": "tsx scripts/discover.ts",
+    "discover:dry-run": "tsx scripts/discover.ts --dry-run",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.3.0",
+    "@google/genai": "^3.5.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.12.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "playwright": "^1.53.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  }
+}
