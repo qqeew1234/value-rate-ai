@@ -5,14 +5,14 @@
     "detectedAt": "2026-12-09T00:05:12Z",
     "type": "new-model",
     "severity": "signal",
-    "title": "Meta Muse Ember 1.1 공식 카탈로그 편입 ($0.07 / $0.35 per 1M)",
-    "summary": "입력 1M 토큰당 $0.07·출력 $0.35의 초저비용 코딩·텍스트 모델 Meta Muse Ember 1.1이 OrcaRouter, OpenRouter, OpenCode Console에 0% 마크업으로 동시 등재되었습니다.",
-    "relatedHubIds": ["orcarouter", "openrouter", "opencode", "groq"],
+    "title": "Meta Muse Ember 1.1 공식 카탈로그 편입 정정 (1M 컨텍스트 · :free 변형)",
+    "summary": "기존 시드 데이터($0.07/$0.35, 256K)를 OpenRouter 공식 카탈로그 실측으로 정정했다. Muse Ember 1.1은 컨텍스트 1,048,576·최대 출력 524,288이며 OpenRouter에는 :free 변형으로만 등재돼 있고, 유료 전작 Muse Ember는 입력 $0.10·출력 $0.50 per 1M이다.",
+    "relatedHubIds": ["openrouter"],
     "relatedModelIds": ["meta-muse-ember-1.1"],
     "metricsDelta": {
       "label": "Input / Output 1M 단가",
-      "before": null,
-      "after": "$0.07 / $0.35"
+      "before": "$0.07 / $0.35 (시드 표기 — 정정됨)",
+      "after": "1.1 :free $0 / $0 · 전작 유료 $0.10 / $0.50"
     },
     "verifiedBy": "tier1-api",
     "sourceUrls": [

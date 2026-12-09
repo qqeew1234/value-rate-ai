@@ -1,61 +1,36 @@
 [
   {
     "id": "meta-muse-ember-1.1",
-    "apiModelId": "meta-llama/muse-ember-1.1",
+    "apiModelId": "meta/muse-ember-1.1:free",
     "name": "Meta Muse Ember 1.1",
     "provider": "Meta AI",
     "modality": "text-coding",
     "status": "active",
-    "contextWindow": 262144,
-    "maxOutputTokens": 32768,
+    "contextWindow": 1048576,
+    "maxOutputTokens": 524288,
     "officialPricing": {
-      "inputPer1M": 0.07,
-      "outputPer1M": 0.35,
+      "inputPer1M": null,
+      "outputPer1M": null,
       "cachedInputPer1M": null,
-      "unitNote": "1M 토큰 기준 제조사 권장 서빙 원가"
+      "unitNote": "1.1 유료 단가는 공식 카탈로그에 미등재(null) — OpenRouter :free 변형만 확인됨. 전작 Muse Ember 유료는 $0.10/$0.50 per 1M"
     },
     "hubPricing": [
       {
-        "hubId": "orcarouter",
-        "inputPer1M": 0.07,
-        "outputPer1M": 0.35,
-        "freeTierAvailable": false,
-        "available": true,
-        "note": "0% 마크업 · 충전 수수료 없음"
-      },
-      {
         "hubId": "openrouter",
-        "inputPer1M": 0.07,
-        "outputPer1M": 0.35,
+        "inputPer1M": 0,
+        "outputPer1M": 0,
         "freeTierAvailable": true,
         "available": true,
-        "note": "토큰 마크업 0% (:free 변형 1,000 RPD 지원)"
-      },
-      {
-        "hubId": "opencode",
-        "inputPer1M": 0.07,
-        "outputPer1M": 0.35,
-        "freeTierAvailable": false,
-        "available": true,
-        "note": "OpenCode Console 패스스루"
-      },
-      {
-        "hubId": "groq",
-        "inputPer1M": 0.07,
-        "outputPer1M": 0.35,
-        "freeTierAvailable": true,
-        "available": true,
-        "note": "LPU 고속 추론 지원"
+        "note": "토큰 마크업 0% · :free 변형으로만 등재 (1M 컨텍스트, 최대 출력 512K)"
       }
     ],
-    "highlights": ["$0.07 초저가 입력", "고속 서브에이전트 루프", "256K Context"],
-    "summary": "대량 파일 탐색·테스트 코드 생성·병렬 서브에이전트 작업에 최적화된 Meta의 초경량 고효율 코딩·텍스트 모델.",
+    "highlights": ["1M Context", ":free 변형 등재", "멀티모달 입력 (텍스트·이미지·오디오·비디오)", "최대 출력 512K"],
+    "summary": "Meta의 경량 실행 모델 Muse Ember의 후속 버전. 텍스트·이미지·파일·오디오·비디오 입력을 받아 텍스트를 출력하며 1M 토큰 컨텍스트를 제공한다. OpenRouter에는 :free 변형으로만 등재되어 있고, 유료 전작(Muse Ember)은 $0.10/$0.50 per 1M이다.",
     "sourceUrls": [
-      "https://ai.meta.com",
-      "https://huggingface.co/meta-llama",
-      "https://openrouter.ai/api/v1/models"
+      "https://openrouter.ai/api/v1/models",
+      "https://ai.meta.com"
     ],
-    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+    "lastVerifiedAt": "2026-12-09T16:15:00Z"
   },
   {
     "id": "glm-5.3-flash",

@@ -83,7 +83,8 @@ describe('cost calculator', () => {
       assert.ok(rows[i - 1].totalMonthlyUsd <= rows[i].totalMonthlyUsd);
     }
     assert.ok(rows.every((r) => r.hubId !== 'github-models'));
-    assert.ok(rows.every((r) => r.modelId !== 'meta-muse-ember-1.1' || r.totalMonthlyUsd > 0));
+    // Muse Ember 1.1은 OpenRouter :free 변형만 검증됐으므로 월 청구액 $0로 계산된다
+    assert.ok(rows.filter((r) => r.modelId === 'meta-muse-ember-1.1').every((r) => r.totalMonthlyUsd === 0));
   });
 
   it('preferred agent filter still allows any-openai hubs', () => {
