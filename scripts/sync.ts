@@ -23,6 +23,7 @@ import {
   type Hub,
   type Model,
 } from '../shared/schema';
+import { normalizeModelName } from './audit';
 
 export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -397,11 +398,15 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
         const candidates = parseOpenRouterModels(payload);
         const byApiId = new Map(models.map((m) => [m.apiModelId, m]));
         const bySlug = new Map(models.map((m) => [m.id, m]));
+        // 이름 정규화 폴백: API ID가 틀려 있어도(싯드 오류) 이름으로 매칭해 조용히 낡은 값이 남지 않게 한다
+        const byName = new Map(models.map((m) => [normalizeModelName(m.name, m.provider), m]));
 
         for (const candidate of candidates) {
           if (candidate.inputPer1M === null && candidate.outputPer1M === null) continue;
           const existing =
-            byApiId.get(candidate.apiModelId) ?? bySlug.get(slugifyModelId(candidate.apiModelId));
+            byApiId.get(candidate.apiModelId) ??
+            bySlug.get(slugifyModelId(candidate.apiModelId)) ??
+            byName.get(normalizeModelName(candidate.name, candidate.provider));
           if (existing) {
             const before = existing.officialPricing;
             const changed =

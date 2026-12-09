@@ -1,0 +1,37 @@
+{
+  "ranAt": "2026-12-10T00:00:00Z",
+  "fixApplied": false,
+  "sources": [
+    {
+      "hubId": "offline",
+      "url": "",
+      "ok": false,
+      "entries": 0,
+      "error": "offline mode"
+    }
+  ],
+  "results": [
+    {
+      "modelId": "meta-muse-ember-1.1",
+      "name": "Meta Muse Ember 1.1",
+      "foundIn": [],
+      "matchedApiId": {},
+      "mismatches": [],
+      "verdict": "not-found"
+    },
+    {
+      "modelId": "glm-5.3-flash",
+      "name": "GLM 5.3 Flash",
+      "foundIn": [],
+      "matchedApiId": {},
+      "mismatches": [],
+      "verdict": "not-found"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "ok": 0,
+    "mismatch": 0,
+    "notFound": 2
+  }
+}

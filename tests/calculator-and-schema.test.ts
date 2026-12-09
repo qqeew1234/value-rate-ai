@@ -56,18 +56,25 @@ describe('cost calculator', () => {
     const rows = calculateMonthlyEstimates(models, hubs, input);
     const orca = rows.find((r) => r.modelId === 'glm-5.3-flash' && r.hubId === 'orcarouter');
     assert.ok(orca);
-    // 100M * $0.15 + 20M * $0.50 = 15 + 10 = $25
-    assert.equal(Math.round(orca.hubTokenCostUsd * 100) / 100, 25);
+    // 하드코딩 단가가 아닌 데이터의 라우트 단가로 기대값을 계산한다 (시드 단가가 바뀌어도 깨지지 않게)
+    const route = models
+      .find((m) => m.id === 'glm-5.3-flash')!
+      .hubPricing.find((r) => r.hubId === 'orcarouter')!;
+    const expected = 100 * route.inputPer1M! + 20 * route.outputPer1M!;
+    assert.equal(Math.round(orca.hubTokenCostUsd * 100) / 100, Math.round(expected * 100) / 100);
     assert.equal(orca.topupFeeUsd, 0);
-    assert.equal(Math.round(orca.totalMonthlyUsd * 100) / 100, 25);
+    assert.equal(Math.round(orca.totalMonthlyUsd * 100) / 100, Math.round(expected * 100) / 100);
   });
 
-  it('OpenRouter topup fee = 5.5% + $0.80 fixed', () => {
+  it('OpenRouter topup fee = hub record % + fixed fee applied to token cost', () => {
     const rows = calculateMonthlyEstimates(models, hubs, input);
     const or = rows.find((r) => r.modelId === 'glm-5.3-flash' && r.hubId === 'openrouter');
     assert.ok(or);
-    // 25 * 0.055 + 0.8 = 2.175
-    assert.equal(Math.round(or.topupFeeUsd * 1000) / 1000, 2.175);
+    const hub = hubs.find((h) => h.id === 'openrouter')!;
+    const expectedTopup =
+      or.hubTokenCostUsd * ((hub.pricing.topupFeePercent ?? 0) / 100) +
+      (hub.pricing.topupFixedFeeUsd ?? 0);
+    assert.equal(Math.round(or.topupFeeUsd * 1000) / 1000, Math.round(expectedTopup * 1000) / 1000);
   });
 
   it('Kilo Code route reflects +5% token markup in route price', () => {

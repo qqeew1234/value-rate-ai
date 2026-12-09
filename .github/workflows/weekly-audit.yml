@@ -1,0 +1,68 @@
+name: Weekly Audit (bulk 1st-party fact check)
+
+# 전 모델의 가격/컨텍스트를 OpenRouter·OrcaRouter 공식 카탈로그와 일괄 대조해
+# 실측과 다른 값만 자동 정정한 뒤 PR로 올린다 (사람의 1클릭 병합 = 승인).
+# 하나하나 수동 체크하지 않기 위한 정기 감사 파이프라인.
+
+on:
+  schedule:
+    # 매주 월요일 02:00 UTC
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      fix:
+        description: '실측으로 자동 정정(fix)할지 — 끄면 리포트만 생성'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: weekly-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Bulk audit against live catalogs
+        run: |
+          if [ "${{ inputs.fix }}" != "false" ]; then
+            npm run audit:fix
+          else
+            npm run audit
+          fi
+
+      - name: Validate corrected datasets
+        run: npm run validate:data
+
+      - name: Create audit PR (1-click merge approval)
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: bot/weekly-audit-fixes
+          delete-branch: true
+          title: '🩺 [Audit] 공식 카탈로그 실측 대조 정정 (주간 감사)'
+          body: |
+            주간 실측 감사(`scripts/audit.ts`)가 OpenRouter·OrcaRouter 공식 카탈로그와
+            전 모델의 가격·컨텍스트·최대출력을 대조해 실측과 다른 값만 정정했습니다.
+
+            - 상세 리포트: `reports/audit-report.json`
+            - 카탈로그에서 찾지 못한 모델은 자동 수정하지 않고 리포트에만 남습니다.
+            - 공식원가는 복수 카탈로그가 교차합치할 때만 갱신됩니다.
+            - 확인 후 Merge하면 다음 배포에 반영됩니다.
+          commit-message: 'fix(data): weekly bulk audit corrections from live catalogs'

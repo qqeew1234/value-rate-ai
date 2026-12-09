@@ -64,6 +64,17 @@ npm run sync:dry-run       # 실제 네트워크로 수집하되 데이터는 �
 npx tsx scripts/sync.ts --dry-run --offline   # 네트워크 없이 게이트 로직만 검증
 ```
 
+### 주간 실측 감사 — `.github/workflows/weekly-audit.yml` (매주 월요일 02:00 UTC)
+
+`scripts/audit.ts`가 전 모델의 가격·컨텍스트·최대출력을 OpenRouter·OrcaRouter 공식 카탈로그와 일괄 대조해
+실측과 다른 값만 자동 정정하고 PR로 올립니다(1클릭 병합 = 승인). 카탈로그에서 찾지 못한 모델은
+자동 수정하지 않고 `reports/audit-report.json`에만 남습니다. 공식원가는 복수 카탈로그가 교차합치할 때만 갱신됩니다.
+
+```bash
+npm run audit        # 리포트만
+npm run audit:fix    # 실측 정정까지 적용
+```
+
 ### 주간 신규 발굴 — `.github/workflows/weekly-discover.yml` (매주 월요일 01:00 UTC)
 
 `scripts/discover.ts`가 GitHub 토픽(`coding-agent`, `llm-gateway`, `model-router`) 급상승 프로젝트와

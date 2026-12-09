@@ -12,7 +12,7 @@ yarn-error.log*
 pnpm-debug.log*
 .sync-state/
 artifacts/
-reports/
+reports/sync-report.json
 .wrangler/
 
 # environment variables
