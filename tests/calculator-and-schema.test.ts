@@ -80,11 +80,15 @@ describe('cost calculator', () => {
     assert.equal(Math.round(or.topupFeeUsd * 1000) / 1000, Math.round(expectedTopup * 1000) / 1000);
   });
 
-  it('Kilo Code route reflects +5% token markup in route price', () => {
+  it('Kilo Code route reflects its catalog route price', () => {
     const rows = calculateMonthlyEstimates(models, hubs, input);
     const kilo = rows.find((r) => r.modelId === 'glm-5.3-flash' && r.hubId === 'kilo-code');
     assert.ok(kilo);
-    assert.equal(Math.round(kilo.hubTokenCostUsd * 100) / 100, 26.25);
+    const route = models
+      .find((m) => m.id === 'glm-5.3-flash')!
+      .hubPricing.find((r) => r.hubId === 'kilo-code')!;
+    const expected = 100 * route.inputPer1M! + 20 * route.outputPer1M!;
+    assert.equal(Math.round(kilo.hubTokenCostUsd * 100) / 100, Math.round(expected * 100) / 100);
   });
 
   it('results are sorted lowest-first and skip retired hubs', () => {
