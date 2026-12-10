@@ -3,35 +3,101 @@
   "fixApplied": false,
   "sources": [
     {
-      "hubId": "offline",
-      "url": "",
-      "ok": false,
-      "entries": 0,
-      "error": "offline mode"
+      "hubId": "openrouter",
+      "url": "https://openrouter.ai/api/v1/models",
+      "ok": true,
+      "entries": 0
+    },
+    {
+      "hubId": "orcarouter",
+      "url": "https://api.orcarouter.ai/v1/models",
+      "ok": true,
+      "entries": 0
+    },
+    {
+      "hubId": "opencode",
+      "url": "https://opencode.ai/zen/v1/models",
+      "ok": true,
+      "entries": 1
+    },
+    {
+      "hubId": "sambanova",
+      "url": "https://api.sambanova.ai/v1/models",
+      "ok": true,
+      "entries": 0
+    }
+  ],
+  "coverage": [
+    {
+      "hubId": "openrouter",
+      "sourceOk": true,
+      "routesTotal": 1,
+      "routesChecked": 0,
+      "modelsFound": 0
+    },
+    {
+      "hubId": "orcarouter",
+      "sourceOk": true,
+      "routesTotal": 1,
+      "routesChecked": 0,
+      "modelsFound": 0
+    },
+    {
+      "hubId": "opencode",
+      "sourceOk": true,
+      "routesTotal": 1,
+      "routesChecked": 1,
+      "modelsFound": 1
+    },
+    {
+      "hubId": "sambanova",
+      "sourceOk": true,
+      "routesTotal": 1,
+      "routesChecked": 0,
+      "modelsFound": 0
     }
   ],
   "results": [
     {
-      "modelId": "meta-muse-ember-1.1",
-      "name": "Meta Muse Ember 1.1",
-      "foundIn": [],
-      "matchedApiId": {},
-      "mismatches": [],
-      "verdict": "not-found"
-    },
-    {
-      "modelId": "glm-5.3-flash",
-      "name": "GLM 5.3 Flash",
-      "foundIn": [],
-      "matchedApiId": {},
-      "mismatches": [],
-      "verdict": "not-found"
+      "modelId": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "foundIn": [
+        "opencode"
+      ],
+      "matchedApiId": {
+        "opencode": "deepseek-v4.1-flash"
+      },
+      "mismatches": [
+        {
+          "field": "contextWindow",
+          "hub": "opencode",
+          "ours": 1048576,
+          "catalog": 1000000
+        },
+        {
+          "field": "maxOutputTokens",
+          "hub": "opencode",
+          "ours": 943718,
+          "catalog": 384000
+        },
+        {
+          "field": "officialInputPer1M",
+          "ours": 0.3,
+          "catalog": "catalogs-disagree (opencode=$0.12/$0.48)"
+        },
+        {
+          "field": "officialOutputPer1M",
+          "ours": 1.2,
+          "catalog": "catalogs-disagree (opencode=$0.12/$0.48)"
+        }
+      ],
+      "verdict": "mismatch"
     }
   ],
   "summary": {
-    "total": 2,
+    "total": 1,
     "ok": 0,
-    "mismatch": 0,
-    "notFound": 2
+    "mismatch": 1,
+    "notFound": 0
   }
 }

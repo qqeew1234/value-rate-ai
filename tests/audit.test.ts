@@ -8,6 +8,8 @@ import {
   normalizeModelName,
   parseOpenRouterCatalog,
   parseOrcaCatalog,
+  parseOpenCodeCatalog,
+  parseSambaCatalog,
   runAudit,
 } from '../scripts/audit.ts';
 
@@ -68,6 +70,52 @@ describe('catalog parsing', () => {
     assert.equal(entries[0].inputPer1M, 0.15);
     assert.equal(entries[1].apiModelId, 'oc-glm-5-4-economy');
     assert.equal(entries[1].inputPer1M, null);
+  });
+
+  it('parses OpenCode Zen catalog (cost.text prices are per-1M USD)', () => {
+    const entries = parseOpenCodeCatalog({
+      data: [
+        {
+          id: 'deepseek-v4.1-flash',
+          canonical_id: 'deepseek/deepseek-v4.1-flash-1017',
+          name: 'DeepSeek V4.1 Flash 1017',
+          limit: { context: 1000000, output: 384000 },
+          cost: {
+            text: {
+              input: { price: 0.12, cache: { read: 0.0024 } },
+              output: { price: 0.48 },
+            },
+          },
+        },
+        {
+          id: 'muse-ember-1.1-free',
+          name: 'Muse Ember 1.1 Free',
+          limit: { context: 1048576, output: 270000 },
+          cost: { text: { input: { price: 0 }, output: { price: 0 } } },
+        },
+      ],
+    });
+    assert.equal(entries[0].inputPer1M, 0.12);
+    assert.equal(entries[0].outputPer1M, 0.48);
+    assert.equal(entries[0].contextWindow, 1000000);
+    assert.equal(entries[0].canonicalSlug, 'deepseek/deepseek-v4.1-flash-1017');
+    assert.equal(entries[1].inputPer1M, 0);
+  });
+
+  it('parses SambaNova catalog (per-token string prices converted to per-1M)', () => {
+    const entries = parseSambaCatalog({
+      data: [
+        {
+          id: 'GLM-5.3',
+          context_length: 131072,
+          max_completion_tokens: 131072,
+          pricing: { prompt: '0.00000280', completion: '0.00000880', input_cache_read: '0.00000014' },
+        },
+      ],
+    });
+    assert.equal(entries[0].inputPer1M, 2.8);
+    assert.equal(entries[0].outputPer1M, 8.8);
+    assert.equal(entries[0].cachedInputPer1M, 0.14);
   });
 });
 
@@ -167,9 +215,8 @@ describe('bulk audit matching', () => {
       new Response(
         JSON.stringify({
           data:
-            url.includes('orcarouter')
-              ? []
-              : [
+            url.includes('openrouter.ai')
+              ? [
                   {
                     id: 'z-ai/glm-5.3-flash',
                     name: 'Z.ai: GLM 5.3 Flash',
@@ -177,7 +224,8 @@ describe('bulk audit matching', () => {
                     pricing: { prompt: '0.000000042', completion: '0.000000184' },
                     top_provider: { max_completion_tokens: 131072 },
                   },
-                ],
+                ]
+              : [],
         }),
         { status: 200, headers: { 'content-type': 'application/json' } }
       );
@@ -192,5 +240,41 @@ describe('bulk audit matching', () => {
     // 라우트는 실측으로 갱신되지만 공식가는 단일 소스로 확정되지 않는다
     assert.equal(fixed[0].officialPricing.inputPer1M, officialBefore);
     assert.equal(fixed[0].hubPricing.find((r) => r.hubId === 'openrouter')!.inputPer1M, 0.042);
+  });
+
+  it('matches OpenCode Zen entries whose id has no provider prefix (provider-strip asymmetry)', async () => {
+    const model = clone(models.find((m) => m.id === 'deepseek-v4.1-flash')!);
+    const mockFetch = async (url: string) =>
+      new Response(
+        JSON.stringify({
+          data:
+            url.includes('opencode.ai')
+              ? [
+                  {
+                    id: 'deepseek-v4.1-flash',
+                    canonical_id: 'deepseek/deepseek-v4.1-flash-1017',
+                    name: 'DeepSeek V4.1 Flash 1017',
+                    limit: { context: 1000000, output: 384000 },
+                    cost: {
+                      text: {
+                        input: { price: 0.12 },
+                        output: { price: 0.48 },
+                      },
+                    },
+                  },
+                ]
+              : [],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    const { report } = await runAudit({
+      fetchFn: mockFetch,
+      models: [model],
+      hubs: clone(hubs),
+      now: new Date('2026-12-10T00:00:00Z'),
+    });
+    assert.ok(report.results[0].foundIn.includes('opencode'));
+    assert.equal(report.results[0].matchedApiId.opencode, 'deepseek-v4.1-flash');
+    assert.ok(report.coverage.some((c) => c.hubId === 'opencode' && c.modelsFound >= 1));
   });
 });

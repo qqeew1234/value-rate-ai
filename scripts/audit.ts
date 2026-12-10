@@ -4,9 +4,11 @@
  * 목적: 시드 데이터의 수치가 실제 1차 공식 카탈로그와 맞는지 일괄 대조한다.
  * (스키마 검증 ≠ 사실 검증이었던 구멍을 메운다.)
  *
- * 소스 (둘 다 공개 카탈로그, 키 불필요):
+ * 소스 (모두 공개 카탈로그, 키 불필요):
  *  - OpenRouter  GET https://openrouter.ai/api/v1/models
  *  - OrcaRouter  GET https://api.orcarouter.ai/v1/models
+ *  - OpenCode    GET https://opencode.ai/zen/v1/models
+ *  - SambaNova   GET https://api.sambanova.ai/v1/models
  *
  * 매칭 전략 (기존 sync의 정확일치 한계를 보완):
  *  1. apiModelId 정확 일치 (:free 접미사 유무 포함)
@@ -55,6 +57,8 @@ export interface AuditReport {
   ranAt: string;
   fixApplied: boolean;
   sources: { hubId: string; url: string; ok: boolean; entries: number; error?: string }[];
+  // 허브별 감사 커버리지: 전체 라우트 중 몇 개를 카탈로그로 대조했는가
+  coverage: { hubId: string; sourceOk: boolean; routesTotal: number; routesChecked: number; modelsFound: number }[];
   results: ModelAuditResult[];
   summary: { total: number; ok: number; mismatch: number; notFound: number };
 }
@@ -167,6 +171,94 @@ export function parseOrcaCatalog(payload: unknown): CatalogEntry[] {
     }));
 }
 
+const OpenCodePayload = z.object({
+  data: z.array(
+    z.object({
+      id: z.string(),
+      canonical_id: z.string().nullable().optional(),
+      name: z.string().optional(),
+      limit: z
+        .object({
+          context: z.number().nullable().optional(),
+          output: z.number().nullable().optional(),
+        })
+        .passthrough()
+        .optional(),
+      cost: z
+        .object({
+          text: z
+            .object({
+              input: z
+                .object({
+                  price: z.union([z.string(), z.number()]).nullable().optional(),
+                  cache: z
+                    .object({ read: z.union([z.string(), z.number()]).nullable().optional() })
+                    .passthrough()
+                    .optional(),
+                })
+                .passthrough()
+                .optional(),
+              output: z
+                .object({ price: z.union([z.string(), z.number()]).nullable().optional() })
+                .passthrough()
+                .optional(),
+            })
+            .passthrough()
+            .optional(),
+        })
+        .passthrough()
+        .optional(),
+    }).passthrough()
+  ),
+});
+
+/** OpenCode Zen 카탈로그: 가격은 cost.text.*.price (1M 토큰 USD), 스펙은 limit.* */
+export function parseOpenCodeCatalog(payload: unknown): CatalogEntry[] {
+  const parsed = OpenCodePayload.safeParse(payload);
+  if (!parsed.success) return [];
+  return parsed.data.data.map((e) => ({
+    apiModelId: e.id,
+    canonicalSlug: e.canonical_id ?? null,
+    name: e.name ?? e.id,
+    contextWindow: e.limit?.context ?? null,
+    maxOutputTokens: e.limit?.output ?? null,
+    inputPer1M: directPer1M(e.cost?.text?.input?.price),
+    outputPer1M: directPer1M(e.cost?.text?.output?.price),
+    cachedInputPer1M: directPer1M(e.cost?.text?.input?.cache?.read),
+  }));
+}
+
+const SambaPayload = z.object({
+  data: z.array(
+    z.object({
+      id: z.string(),
+      context_length: z.number().nullable().optional(),
+      max_completion_tokens: z.number().nullable().optional(),
+      pricing: z.object({
+        prompt: z.union([z.string(), z.number()]).nullable().optional(),
+        completion: z.union([z.string(), z.number()]).nullable().optional(),
+        input_cache_read: z.union([z.string(), z.number()]).nullable().optional(),
+      }).passthrough().optional(),
+    }).passthrough()
+  ),
+});
+
+/** SambaNova 카탈로그: 가격은 토큰당 USD 문자열 (OpenRouter와 동일 환산) */
+export function parseSambaCatalog(payload: unknown): CatalogEntry[] {
+  const parsed = SambaPayload.safeParse(payload);
+  if (!parsed.success) return [];
+  return parsed.data.data.map((e) => ({
+    apiModelId: e.id,
+    canonicalSlug: null,
+    name: e.id,
+    contextWindow: e.context_length ?? null,
+    maxOutputTokens: e.max_completion_tokens ?? null,
+    inputPer1M: perTokenToPer1M(e.pricing?.prompt),
+    outputPer1M: perTokenToPer1M(e.pricing?.completion),
+    cachedInputPer1M: perTokenToPer1M(e.pricing?.input_cache_read),
+  }));
+}
+
 function buildIndex(entries: CatalogEntry[]) {
   const byApiId = new Map<string, CatalogEntry>();
   const byNameKey = new Map<string, CatalogEntry>();
@@ -177,6 +269,11 @@ function buildIndex(entries: CatalogEntry[]) {
     if (e.canonicalSlug) byApiId.set(e.canonicalSlug.toLowerCase(), e);
     const nameKey = normalizeModelName(e.name, e.apiModelId.split('/')[0]);
     if (nameKey && !byNameKey.has(nameKey)) byNameKey.set(nameKey, e);
+    // 제공자 접두사 제거 여부에 따른 비대칭을 흡수하기 위해 변형 키도 등록한다
+    const bareNameKey = normalizeModelName(e.name);
+    if (bareNameKey && !byNameKey.has(bareNameKey)) byNameKey.set(bareNameKey, e);
+    const dropFirstKey = bareNameKey.split(' ').slice(1).join(' ');
+    if (dropFirstKey && !byNameKey.has(dropFirstKey)) byNameKey.set(dropFirstKey, e);
     // api id 마지막 세그먼트도 이름 키로 등록 (예: meta/muse-ember → "muse ember")
     // OrcaRouter 별칭 접두사(oc-...)도 제거해 매칭한다 (예: oc-glm-5-4-economy)
     const tail = (e.apiModelId.split('/').pop()?.replace(/:free$/, '') ?? '').replace(/^oc-/, '');
@@ -193,8 +290,22 @@ export function findCatalogMatch(model: Model, index: ReturnType<typeof buildInd
     index.byApiId.get(apiId.replace(/:free$/, '')) ??
     index.byApiId.get(`${apiId}:free`);
   if (direct) return direct;
-  const nameKey = normalizeModelName(model.name, model.provider);
-  return index.byNameKey.get(nameKey) ?? null;
+  // 제공자 접두사 제거 방식에 따라 키가 달라질 수 있어 후보 키들을 모두 시도한다
+  const bare = normalizeModelName(model.name);
+  const candidateKeys = [
+    normalizeModelName(model.name, model.provider),
+    bare,
+    bare.split(' ').slice(1).join(' '),
+    normalizeModelName(model.apiModelId.split('/').pop()?.replace(/:free$/, '') ?? ''),
+    normalizeModelName(model.apiModelId.split('/').pop()?.replace(/:free$/, '') ?? '').split(' ').slice(1).join(' '),
+  ];
+  for (const key of candidateKeys) {
+    if (key) {
+      const hit = index.byNameKey.get(key);
+      if (hit) return hit;
+    }
+  }
+  return null;
 }
 
 function nearlyEqual(a: number | null, b: number | null): boolean {
@@ -239,6 +350,8 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
     const defs: { hubId: string; url: string; parse: (p: unknown) => CatalogEntry[] }[] = [
       { hubId: 'openrouter', url: 'https://openrouter.ai/api/v1/models', parse: parseOpenRouterCatalog },
       { hubId: 'orcarouter', url: 'https://api.orcarouter.ai/v1/models', parse: parseOrcaCatalog },
+      { hubId: 'opencode', url: 'https://opencode.ai/zen/v1/models', parse: parseOpenCodeCatalog },
+      { hubId: 'sambanova', url: 'https://api.sambanova.ai/v1/models', parse: parseSambaCatalog },
     ];
     for (const def of defs) {
       try {
@@ -374,7 +487,7 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
     if (fix && verdict === 'not-found') {
       // 카탈로그에서 확인되지 않는 모델은 활성 노출을 멈추고 caution으로 내린다
       model.status = 'caution';
-      model.cautionReason = `공식 카탈로그(OpenRouter/OrcaRouter)에서 확인되지 않음 (audit ${nowIso.slice(0, 10)}) — 가격/스펙 미검증`;
+      model.cautionReason = `공식 카탈로그(OpenRouter/OrcaRouter/OpenCode/SambaNova)에서 확인되지 않음 (audit ${nowIso.slice(0, 10)}) — 가격/스펙 미검증`;
       model.lastVerifiedAt = nowIso;
     }
 
@@ -419,10 +532,28 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
     }
   }
 
+  // 허브별 커버리지: 라우트 전체 vs 실제 카탈로그로 대조된 라우트
+  const coverage = sources
+    .filter((s) => s.hubId !== 'offline')
+    .map((s) => {
+      const routesTotal = models.reduce(
+        (acc, m) => acc + m.hubPricing.filter((r) => r.hubId === s.hubId).length,
+        0
+      );
+      const modelsFound = results.filter((r) => r.foundIn.includes(s.hubId)).length;
+      const routesChecked = results.filter(
+        (r) =>
+          r.matchedApiId[s.hubId] !== undefined &&
+          (models.find((m) => m.id === r.modelId)?.hubPricing.some((x) => x.hubId === s.hubId) ?? false)
+      ).length;
+      return { hubId: s.hubId, sourceOk: s.ok, routesTotal, routesChecked, modelsFound };
+    });
+
   const report: AuditReport = {
     ranAt: nowIso,
     fixApplied: fix,
     sources,
+    coverage,
     results,
     summary: {
       total: results.length,

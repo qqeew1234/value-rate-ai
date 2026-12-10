@@ -36,7 +36,7 @@
       "https://openrouter.ai/api/v1/models",
       "https://ai.meta.com"
     ],
-    "lastVerifiedAt": "2026-12-09T16:15:00Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "glm-5.3-flash",
@@ -99,7 +99,7 @@
       "https://openrouter.ai/api/v1/models",
       "https://opencode.ai/docs/zen"
     ],
-    "lastVerifiedAt": "2026-12-10T01:58:28Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "glm-5.4-economy",
@@ -156,12 +156,12 @@
       "256K Context"
     ],
     "summary": "고가 플래그십 모델($5/$15급)이 필요한 대규모 리팩터링과 아키텍처 설계를 1/4 비용으로 대체하는 Z.ai의 고성능 이코노미 티어.",
-    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
+    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter/OpenCode/SambaNova)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
     "sourceUrls": [
       "https://docs.z.ai",
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-10T01:58:28Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "qwen3.8-flash",
@@ -197,8 +197,8 @@
       },
       {
         "hubId": "opencode",
-        "inputPer1M": 0.15,
-        "outputPer1M": 0.47,
+        "inputPer1M": 0.75,
+        "outputPer1M": 3.75,
         "freeTierAvailable": false,
         "available": true,
         "note": "OpenCode Console 원가 제공"
@@ -232,7 +232,7 @@
       "https://huggingface.co/Qwen",
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-10T01:58:28Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "deepseek-v4.1-flash",
@@ -268,8 +268,8 @@
       },
       {
         "hubId": "opencode",
-        "inputPer1M": 0.3,
-        "outputPer1M": 1.2,
+        "inputPer1M": 0.12,
+        "outputPer1M": 0.48,
         "freeTierAvailable": false,
         "available": true,
         "note": "OpenCode Console 공식 검증 모델"
@@ -302,7 +302,7 @@
       "https://api-docs.deepseek.com/quick_start/pricing",
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-10T01:58:28Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "minimax-m4",
@@ -413,12 +413,12 @@
       "ZDR 기본 적용"
     ],
     "summary": "코드 취약점 점검, 정적/동적 패치 생성 및 CLI 에이전트 루프에 맞춰 튜닝된 OrcaCyber의 35B 고밀도 가성비 모델.",
-    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
+    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter/OpenCode/SambaNova)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
     "sourceUrls": [
       "https://orcacyber.com",
       "https://orcarouter.ai"
     ],
-    "lastVerifiedAt": "2026-12-10T01:58:28Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "gemini-3.5-flash-lite",
@@ -433,7 +433,7 @@
       "inputPer1M": 0.3,
       "outputPer1M": 2.5,
       "cachedInputPer1M": 0.025,
-      "unitNote": "자동 실측 정정 (audit 2026-12-09): 복수 0% 카탈로그 교차합치 단가"
+      "unitNote": "자동 실측 정정 (audit 2026-12-10): 복수 0% 카탈로그 교차합치 단가"
     },
     "hubPricing": [
       {
@@ -462,8 +462,8 @@
       },
       {
         "hubId": "opencode",
-        "inputPer1M": 0.1,
-        "outputPer1M": 0.4,
+        "inputPer1M": 0.3,
+        "outputPer1M": 2.5,
         "freeTierAvailable": false,
         "available": true,
         "note": "OpenCode Console 지원"
@@ -480,7 +480,7 @@
       "https://ai.google.dev/gemini-api/docs/pricing",
       "https://aistudio.google.com"
     ],
-    "lastVerifiedAt": "2026-12-09T16:17:57Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "cohere-transcribe-2.0",
@@ -488,9 +488,9 @@
     "name": "Cohere Transcribe 2.0",
     "provider": "Cohere",
     "modality": "audio-stt-tts",
-    "status": "caution",
+    "status": "active",
     "contextWindow": 131072,
-    "maxOutputTokens": 16384,
+    "maxOutputTokens": 32768,
     "officialPricing": {
       "inputPer1M": 0.45,
       "outputPer1M": 0.9,
@@ -508,8 +508,8 @@
       },
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.45,
-        "outputPer1M": 0.9,
+        "inputPer1M": 0.8,
+        "outputPer1M": 1.6,
         "freeTierAvailable": false,
         "available": true,
         "note": "멀티모달 오디오 입력 지원"
@@ -529,12 +529,12 @@
       "저지연 스트리밍"
     ],
     "summary": "다국어 회의록 전사, 화자 분리(Diarization) 및 개발 기술 용어 정확도를 강화한 Cohere의 엔터프라이즈급 가성비 음성 인식(STT) 모델.",
-    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
+    "cautionReason": null,
     "sourceUrls": [
       "https://docs.cohere.com",
       "https://cohere.com/pricing"
     ],
-    "lastVerifiedAt": "2026-12-10T01:58:28Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "cohere-transcribe-nano",
@@ -583,12 +583,12 @@
       "엣지 저지연"
     ],
     "summary": "음성 코딩 입력, 고객 응대 보이스 봇 및 대량 오디오 배치 인덱싱 비용을 획기적으로 낮춘 초경량 STT 모델.",
-    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
+    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter/OpenCode/SambaNova)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
     "sourceUrls": [
       "https://docs.cohere.com",
       "https://cohere.com/pricing"
     ],
-    "lastVerifiedAt": "2026-12-10T01:58:28Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "nano-banana-3",
@@ -651,7 +651,7 @@
       "https://ai.google.dev/gemini-api/docs/pricing",
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-10T01:58:28Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   },
   {
     "id": "gemini-omni-1.2-flash",
@@ -663,10 +663,10 @@
     "contextWindow": 131072,
     "maxOutputTokens": 65536,
     "officialPricing": {
-      "inputPer1M": null,
-      "outputPer1M": null,
+      "inputPer1M": 1.5,
+      "outputPer1M": 9,
       "cachedInputPer1M": null,
-      "unitNote": "제조사 공식 단가 미검증(null) — OpenRouter 실측가는 hubPricing 참조 (단일 소스로 확정하지 않음)"
+      "unitNote": "자동 실측 정정 (audit 2026-12-10): 복수 0% 카탈로그 교차합치 단가"
     },
     "hubPricing": [
       {
@@ -705,6 +705,6 @@
       "https://ai.google.dev/gemini-api/docs/pricing",
       "https://aistudio.google.com"
     ],
-    "lastVerifiedAt": "2026-12-10T01:58:28Z"
+    "lastVerifiedAt": "2026-12-10T02:09:58Z"
   }
 ]
