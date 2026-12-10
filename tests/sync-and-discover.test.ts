@@ -96,7 +96,9 @@ describe('anomaly guard', () => {
     const before = clone(models);
     const after = clone(models) as Model[];
     const target = after.find((m) => m.id === 'glm-5.3-flash')!;
-    target.officialPricing = { ...target.officialPricing, outputPer1M: 1.1 };
+    // 급변 탐지는 공식가가 아닌 OpenRouter 라우트 가격 기준이다
+    const route = target.hubPricing.find((r) => r.hubId === 'openrouter')!;
+    route.outputPer1M = (route.outputPer1M ?? 0.18) * 3;
     const jumps = detectPriceJumps(before, after);
     assert.equal(jumps.length, 1);
     assert.equal(jumps[0].field, 'outputPer1M');

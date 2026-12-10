@@ -50,8 +50,12 @@ export function calculateMonthlyEstimates(
   const results: CostEstimateRow[] = [];
 
   for (const model of models) {
-    if (model.status === 'retired') continue;
+    // caution/retired 모델은 추천 대상에서 제외 (검증 활성만 계산)
+    if (model.status !== 'active') continue;
     if (input.modality !== 'all' && model.modality !== input.modality) continue;
+    // 요청 1건의 입력/출력이 모델 한도를 넘으면 물리적으로 불가능한 조합이라 제외
+    if (model.contextWindow !== null && avgInputTokens > model.contextWindow) continue;
+    if (model.maxOutputTokens !== null && avgOutputTokens > model.maxOutputTokens) continue;
 
     const hasOfficial =
       model.officialPricing.inputPer1M !== null &&
@@ -66,12 +70,22 @@ export function calculateMonthlyEstimates(
       if (route.inputPer1M === null || route.outputPer1M === null) continue;
 
       const hub = hubMap.get(route.hubId);
-      if (!hub || hub.status === 'retired') continue;
+      if (!hub || hub.status !== 'active') continue;
 
+      // 충전 수수료를 모르는(null) 허브는 실제 청구액을 확정할 수 없어 추천에서 제외한다.
+      // (미확인을 0원으로 둔갑시키지 않음)
+      if (hub.pricing.topupFeePercent === null || hub.pricing.topupFixedFeeUsd === null) continue;
+      if (
+        hub.pricing.billingUnit === 'subscription' &&
+        hub.pricing.subscriptionMonthlyUsd === null
+      ) {
+        continue;
+      }
+
+      // any-openai 우회 제거: 선택한 에이전트와 실제 호환되는 허브만 통과시킨다
       if (
         input.preferredAgent !== 'all' &&
         !hub.compatibleAgents.includes(input.preferredAgent) &&
-        !hub.compatibleAgents.includes('any-openai') &&
         hub.id !== input.preferredAgent
       ) {
         continue;
@@ -81,10 +95,9 @@ export function calculateMonthlyEstimates(
         monthlyInputMillions * route.inputPer1M +
         monthlyOutputMillions * route.outputPer1M;
 
+      // 부호 있는 델타: 허브가 공식가보다 싸면 음수(할인)가 그대로 남는다
       const markupDeltaUsd =
-        officialBaseCostUsd !== null
-          ? Math.max(0, hubTokenCostUsd - officialBaseCostUsd)
-          : 0;
+        officialBaseCostUsd !== null ? hubTokenCostUsd - officialBaseCostUsd : 0;
 
       const topupPercent = hub.pricing.topupFeePercent ?? 0;
       const topupFixed = hub.pricing.topupFixedFeeUsd ?? 0;

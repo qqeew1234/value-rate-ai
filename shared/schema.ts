@@ -163,26 +163,50 @@ export const HubGithubRepoSchema = z
   .regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, 'owner/repo 형식이어야 합니다.')
   .nullable();
 
-export const HubSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  name: z.string().min(1),
-  category: HubCategorySchema,
-  hasUnlockBenefit: z.boolean(),
-  status: RecordStatusSchema,
-  tagline: z.string().min(1),
-  description: z.string().min(1),
-  homepageUrl: FirstPartyUrlSchema,
-  githubRepo: HubGithubRepoSchema,
-  latestReleaseTag: z.string().nullable(),
-  pricing: HubPricingSchema,
-  attributes: HubAttributesSchema,
-  compatibleAgents: z.array(z.string().min(1)).min(1),
-  snippets: HubSnippetsSchema,
-  tags: z.array(z.string().min(1)).min(1),
-  cautionReason: z.string().nullable(),
-  sourceUrls: z.array(FirstPartyUrlSchema).min(1),
-  lastVerifiedAt: IsoDateTimeSchema,
-});
+export const HubSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    name: z.string().min(1),
+    category: HubCategorySchema,
+    hasUnlockBenefit: z.boolean(),
+    status: RecordStatusSchema,
+    tagline: z.string().min(1),
+    description: z.string().min(1),
+    homepageUrl: FirstPartyUrlSchema,
+    githubRepo: HubGithubRepoSchema,
+    latestReleaseTag: z.string().nullable(),
+    pricing: HubPricingSchema,
+    attributes: HubAttributesSchema,
+    compatibleAgents: z.array(z.string().min(1)).min(1),
+    snippets: HubSnippetsSchema,
+    tags: z.array(z.string().min(1)).min(1),
+    cautionReason: z.string().nullable(),
+    sourceUrls: z.array(FirstPartyUrlSchema).min(1),
+    lastVerifiedAt: IsoDateTimeSchema,
+  })
+  .superRefine((hub, ctx) => {
+    const issue = (path: string[], message: string) =>
+      ctx.addIssue({ code: 'custom', path, message });
+    // 마크업 0% 플래그와 실제 마크업 수치의 상호 일관성
+    if (hub.attributes.zeroMarkup && hub.pricing.tokenMarkupPercent !== 0) {
+      issue(['attributes', 'zeroMarkup'], 'zeroMarkup=true 인데 tokenMarkupPercent가 0이 아닙니다.');
+    }
+    if (hub.pricing.tokenMarkupPercent === 0 && !hub.attributes.zeroMarkup) {
+      issue(['attributes', 'zeroMarkup'], 'tokenMarkupPercent=0 인데 zeroMarkup=false 입니다.');
+    }
+    // 구독 과금이면 구독료가 확정돼 있어야 한다 (0원 구독은 tokens/byok로 표현)
+    if (hub.pricing.billingUnit === 'subscription' && hub.pricing.subscriptionMonthlyUsd === null) {
+      issue(['pricing', 'subscriptionMonthlyUsd'], 'billingUnit=subscription 인데 구독료가 null 입니다.');
+    }
+    // 해금 혜택이 있다고 선언했으면 설명이 있어야 한다
+    if (hub.hasUnlockBenefit && !hub.pricing.unlockBenefitSummary) {
+      issue(['pricing', 'unlockBenefitSummary'], 'hasUnlockBenefit=true 인데 해금 혜택 설명이 없습니다.');
+    }
+    // 주의/종료 상태는 사유가 필수
+    if (hub.status !== 'active' && !hub.cautionReason) {
+      issue(['cautionReason'], 'status가 active가 아닌데 cautionReason이 없습니다.');
+    }
+  });
 export type Hub = z.infer<typeof HubSchema>;
 
 export const ModelModalitySchema = z.enum([
@@ -210,22 +234,46 @@ export const HubRoutePricingSchema = z.object({
 });
 export type HubRoutePricing = z.infer<typeof HubRoutePricingSchema>;
 
-export const ModelSchema = z.object({
-  id: z.string().regex(/^[a-z0-9.-]+$/),
-  apiModelId: z.string().min(1),
-  name: z.string().min(1),
-  provider: z.string().min(1),
-  modality: ModelModalitySchema,
-  status: RecordStatusSchema,
-  contextWindow: z.number().int().positive().nullable(),
-  maxOutputTokens: z.number().int().positive().nullable(),
-  officialPricing: OfficialPricingSchema,
-  hubPricing: z.array(HubRoutePricingSchema).min(1),
-  highlights: z.array(z.string().min(1)).min(1),
-  summary: z.string().min(1),
-  sourceUrls: z.array(FirstPartyUrlSchema).min(1),
-  lastVerifiedAt: IsoDateTimeSchema,
-});
+export const ModelSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9.-]+$/),
+    apiModelId: z.string().min(1),
+    name: z.string().min(1),
+    provider: z.string().min(1),
+    modality: ModelModalitySchema,
+    status: RecordStatusSchema,
+    contextWindow: z.number().int().positive().nullable(),
+    maxOutputTokens: z.number().int().positive().nullable(),
+    officialPricing: OfficialPricingSchema,
+    hubPricing: z.array(HubRoutePricingSchema).min(1),
+    highlights: z.array(z.string().min(1)).min(1),
+    summary: z.string().min(1),
+    // 감사에서 카탈로그 미발견 시 채워지는 사유 (기존 데이터 호환을 위해 default null)
+    cautionReason: z.string().nullable().default(null),
+    sourceUrls: z.array(FirstPartyUrlSchema).min(1),
+    lastVerifiedAt: IsoDateTimeSchema,
+  })
+  .superRefine((model, ctx) => {
+    const issue = (path: (string | number)[], message: string) =>
+      ctx.addIssue({ code: 'custom', path, message });
+    if (model.status !== 'active' && !model.cautionReason) {
+      issue(['cautionReason'], 'status가 active가 아닌데 cautionReason이 없습니다.');
+    }
+    // 사용 가능 라우트는 가격이 확정돼 있어야 한다 (미확정 가격으로 available=true 금지)
+    model.hubPricing.forEach((route, i) => {
+      if (route.available && (route.inputPer1M === null || route.outputPer1M === null)) {
+        issue(['hubPricing', i], `available=true 인데 가격이 null 입니다 (hubId=${route.hubId}).`);
+      }
+    });
+    // 같은 허브 라우트 중복 금지
+    const seen = new Set<string>();
+    for (const route of model.hubPricing) {
+      if (seen.has(route.hubId)) {
+        issue(['hubPricing'], `중복된 hubId 라우트: ${route.hubId}`);
+      }
+      seen.add(route.hubId);
+    }
+  });
 export type Model = z.infer<typeof ModelSchema>;
 
 export const BriefingTypeSchema = z.enum([

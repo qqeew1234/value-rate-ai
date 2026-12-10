@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  HubSchema,
   HubsDatasetSchema,
+  ModelSchema,
   ModelsDatasetSchema,
   isFirstPartyUrl,
   FirstPartyUrlSchema,
 } from '../shared/schema.ts';
 import { calculateMonthlyEstimates } from '../shared/calculator.ts';
+import { formatUsdRate } from '../src/lib/format.ts';
 
 const hubs = HubsDatasetSchema.parse(
   JSON.parse(readFileSync(resolve(process.cwd(), 'data/hubs.json'), 'utf-8'))
@@ -101,5 +104,66 @@ describe('cost calculator', () => {
     });
     assert.ok(rows.length > 0);
     assert.ok(rows.some((r) => r.hubId === 'orcarouter'));
+  });
+
+  it('excludes hubs whose topup fee is unknown (null) instead of treating it as 0', () => {
+    const cloned = JSON.parse(JSON.stringify(hubs));
+    const orca = cloned.find((h: { id: string }) => h.id === 'orcarouter');
+    orca.pricing.topupFeePercent = null;
+    orca.pricing.topupFixedFeeUsd = null;
+    const rows = calculateMonthlyEstimates(models, cloned, input);
+    assert.ok(rows.every((r) => r.hubId !== 'orcarouter'));
+  });
+
+  it('excludes caution hubs/models and impossible context/output combinations', () => {
+    const clonedHubs = JSON.parse(JSON.stringify(hubs));
+    clonedHubs.find((h: { id: string }) => h.id === 'groq').status = 'caution';
+    clonedHubs.find((h: { id: string }) => h.id === 'groq').cautionReason = '제한 (테스트)';
+    const rows = calculateMonthlyEstimates(models, clonedHubs, input);
+    assert.ok(rows.every((r) => r.hubId !== 'groq'));
+
+    const impossible = calculateMonthlyEstimates(models, hubs, {
+      ...input,
+      avgInputTokens: 2_000_000,
+    });
+    assert.equal(impossible.length, 0);
+  });
+
+  it('markupDelta is signed (hub cheaper than official stays negative)', () => {
+    const rows = calculateMonthlyEstimates(models, hubs, input);
+    const or = rows.find((r) => r.modelId === 'glm-5.3-flash' && r.hubId === 'openrouter');
+    assert.ok(or);
+    if (or.officialBaseCostUsd !== null) {
+      assert.ok(or.markupDeltaUsd < 0);
+    }
+  });
+});
+
+describe('schema cross-field invariants', () => {
+  it('rejects zeroMarkup=true with non-zero markup percent', () => {
+    const bad = JSON.parse(JSON.stringify(hubs.find((h) => h.id === 'orcarouter')));
+    bad.pricing.tokenMarkupPercent = 5;
+    assert.equal(HubSchema.safeParse(bad).success, false);
+  });
+
+  it('rejects available route with null price', () => {
+    const bad = JSON.parse(JSON.stringify(models[0]));
+    bad.hubPricing[0].inputPer1M = null;
+    assert.equal(ModelSchema.safeParse(bad).success, false);
+  });
+
+  it('rejects caution status without cautionReason', () => {
+    const bad = JSON.parse(JSON.stringify(models[0]));
+    bad.status = 'caution';
+    bad.cautionReason = null;
+    assert.equal(ModelSchema.safeParse(bad).success, false);
+  });
+});
+
+describe('formatUsdRate precision', () => {
+  it('keeps enough digits for sub-cent rates', () => {
+    assert.match(formatUsdRate(0.042), /0\.042/);
+    assert.match(formatUsdRate(0.0019), /0\.0019/);
+    assert.match(formatUsdRate(0.15), /0\.15/);
   });
 });

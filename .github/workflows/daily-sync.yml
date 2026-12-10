@@ -45,6 +45,7 @@ jobs:
 
       - name: Run Tier1/Tier2 sync
         id: sync
+        continue-on-error: true
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             npm run sync:dry-run
@@ -52,9 +53,18 @@ jobs:
             npm run sync
           fi
 
+      - name: Upload sync report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-report-${{ github.run_number }}
+          path: reports/sync-report.json
+          if-no-files-found: ignore
+
       # 이상치 가드: 가격 50% 급변 / 30% 동시 변경 / retired 전환 시 자동 커밋 대신 PR 생성
+      # sync가 exit 2로 종료해도 PR이 만들어지도록 always()로 실행한다
       - name: Create review PR when anomaly gate triggers
-        if: steps.sync.outputs.requires_review == 'true'
+        if: always() && steps.sync.outputs.requires_review == 'true'
         uses: peter-evans/create-pull-request@v6
         with:
           branch: bot/daily-sync-review
@@ -70,7 +80,7 @@ jobs:
           commit-message: 'chore(sync): anomaly review snapshot'
 
       - name: Commit data updates (normal path)
-        if: steps.sync.outputs.requires_review != 'true' && inputs.dry_run != true
+        if: steps.sync.outcome == 'success' && steps.sync.outputs.requires_review != 'true' && inputs.dry_run != true
         run: |
           if git diff --quiet -- data/; then
             echo "변경 없음 — 커밋 생략"
@@ -84,7 +94,7 @@ jobs:
 
       # GITHUB_TOKEN 푸시는 push 이벤트를 트리거하지 않으므로 배포를 명시 호출
       - name: Trigger Cloudflare Pages deploy
-        if: steps.sync.outputs.requires_review != 'true' && inputs.dry_run != true
+        if: steps.sync.outcome == 'success' && steps.sync.outputs.requires_review != 'true' && inputs.dry_run != true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run deploy-cloudflare.yml --ref main

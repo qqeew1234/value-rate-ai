@@ -2,12 +2,12 @@
  * ValueRate AI — 주간 신규 허브·에이전트 발굴 (GitHub Actions weekly-discover)
  *
  * 소스:
- *  - GitHub 토픽(coding-agent, llm-gateway, model-router) 최근 스타 급상승 프로젝트
+ *  - GitHub 토픽(coding-agent, llm-gateway, model-router) 스타 상위 프로젝트
  *  - OpenRouter / OpenCode 공식 문서·통합 페이지에서 발견되는 github.com 링크
  *
  * 발굴 결과는 data/discovered-candidates.json에 기록되고,
- * 워크플로가 GitHub PR을 생성한다. 관리자가 Merge하면 다음 날부터
- * 일일 동기화(daily-sync) 대상에 자동 포함된다 (hubs.json에 편입 시).
+ * 워크플로가 GitHub PR을 생성한다. 관리자가 Merge한 뒤에는 후보를
+ * data/hubs.json에 편입해야 하며, 편입된 허브만 다음 날부터 일일 동기화 대상이 된다.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -80,9 +80,9 @@ export function parseGithubSearch(
       stars: item.stargazers_count ?? null,
       license: item.license?.spdx_id ?? null,
       suggestedCategory: topic === 'llm-gateway' || topic === 'model-router' ? 'router-gateway' : 'agent-harness',
-      pricingSummary:
-        item.description ??
-        '공식 문서에서 요금 구조를 확인한 뒤 편입하세요 (미확인 정보는 null 처리).',
+      pricingSummary: item.description
+        ? `요금 구조 미확인 — 공식 홈페이지 확인 필요. GitHub 설명: ${item.description}`
+        : '요금 구조 미확인 — 공식 홈페이지 확인 필요.',
       discoveredFrom: 'github-topic',
       discoveredAt: nowIso,
     };
@@ -133,6 +133,25 @@ export async function runDiscover(options: RunDiscoverOptions = {}): Promise<Dis
   const existingRepos = new Set(
     hubs.map((h) => h.githubRepo).filter((r): r is string => Boolean(r)).map((r) => r.toLowerCase())
   );
+
+  // 지난주 발굴 후보도 기발견으로 취급해 매주 같은 후보가 재제안되지 않게 한다
+  try {
+    const prevRaw = JSON.parse(
+      readFileSync(resolve(rootDir, 'data/discovered-candidates.json'), 'utf-8')
+    );
+    const prevParsed = z.array(DiscoveredCandidateSchema).safeParse(prevRaw);
+    if (prevParsed.success) {
+      for (const c of prevParsed.data) {
+        existingSlugs.add(c.slug);
+        if (c.githubUrl) {
+          const m = c.githubUrl.match(/github\.com\/([^/]+\/[^/]+)/);
+          if (m) existingRepos.add(m[1].toLowerCase());
+        }
+      }
+    }
+  } catch {
+    // 이전 후보 파일이 없으면 무시
+  }
 
   const failures: DiscoverReport['failures'] = [];
   const candidates: DiscoveredCandidate[] = [];

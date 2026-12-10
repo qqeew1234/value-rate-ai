@@ -19,7 +19,7 @@ type CompareType = 'hubs' | 'models';
 
 function parseIds(raw: string | null): string[] {
   if (!raw) return [];
-  return raw.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 4);
+  return [...new Set(raw.split(',').map((s) => s.trim()).filter(Boolean))].slice(0, 4);
 }
 
 function BoolCell({ value }: { value: boolean | null }) {
@@ -46,16 +46,24 @@ export function CompareView({ hubs, models }: CompareViewProps) {
     const params = new URLSearchParams(window.location.search);
     const t = params.get('type');
     const ids = parseIds(params.get('ids'));
+    // 존재하지 않는 ID는 걸러낸다 (잘못된 링크가 선택 슬롯을 막지 않게)
+    const validHubIds = ids.filter((id) => hubs.some((h) => h.id === id));
+    const validModelIds = ids.filter((id) => models.some((m) => m.id === id));
     if (t === 'models') {
       setType('models');
-      setModelIds(ids);
+      setModelIds(validModelIds);
     } else {
       setType('hubs');
-      setHubIds(parseIds(params.get('hubIds')).length ? parseIds(params.get('hubIds')) : ids);
+      const hubIdsParam = parseIds(params.get('hubIds')).filter((id) =>
+        hubs.some((h) => h.id === id)
+      );
+      setHubIds(hubIdsParam.length ? hubIdsParam : validHubIds);
     }
-    const modelIdsParam = parseIds(params.get('modelIds'));
+    const modelIdsParam = parseIds(params.get('modelIds')).filter((id) =>
+      models.some((m) => m.id === id)
+    );
     if (modelIdsParam.length) setModelIds(modelIdsParam);
-  }, []);
+  }, [hubs, models]);
 
   const selectedHubs = useMemo(
     () => hubIds.map((id) => hubs.find((h) => h.id === id)).filter(Boolean) as Hub[],

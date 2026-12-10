@@ -62,8 +62,7 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
         if (minContext > 0 && (m.contextWindow ?? 0) < minContext) return false;
         if (
           maxInputPrice < 1.5 &&
-          m.officialPricing.inputPer1M !== null &&
-          m.officialPricing.inputPer1M > maxInputPrice
+          (m.officialPricing.inputPer1M === null || m.officialPricing.inputPer1M > maxInputPrice)
         ) {
           return false;
         }
@@ -296,6 +295,11 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
                       <span className="rounded-full bg-[#F3F1EE] border border-[#E4E1DA] px-2.5 py-0.5 text-[11px] text-[#1A1919]/80">
                         {MODEL_MODALITY_LABELS[model.modality]}
                       </span>
+                      {model.status === 'caution' && (
+                        <span className="rounded-full bg-[#FEF3EB] border border-[#F5D0B5] px-2.5 py-0.5 text-[11px] font-medium text-[#9A3412]">
+                          주의 · 미검증{model.cautionReason ? ` — ${model.cautionReason}` : ''}
+                        </span>
+                      )}
                     </div>
                     <span className="rounded-[4px] bg-[#1A1919] px-2 py-0.5 tnum text-[11px] text-[#FDFDFC]">
                       CTX {formatContextTokens(model.contextWindow)}

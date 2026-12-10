@@ -7,7 +7,8 @@ export function formatUsdRate(value: number | null, decimals = 2): string {
   if (value === 0) {
     return '$0.00';
   }
-  const precision = value < 0.1 ? Math.max(decimals, 2) : value % 0.01 !== 0 ? 4 : decimals;
+  const precision =
+    value < 0.01 ? 4 : value < 0.1 ? 3 : value % 0.01 !== 0 ? 4 : decimals;
   return `$${value.toFixed(precision).replace(/\.?0+$/, (m) => (m.includes('.') ? '.00' : ''))}`;
 }
 

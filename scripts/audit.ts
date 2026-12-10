@@ -280,9 +280,11 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
     const mismatches: ModelAuditResult['mismatches'] = [];
     const foundIn: string[] = [];
     const matchedApiId: Record<string, string> = {};
-    const fixes: Partial<Model> = {};
     // 공식원가 자동 정정은 "무료변형 아닌 실측가"가 카탈로그 간 일치할 때만 (허브 할인은 공식가와 다를 수 있음)
     const pricedEntries: { hubId: string; input: number; output: number }[] = [];
+    const ctxValues: number[] = [];
+    const maxValues: number[] = [];
+    let anyVerifiedField = false;
 
     for (const [hubId, index] of indexes) {
       const entry = findCatalogMatch(model, index);
@@ -293,8 +295,28 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
       const route = model.hubPricing.find((r) => r.hubId === hubId);
       const routePriced = entry.inputPer1M !== null && entry.outputPer1M !== null;
       const isFreeVariant = /:free$|-free$/i.test(entry.apiModelId);
+      if (
+        entry.inputPer1M !== null ||
+        entry.outputPer1M !== null ||
+        entry.contextWindow !== null ||
+        entry.maxOutputTokens !== null
+      ) {
+        anyVerifiedField = true;
+      }
+      if (entry.contextWindow !== null) ctxValues.push(entry.contextWindow);
+      if (entry.maxOutputTokens !== null) maxValues.push(entry.maxOutputTokens);
 
-      if (route && routePriced) {
+      const routeIsZeroPriced =
+        route !== undefined && route.inputPer1M === 0 && route.outputPer1M === 0;
+      if (route && routePriced && isFreeVariant && !routeIsZeroPriced) {
+        // 무료 변형 카탈로그 진입으로 유료 라우트 가격을 판정/덮어쓰지 않는다
+        mismatches.push({
+          field: 'routePrice',
+          hub: hubId,
+          ours: `${route.inputPer1M}/${route.outputPer1M}`,
+          catalog: 'free-variant-only',
+        });
+      } else if (route && routePriced) {
         if (!nearlyEqual(route.inputPer1M, entry.inputPer1M)) {
           mismatches.push({ field: 'inputPer1M', hub: hubId, ours: route.inputPer1M, catalog: entry.inputPer1M });
         }
@@ -317,9 +339,10 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
       }
     }
 
-    // 공식원가 판정: 실측 카탈로그들이 모두 일치할 때만 공식가로 확정하고, 아니면 불일치로 보고만 한다
+    // 공식원가 판정: 실측 카탈로그 2곳 이상이 모두 일치할 때만 공식가로 확정한다.
+    // 단일 카탈로그 가격은 허브 실제가일 뿐 제조사 공식가가 아닐 수 있으므로 확정하지 않는다.
     const consensus =
-      pricedEntries.length > 0 &&
+      pricedEntries.length >= 2 &&
       pricedEntries.every(
         (p) => nearlyEqual(p.input, pricedEntries[0].input) && nearlyEqual(p.output, pricedEntries[0].output)
       )
@@ -338,23 +361,45 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
       }
     }
 
+    // 가격이든 스펙이든 실측 필드가 하나도 없는 별칭 매칭은 "발견"으로 보지 않는다
     const verdict: ModelAuditResult['verdict'] =
-      foundIn.length === 0 ? 'not-found' : mismatches.length > 0 ? 'mismatch' : 'ok';
+      foundIn.length === 0 || !anyVerifiedField
+        ? 'not-found'
+        : mismatches.length > 0
+          ? 'mismatch'
+          : 'ok';
 
     results.push({ modelId: model.id, name: model.name, foundIn, matchedApiId, mismatches, verdict });
 
+    if (fix && verdict === 'not-found') {
+      // 카탈로그에서 확인되지 않는 모델은 활성 노출을 멈추고 caution으로 내린다
+      model.status = 'caution';
+      model.cautionReason = `공식 카탈로그(OpenRouter/OrcaRouter)에서 확인되지 않음 (audit ${nowIso.slice(0, 10)}) — 가격/스펙 미검증`;
+      model.lastVerifiedAt = nowIso;
+    }
+
+    if (fix && verdict !== 'not-found' && model.status === 'caution') {
+      // 다시 카탈로그에서 확인되면 활성으로 복귀
+      model.status = 'active';
+      model.cautionReason = null;
+    }
+
     if (fix && verdict === 'mismatch') {
-      // 실측값으로 정정: 컨텍스트/최대출력은 첫 매칭 카탈로그, 가격은 허브별 라우트, 공식원가는 0% 카탈로그 기준
+      // 실측값으로 정정: 컨텍스트/최대출력은 카탈로그 값들이 일치할 때만, 가격은 허브별 라우트, 공식원가는 교차합치 시에만
       for (const [hubId, index] of indexes) {
         const entry = findCatalogMatch(model, index);
         if (!entry) continue;
-        if (fixes.contextWindow === undefined && entry.contextWindow !== null) fixes.contextWindow = entry.contextWindow;
-        if (fixes.maxOutputTokens === undefined && entry.maxOutputTokens !== null) fixes.maxOutputTokens = entry.maxOutputTokens;
         const route = model.hubPricing.find((r) => r.hubId === hubId);
+        const isFreeVariant = /:free$|-free$/i.test(entry.apiModelId);
+        const routeIsZeroPriced =
+          route !== undefined && route.inputPer1M === 0 && route.outputPer1M === 0;
+        // 무료 변형은 유료로 기록된 라우트를 덮지 못하고, available로 부활시키지도 않는다
         if (route && entry.inputPer1M !== null && entry.outputPer1M !== null) {
-          route.inputPer1M = entry.inputPer1M;
-          route.outputPer1M = entry.outputPer1M;
-          route.available = true;
+          if (!(isFreeVariant && !routeIsZeroPriced)) {
+            route.inputPer1M = entry.inputPer1M;
+            route.outputPer1M = entry.outputPer1M;
+            route.available = true;
+          }
         }
       }
       if (consensus) {
@@ -365,8 +410,11 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
           unitNote: `자동 실측 정정 (audit ${nowIso.slice(0, 10)}): 복수 0% 카탈로그 교차합치 단가`,
         };
       }
-      if (fixes.contextWindow !== undefined) model.contextWindow = fixes.contextWindow;
-      if (fixes.maxOutputTokens !== undefined) model.maxOutputTokens = fixes.maxOutputTokens;
+      // 스펙은 출처 카탈로그들이 일치할 때만 교체한다 (출처별 상이하면 유지 + 리포트에 남김)
+      const uniqCtx = [...new Set(ctxValues)];
+      if (uniqCtx.length === 1) model.contextWindow = uniqCtx[0];
+      const uniqMax = [...new Set(maxValues)];
+      if (uniqMax.length === 1) model.maxOutputTokens = uniqMax[0];
       model.lastVerifiedAt = nowIso;
     }
   }
@@ -386,14 +434,18 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
 
   if (fix && !offline) {
     ModelsDatasetSchema.parse(models);
+    mkdirSync(resolve(rootDir, 'data'), { recursive: true });
     writeFileSync(resolve(rootDir, 'data/models.json'), `${JSON.stringify(models, null, 2)}\n`, 'utf-8');
   }
-  mkdirSync(resolve(rootDir, 'reports'), { recursive: true });
-  writeFileSync(
-    resolve(rootDir, 'reports/audit-report.json'),
-    `${JSON.stringify(report, null, 2)}\n`,
-    'utf-8'
-  );
+  // fix 모드에서 발견할 문제가 없으면 리포트를 쓰지 않는다 (주간 PR에 타임스탬프 노이즈 방지)
+  if (!fix || report.summary.mismatch + report.summary.notFound > 0) {
+    mkdirSync(resolve(rootDir, 'reports'), { recursive: true });
+    writeFileSync(
+      resolve(rootDir, 'reports/audit-report.json'),
+      `${JSON.stringify(report, null, 2)}\n`,
+      'utf-8'
+    );
+  }
 
   return { report, models };
 }

@@ -32,6 +32,30 @@ export function loadAndValidateDatasets(rootDir = process.cwd()) {
     throw new Error('data/models.json 내 중복된 model id가 존재합니다.');
   }
 
+  // apiModelId 중복, 브리핑 ID 중복, 미래 검증시각, 브리핑 날짜 불일치 검사
+  const apiIds = models.map((m) => m.apiModelId);
+  if (new Set(apiIds).size !== apiIds.length) {
+    throw new Error('data/models.json 내 중복된 apiModelId가 존재합니다.');
+  }
+  const briefingIds = briefings.map((b) => b.id);
+  if (new Set(briefingIds).size !== briefingIds.length) {
+    throw new Error('data/briefings.json 내 중복된 briefing id가 존재합니다.');
+  }
+  const nowMs = Date.now();
+  const oneDayMs = 24 * 60 * 60 * 1000;
+  for (const record of [...hubs, ...models]) {
+    if (new Date(record.lastVerifiedAt).getTime() > nowMs + oneDayMs) {
+      throw new Error(`레코드 "${record.id}"의 lastVerifiedAt이 미래입니다: ${record.lastVerifiedAt}`);
+    }
+  }
+  for (const brief of briefings) {
+    if (brief.date !== brief.detectedAt.slice(0, 10)) {
+      throw new Error(
+        `브리핑 "${brief.id}"의 date(${brief.date})가 detectedAt(${brief.detectedAt})와 일치하지 않습니다.`
+      );
+    }
+  }
+
   for (const model of models) {
     for (const route of model.hubPricing) {
       if (!hubIds.has(route.hubId)) {

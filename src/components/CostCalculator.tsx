@@ -283,9 +283,14 @@ export function CostCalculator({
               {formatMonthlyUsd(bestRow.topupFeeUsd)} (실효 수수료율{' '}
               {bestRow.effectiveMarkupPercent !== null
                 ? `${bestRow.effectiveMarkupPercent.toFixed(1)}%`
-                : '0.0%'}
+                : '미공개 (null)'}
               )
             </p>
+            {bestRow.freeTierAvailable && bestRow.hubTokenCostUsd === 0 && (
+              <p className="text-xs text-[#E4F222]">
+                무료 티어 한도 내 요금입니다. 한도를 초과하면 과금될 수 있습니다 (한도 수치는 데이터에 없어 미반영).
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-4">
@@ -380,11 +385,15 @@ export function CostCalculator({
                   </td>
 
                   <td data-col="2" className="px-4 py-3.5 text-right tnum text-xs text-[#1A1919]">
-                    {formatMonthlyUsd(row.officialBaseCostUsd ?? row.hubTokenCostUsd)}
+                    {formatMonthlyUsd(row.hubTokenCostUsd)}
                   </td>
 
                   <td data-col="3" className="px-4 py-3.5 text-right tnum text-xs">
-                    {extraFees <= 0.001 ? (
+                    {extraFees < -0.001 ? (
+                      <span className="rounded-[4px] bg-[#E4F222] px-1.5 py-0.5 font-medium text-[#1A1919]">
+                        −{formatMonthlyUsd(-extraFees)} 할인
+                      </span>
+                    ) : extraFees <= 0.001 ? (
                       <span className="rounded-[4px] bg-[#E4F222] px-1.5 py-0.5 font-medium text-[#1A1919]">
                         $0.00 (0%)
                       </span>

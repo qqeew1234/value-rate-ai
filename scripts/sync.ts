@@ -122,12 +122,19 @@ export function parseOpenRouterModels(payload: unknown): OpenRouterCandidate[] {
   if (!parsed.success) return [];
 
   return parsed.data.data.map((entry) => {
+    // 모달리티는 출력 기준 + 오디오 전용 입력으로 판정한다.
+    // (텍스트+이미지+오디오 입력 → 텍스트 출력 멀티모달 모델을 음성으로 오분류하지 않음)
     const modalityRaw = entry.architecture?.modality ?? '';
-    const modality: Model['modality'] = modalityRaw.includes('audio')
+    const dashIdx = modalityRaw.lastIndexOf('-');
+    const inputPart = dashIdx >= 0 ? modalityRaw.slice(0, dashIdx) : modalityRaw;
+    const outputPart = dashIdx >= 0 ? modalityRaw.slice(dashIdx + 1) : '';
+    const modality: Model['modality'] = outputPart.includes('audio')
       ? 'audio-stt-tts'
-      : modalityRaw.includes('image') || modalityRaw.includes('video')
-        ? 'image-video'
-        : 'text-coding';
+      : inputPart.includes('audio') && !inputPart.includes('text')
+        ? 'audio-stt-tts'
+        : outputPart.includes('image') || outputPart.includes('video')
+          ? 'image-video'
+          : 'text-coding';
     return {
       apiModelId: entry.id,
       name: entry.name ?? entry.id,
@@ -158,13 +165,18 @@ export function detectPriceJumps(
 ): PriceJump[] {
   const beforeMap = new Map(before.map((m) => [m.id, m]));
   const jumps: PriceJump[] = [];
+  // 공식가는 허브 카탈로그로 덮지 않으므로(분리 원칙), 급변 탐지는 OpenRouter 라우트 가격 기준으로 한다.
+  const routePrice = (m: Model, field: 'inputPer1M' | 'outputPer1M'): number | null => {
+    const route = m.hubPricing.find((r) => r.hubId === 'openrouter');
+    return route ? route[field] : m.officialPricing[field];
+  };
   for (const model of after) {
     const prev = beforeMap.get(model.id);
     if (!prev) continue;
     const fields = ['inputPer1M', 'outputPer1M'] as const;
     for (const field of fields) {
-      const b = prev.officialPricing[field];
-      const a = model.officialPricing[field];
+      const b = routePrice(prev, field);
+      const a = routePrice(model, field);
       if (b === null || a === null || b === 0) continue;
       const changePercent = Math.abs(((a - b) / b) * 100);
       if (changePercent >= 50) {
@@ -271,10 +283,12 @@ async function runTier2(
   notes: string[]
 ): Promise<Map<string, z.infer<typeof DocPricingExtractionSchema>>> {
   const extractions = new Map<string, z.infer<typeof DocPricingExtractionSchema>>();
-  const docUrls = [...new Set([
-    ...hubs.flatMap((h) => h.sourceUrls),
-    ...models.flatMap((m) => m.sourceUrls),
-  ])].filter(isFirstPartyUrl).slice(0, 12);
+  // 처음 12개 고정 절단 대신 허브/모델 출처를 골고루 포함한다
+  const hubUrls = hubs.flatMap((h) => h.sourceUrls);
+  const modelUrls = models.flatMap((m) => m.sourceUrls);
+  const docUrls = [...new Set([...hubUrls.slice(0, 6), ...modelUrls.slice(0, 6), ...hubUrls, ...modelUrls])]
+    .filter(isFirstPartyUrl)
+    .slice(0, 12);
 
   const apiKey = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   let genAI: unknown = null;
@@ -328,7 +342,22 @@ async function runTier2(
       const raw = result.text ?? '';
       const parsed = DocPricingExtractionSchema.safeParse(JSON.parse(raw));
       if (parsed.success) {
-        extractions.set(url, parsed.data);
+        // 근거 인용이 원문에 실제로 있는지 검증한다 (LLM 날조/인젝션 인용 차단)
+        const quote = parsed.data.evidenceQuote;
+        const normalizedText = text.toLowerCase();
+        const quoteVerified =
+          quote !== null &&
+          normalizedText.includes(quote.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 80));
+        const hasAnyValue =
+          parsed.data.tokenMarkupPercent !== null ||
+          parsed.data.topupFeePercent !== null ||
+          parsed.data.subscriptionMonthlyUsd !== null ||
+          parsed.data.isDeprecatedOrRetired;
+        if (hasAnyValue && !quoteVerified) {
+          notes.push(`Tier2 근거 인용 미검증으로 폐기: ${url}`);
+        } else {
+          extractions.set(url, parsed.data);
+        }
       } else {
         notes.push(`Tier2 추출 스키마 검증 실패(격리): ${url}`);
       }
@@ -398,35 +427,56 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
         const candidates = parseOpenRouterModels(payload);
         const byApiId = new Map(models.map((m) => [m.apiModelId, m]));
         const bySlug = new Map(models.map((m) => [m.id, m]));
-        // 이름 정규화 폴백: API ID가 틀려 있어도(싯드 오류) 이름으로 매칭해 조용히 낡은 값이 남지 않게 한다
-        const byName = new Map(models.map((m) => [normalizeModelName(m.name, m.provider), m]));
+        // 이름 정규화 폴백: API ID가 틀려 있어도(싯드 오류) 이름으로 매칭해 조용히 낡은 값이 남지 않게 한다.
+        // 동명 충돌 시 첫 모델을 유지한다 (뒤 모델이 앞 모델을 덮어쓰지 않음).
+        const byName = new Map<string, Model>();
+        for (const m of models) {
+          const key = normalizeModelName(m.name, m.provider);
+          if (!byName.has(key)) byName.set(key, m);
+        }
 
         for (const candidate of candidates) {
           if (candidate.inputPer1M === null && candidate.outputPer1M === null) continue;
+          const nameMatch = byName.get(normalizeModelName(candidate.name, candidate.provider));
+          // 이름 매칭은 제공자 첫 토큰이 같을 때만 신뢰한다 (동명 타사 모델 오매칭 방지)
+          const providerHead = (s: string) =>
+            normalizeModelName(s).split(' ')[0] ?? s.toLowerCase();
+          const nameMatchTrusted =
+            nameMatch && providerHead(candidate.provider) === providerHead(nameMatch.provider)
+              ? nameMatch
+              : undefined;
           const existing =
             byApiId.get(candidate.apiModelId) ??
             bySlug.get(slugifyModelId(candidate.apiModelId)) ??
-            byName.get(normalizeModelName(candidate.name, candidate.provider));
+            nameMatchTrusted;
           if (existing) {
-            const before = existing.officialPricing;
+            // 분리 원칙: 카탈로그 가격은 허브 라우트만 갱신한다. 공식원가(officialPricing)는 건드리지 않는다.
+            let route = existing.hubPricing.find((r) => r.hubId === 'openrouter');
+            if (!route) {
+              route = {
+                hubId: 'openrouter',
+                inputPer1M: null,
+                outputPer1M: null,
+                freeTierAvailable: candidate.apiModelId.endsWith(':free'),
+                available: false,
+                note: null,
+              };
+              existing.hubPricing.push(route);
+            }
+            const beforeIn = route.inputPer1M;
+            const beforeOut = route.outputPer1M;
             const changed =
-              before.inputPer1M !== candidate.inputPer1M ||
-              before.outputPer1M !== candidate.outputPer1M;
+              beforeIn !== candidate.inputPer1M || beforeOut !== candidate.outputPer1M;
             if (changed && existing.status !== 'retired') {
               const isDrop =
                 candidate.inputPer1M !== null &&
-                before.inputPer1M !== null &&
-                candidate.inputPer1M < before.inputPer1M;
-              existing.officialPricing = {
-                ...before,
-                inputPer1M: candidate.inputPer1M,
-                outputPer1M: candidate.outputPer1M,
-              };
-              const route = existing.hubPricing.find((r) => r.hubId === 'openrouter');
-              if (route) {
-                route.inputPer1M = candidate.inputPer1M;
-                route.outputPer1M = candidate.outputPer1M;
-                route.available = true;
+                beforeIn !== null &&
+                candidate.inputPer1M < beforeIn;
+              route.inputPer1M = candidate.inputPer1M;
+              route.outputPer1M = candidate.outputPer1M;
+              route.available = true;
+              if (candidate.contextWindow !== null) {
+                existing.contextWindow = candidate.contextWindow;
               }
               existing.lastVerifiedAt = nowIso;
               updatedModelIds.push(existing.id);
@@ -437,12 +487,12 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
                 type: isDrop ? 'price-drop' : 'hub-policy',
                 severity: 'info',
                 title: `${existing.name} OpenRouter 경유 단가 변경 감지`,
-                summary: `공식 카탈로그 동기화로 ${existing.name}의 단가가 $${before.inputPer1M ?? 'null'}/$${before.outputPer1M ?? 'null'}에서 $${candidate.inputPer1M ?? 'null'}/$${candidate.outputPer1M ?? 'null'} (입력/출력, 1M 기준)로 갱신되었습니다.`,
+                summary: `공식 카탈로그 동기화로 ${existing.name}의 OpenRouter 경유 단가가 $${beforeIn ?? 'null'}/$${beforeOut ?? 'null'}에서 $${candidate.inputPer1M ?? 'null'}/$${candidate.outputPer1M ?? 'null'} (입력/출력, 1M 기준)로 갱신되었습니다.`,
                 relatedHubIds: ['openrouter'],
                 relatedModelIds: [existing.id],
                 metricsDelta: {
                   label: 'Input / Output 1M 단가',
-                  before: `$${before.inputPer1M ?? 'null'} / $${before.outputPer1M ?? 'null'}`,
+                  before: `$${beforeIn ?? 'null'} / $${beforeOut ?? 'null'}`,
                   after: `$${candidate.inputPer1M ?? 'null'} / $${candidate.outputPer1M ?? 'null'}`,
                 },
                 verifiedBy: 'tier1-api',
@@ -462,10 +512,11 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
               contextWindow: candidate.contextWindow,
               maxOutputTokens: null,
               officialPricing: {
-                inputPer1M: candidate.inputPer1M,
-                outputPer1M: candidate.outputPer1M,
+                // 허브 카탈로그 가격은 공식가와 분리한다 (제조사 공식 단가는 Tier2/수동 검증 전까지 null)
+                inputPer1M: null,
+                outputPer1M: null,
                 cachedInputPer1M: null,
-                unitNote: 'OpenRouter 공식 카탈로그 자동 편입 (Tier 1 API)',
+                unitNote: '제조사 공식 단가 미검증 (Tier 1 자동 편입) — 경유가는 hubPricing 참조',
               },
               hubPricing: [
                 {
@@ -479,6 +530,7 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
               ],
               highlights: ['자동 편입 (Tier 1 API)', candidate.modality === 'text-coding' ? 'API 카탈로그 등재' : candidate.modality],
               summary: `${candidate.provider}의 ${candidate.name}. OpenRouter 공식 카탈로그에서 자동 편입되었습니다.`,
+              cautionReason: null,
               sourceUrls: ['https://openrouter.ai/api/v1/models'],
               lastVerifiedAt: nowIso,
             };
@@ -584,9 +636,11 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
     tier2Notes,
   };
 
-  // ---------- 반영 (dry-run / 리뷰 게이트 시 쓰지 않음) ----------
+  // ---------- 반영 ----------
+  // 게이트가 발동해도 후보 데이터를 디스크에 남긴다 (워크플로가 PR diff를 만들 수 있게).
+  // 자동 커밋은 게이트 통과 시에만 워크플로가 수행한다.
   const finalBriefings = [...newBriefings, ...briefings];
-  if (!dryRun && !gate.requiresReview) {
+  if (!dryRun) {
     mkdirSync(resolve(rootDir, 'data'), { recursive: true });
     writeFileSync(resolve(rootDir, 'data/hubs.json'), `${JSON.stringify(hubs, null, 2)}\n`, 'utf-8');
     writeFileSync(resolve(rootDir, 'data/models.json'), `${JSON.stringify(models, null, 2)}\n`, 'utf-8');

@@ -47,11 +47,12 @@ jobs:
       - name: Notice — Cloudflare token not configured
         if: env.HAS_CF_TOKEN != 'true'
         run: |
-          echo "::warning::CLOUDFLARE_API_TOKEN secret이 없어 배포를 건너뜁니다."
+          echo "::error::CLOUDFLARE_API_TOKEN secret이 없어 배포할 수 없습니다."
           echo "설정 방법:"
           echo "  1) https://dash.cloudflare.com/profile/api-tokens 에서 Pages 배포용 토큰 생성 (Account · Cloudflare Pages · Edit)"
           echo "  2) gh secret set CLOUDFLARE_API_TOKEN"
           echo "  3) gh variable set CLOUDFLARE_ACCOUNT_ID --body <account-id>"
+          exit 1
 
       - name: Deploy to Cloudflare Pages
         if: env.HAS_CF_TOKEN == 'true'
