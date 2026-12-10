@@ -270,6 +270,48 @@ function loadDatasets(rootDir: string) {
 }
 
 /**
+ * 근거 인용 대조용 텍스트 정규화.
+ * HTML 엔티티, 유니코드 변형(NFKC), 천 단위 콤마, % 앞 공백, 구두점/줄바꿈 차이를 흡수해
+ * 정상 인용이 오탐 폐기되지 않게 한다.
+ */
+export function normalizeEvidenceText(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/&#(\d+);/g, (_m, n: string) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h: string) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&[a-z][a-z0-9]+;/g, ' ')
+    .replace(/(\d),(\d)/g, '$1$2')
+    .replace(/(\d),(\d)/g, '$1$2')
+    .replace(/(\d)\s+%/g, '$1%')
+    .replace(/[^a-z0-9$%.]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * LLM 인용문이 원문에 실제로 있는지 검증한다.
+ * 전체 인용이 안 맞으면 앞부분 5단어 연속 구간(shingle)으로 재확인해
+ * 경미한 편집 차이를 허용하되, 날조된 인용은 폐기한다.
+ */
+export function verifyEvidenceQuote(sourceText: string, quote: string | null): boolean {
+  if (!quote) return false;
+  const haystack = normalizeEvidenceText(sourceText);
+  const needle = normalizeEvidenceText(quote);
+  if (!needle) return false;
+  if (haystack.includes(needle)) return true;
+  const words = needle.split(' ').filter(Boolean);
+  if (words.length < 5) return haystack.includes(needle);
+  const windowCount = Math.min(5, words.length - 4);
+  for (let i = 0; i < windowCount; i++) {
+    if (haystack.includes(words.slice(i, i + 5).join(' '))) return true;
+  }
+  return false;
+}
+
+/**
  * Tier 2: 화이트리스트 공식 문서 본문을 가져와 LLM Structured Output으로
  * 가격·한도 변경분만 추출한다. 키가 없으면 문서 수집 가능 여부만 기록하고,
  * 어떤 경우에도 확인되지 않은 값을 채우지 않는다(null 유지).
@@ -311,7 +353,15 @@ async function runTier2(
     }
     let text = '';
     try {
-      text = (await res.response.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 20000);
+      const html = await res.response.text();
+      text = html
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ')
+        .slice(0, 60000);
     } catch (err) {
       failures.push({ source: 'tier2-doc', url, error: err instanceof Error ? err.message : String(err) });
       continue;
@@ -342,12 +392,9 @@ async function runTier2(
       const raw = result.text ?? '';
       const parsed = DocPricingExtractionSchema.safeParse(JSON.parse(raw));
       if (parsed.success) {
-        // 근거 인용이 원문에 실제로 있는지 검증한다 (LLM 날조/인젝션 인용 차단)
-        const quote = parsed.data.evidenceQuote;
-        const normalizedText = text.toLowerCase();
-        const quoteVerified =
-          quote !== null &&
-          normalizedText.includes(quote.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 80));
+        // 근거 인용이 원문에 실제로 있는지 검증한다 (LLM 날조/인젝션 인용 차단).
+        // HTML 엔티티·공백·구두점 차이는 정규화로 흡수한다.
+        const quoteVerified = verifyEvidenceQuote(text, parsed.data.evidenceQuote);
         const hasAnyValue =
           parsed.data.tokenMarkupPercent !== null ||
           parsed.data.topupFeePercent !== null ||

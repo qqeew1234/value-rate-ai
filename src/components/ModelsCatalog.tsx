@@ -35,6 +35,8 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
   const [minContext, setMinContext] = useState<number>(0);
   const [maxInputPrice, setMaxInputPrice] = useState<number>(1.5);
   const [freeTierOnly, setFreeTierOnly] = useState<boolean>(false);
+  // 가격 미확정(null 공식가) 모델을 가격 상한 필터에서 포함할지 (신규 모델이 통째로 사라지는 문제 방지)
+  const [includeUnknownPrice, setIncludeUnknownPrice] = useState<boolean>(true);
   const [sortBy, setSortBy] = useState<SortKey>('input-asc');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
@@ -60,11 +62,14 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
         if (m.status === 'retired') return false;
         if (modality !== 'all' && m.modality !== modality) return false;
         if (minContext > 0 && (m.contextWindow ?? 0) < minContext) return false;
-        if (
-          maxInputPrice < 1.5 &&
-          (m.officialPricing.inputPer1M === null || m.officialPricing.inputPer1M > maxInputPrice)
-        ) {
-          return false;
+        if (maxInputPrice < 1.5) {
+          const officialInput = m.officialPricing.inputPer1M;
+          if (officialInput === null) {
+            // 가격이 아직 확정되지 않은(신규 편입 등) 모델은 토글에 따라 포함/제외
+            if (!includeUnknownPrice) return false;
+          } else if (officialInput > maxInputPrice) {
+            return false;
+          }
         }
         if (
           freeTierOnly &&
@@ -104,7 +109,7 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
         }
         return a.name.localeCompare(b.name);
       });
-  }, [models, modality, minContext, maxInputPrice, freeTierOnly, sortBy, searchQuery]);
+  }, [models, modality, minContext, maxInputPrice, freeTierOnly, includeUnknownPrice, sortBy, searchQuery]);
 
   const formatPair = (inRate: number | null, outRate: number | null) => {
     if (inRate === null && outRate === null) return '미지원';
@@ -265,6 +270,20 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
             >
               무료 티어 허브 보유
             </button>
+
+            <button
+              type="button"
+              aria-pressed={includeUnknownPrice}
+              onClick={() => setIncludeUnknownPrice((v) => !v)}
+              title="공식가가 아직 확정되지 않은(null) 신규 모델을 가격 상한 필터에 포함합니다"
+              className={`cursor-pointer rounded-[8px] border px-3 py-1.5 text-xs whitespace-nowrap transition-colors ${
+                includeUnknownPrice
+                  ? 'border-[#1A1919] bg-[#E4F222] text-[#1A1919] font-medium'
+                  : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/75 hover:bg-[#F3F1EE]'
+              }`}
+            >
+              가격 미확정 포함
+            </button>
           </div>
         </div>
       </section>
@@ -272,6 +291,12 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
       <div className="flex items-center justify-between px-1">
         <p className="tnum text-xs text-[#1A1919]/65">
           검증 모델 <strong className="text-[#1A1919]">{filteredModels.length}</strong>종 · 모든 단가는 1M(백만) 토큰 USD(입력 / 출력) 기준입니다.
+          {maxInputPrice < 1.5 && includeUnknownPrice && (
+            <span className="text-[#9A3412]"> · 가격 미확정(null) 모델 포함됨 — 상한 미적용</span>
+          )}
+          {maxInputPrice < 1.5 && !includeUnknownPrice && (
+            <span className="text-[#9A3412]"> · 가격 미확정(null) 모델 제외됨</span>
+          )}
         </p>
       </div>
 

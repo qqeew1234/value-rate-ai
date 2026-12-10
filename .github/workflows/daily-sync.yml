@@ -40,6 +40,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Ensure sync labels exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create sync-anomaly --repo ${{ github.repository }} --color B60205 --description "일일 동기화 이상치 게이트 발동 — 수동 확인 필요" --force
+          gh label create sync-alert --repo ${{ github.repository }} --color FEF3EB --description "일일 동기화 실패 알림" --force
+
       - name: Validate current datasets (Zod + whitelist)
         run: npm run validate:data
 
@@ -69,7 +76,8 @@ jobs:
         with:
           branch: bot/daily-sync-review
           delete-branch: true
-          title: '⚠️ [Sync Review] 일일 동기화 이상치 감지 — 수동 확인 필요'
+          labels: sync-anomaly
+          title: '🚨 [ANOMALY] 일일 동기화 이상치 감지 — 수동 확인 필요'
           body: |
             일일 동기화 이상치 가드가 발동했습니다. 자동 커밋을 중단하고 변경 내역을 PR로 올렸습니다.
 

@@ -14,6 +14,8 @@ import {
   detectPriceJumps,
   evaluateReviewGate,
   runSync,
+  verifyEvidenceQuote,
+  normalizeEvidenceText,
 } from '../scripts/sync.ts';
 import {
   parseGithubSearch,
@@ -210,5 +212,23 @@ describe('discover parsing', () => {
       '<a href="https://github.com/foo/bar-baz">x</a> https://github.com/acme/llm-gateway-y'
     );
     assert.deepEqual(repos.sort(), ['acme/llm-gateway-y', 'foo/bar-baz']);
+  });
+});
+
+describe('evidence quote verification', () => {
+  it('tolerates HTML entity, whitespace, thousand-separator and punctuation differences', () => {
+    const source =
+      'Token&nbsp;markup: 5 % &amp; top-up fee applies per 1,000 requests (see pricing page).';
+    assert.equal(verifyEvidenceQuote(source, 'Token markup: 5% & top-up fee applies per 1000 requests'), true);
+  });
+
+  it('tolerates minor edits via 5-word shingles but rejects fabricated quotes', () => {
+    const source = 'the official pricing shows input at $0.15 per one million tokens for this model tier';
+    assert.equal(
+      verifyEvidenceQuote(source, 'official pricing shows input at $0.15 per one million tokens'),
+      true
+    );
+    assert.equal(verifyEvidenceQuote(source, 'input is completely free for all users forever'), false);
+    assert.equal(normalizeEvidenceText('A&amp;B&#160;C'), 'a b c');
   });
 });
