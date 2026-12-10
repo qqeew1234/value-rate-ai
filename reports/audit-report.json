@@ -1,53 +1,73 @@
 {
-  "ranAt": "2026-12-10T00:00:00Z",
-  "fixApplied": false,
+  "ranAt": "2026-12-10T02:14:09Z",
+  "fixApplied": true,
   "sources": [
     {
       "hubId": "openrouter",
       "url": "https://openrouter.ai/api/v1/models",
       "ok": true,
-      "entries": 0
+      "entries": 475
     },
     {
       "hubId": "orcarouter",
       "url": "https://api.orcarouter.ai/v1/models",
       "ok": true,
-      "entries": 0
+      "entries": 203
     },
     {
       "hubId": "opencode",
       "url": "https://opencode.ai/zen/v1/models",
       "ok": true,
-      "entries": 1
+      "entries": 116
     },
     {
       "hubId": "sambanova",
       "url": "https://api.sambanova.ai/v1/models",
       "ok": true,
-      "entries": 0
+      "entries": 4
+    },
+    {
+      "hubId": "kilo-code",
+      "url": "https://kilo.ai/api/models",
+      "ok": true,
+      "entries": 161
+    },
+    {
+      "hubId": "groq",
+      "url": "https://api.groq.com/openai/v1/models",
+      "ok": false,
+      "entries": 0,
+      "error": "skipped: GROQ_API_KEY 미설정"
+    },
+    {
+      "hubId": "cerebras",
+      "url": "https://api.cerebras.ai/v1/models",
+      "ok": false,
+      "entries": 0,
+      "error": "skipped: CEREBRAS_API_KEY 미설정"
     }
   ],
   "coverage": [
     {
       "hubId": "openrouter",
       "sourceOk": true,
-      "routesTotal": 1,
-      "routesChecked": 0,
-      "modelsFound": 0
+      "routesTotal": 12,
+      "routesChecked": 9,
+      "modelsFound": 9
     },
     {
       "hubId": "orcarouter",
       "sourceOk": true,
-      "routesTotal": 1,
-      "routesChecked": 0,
-      "modelsFound": 0
+      "routesTotal": 11,
+      "routesChecked": 6,
+      "modelsFound": 6
     },
     {
       "hubId": "opencode",
       "sourceOk": true,
-      "routesTotal": 1,
-      "routesChecked": 1,
-      "modelsFound": 1
+      "routesTotal": 9,
+      "routesChecked": 4,
+      "modelsFound": 6
     },
     {
       "hubId": "sambanova",
@@ -55,19 +75,237 @@
       "routesTotal": 1,
       "routesChecked": 0,
       "modelsFound": 0
+    },
+    {
+      "hubId": "kilo-code",
+      "sourceOk": true,
+      "routesTotal": 4,
+      "routesChecked": 2,
+      "modelsFound": 4
+    },
+    {
+      "hubId": "groq",
+      "sourceOk": false,
+      "routesTotal": 1,
+      "routesChecked": 0,
+      "modelsFound": 0
+    },
+    {
+      "hubId": "cerebras",
+      "sourceOk": false,
+      "routesTotal": 1,
+      "routesChecked": 0,
+      "modelsFound": 0
+    }
+  ],
+  "docCoverage": [
+    {
+      "hubId": "google-ai-studio",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "ok": false,
+      "error": "LLM 미설정 — 문서 감사 생략 (GEMINI_API_KEY 필요)",
+      "checked": []
+    },
+    {
+      "hubId": "cloudflare-workers-ai",
+      "url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "ok": false,
+      "error": "LLM 미설정 — 문서 감사 생략 (GEMINI_API_KEY 필요)",
+      "checked": []
     }
   ],
   "results": [
     {
-      "modelId": "deepseek-v4.1-flash",
-      "name": "DeepSeek V4.1 Flash",
+      "modelId": "meta-muse-ember-1.1",
+      "name": "Meta Muse Ember 1.1",
       "foundIn": [
+        "openrouter",
         "opencode"
       ],
       "matchedApiId": {
-        "opencode": "deepseek-v4.1-flash"
+        "openrouter": "meta/muse-ember-1.1:free",
+        "opencode": "muse-ember-1.1-free"
       },
       "mismatches": [
+        {
+          "field": "maxOutputTokens",
+          "hub": "opencode",
+          "ours": 524288,
+          "catalog": 270000
+        }
+      ],
+      "verdict": "mismatch"
+    },
+    {
+      "modelId": "glm-5.3-flash",
+      "name": "GLM 5.3 Flash",
+      "foundIn": [
+        "openrouter",
+        "orcarouter",
+        "opencode",
+        "kilo-code"
+      ],
+      "matchedApiId": {
+        "openrouter": "z-ai/glm-5.3-flash",
+        "orcarouter": "z-ai/glm-5.3-flash",
+        "opencode": "glm-5.3-flash",
+        "kilo-code": "z-ai/glm-5.3-flash"
+      },
+      "mismatches": [
+        {
+          "field": "maxOutputTokens",
+          "hub": "openrouter",
+          "ours": 943718,
+          "catalog": 131072
+        },
+        {
+          "field": "contextWindow",
+          "hub": "orcarouter",
+          "ours": 1048576,
+          "catalog": 1000000
+        },
+        {
+          "field": "maxOutputTokens",
+          "hub": "orcarouter",
+          "ours": 943718,
+          "catalog": 128000
+        },
+        {
+          "field": "contextWindow",
+          "hub": "opencode",
+          "ours": 1048576,
+          "catalog": 1000000
+        },
+        {
+          "field": "maxOutputTokens",
+          "hub": "opencode",
+          "ours": 943718,
+          "catalog": 131072
+        },
+        {
+          "field": "inputPer1M",
+          "hub": "kilo-code",
+          "ours": 0.1575,
+          "catalog": 0.15
+        },
+        {
+          "field": "outputPer1M",
+          "hub": "kilo-code",
+          "ours": 0.525,
+          "catalog": 0.5
+        },
+        {
+          "field": "maxOutputTokens",
+          "hub": "kilo-code",
+          "ours": 943718,
+          "catalog": 131072
+        },
+        {
+          "field": "officialInputPer1M",
+          "ours": 0.15,
+          "catalog": "catalogs-disagree (openrouter=$0.105/$0.34, orcarouter=$0.15/$0.5, opencode=$0.15/$0.5, kilo-code=$0.15/$0.5)"
+        },
+        {
+          "field": "officialOutputPer1M",
+          "ours": 0.5,
+          "catalog": "catalogs-disagree (openrouter=$0.105/$0.34, orcarouter=$0.15/$0.5, opencode=$0.15/$0.5, kilo-code=$0.15/$0.5)"
+        }
+      ],
+      "verdict": "mismatch"
+    },
+    {
+      "modelId": "glm-5.4-economy",
+      "name": "GLM 5.4 Economy",
+      "foundIn": [
+        "orcarouter"
+      ],
+      "matchedApiId": {
+        "orcarouter": "oc-glm-5-4-economy"
+      },
+      "mismatches": [],
+      "verdict": "not-found"
+    },
+    {
+      "modelId": "qwen3.8-flash",
+      "name": "Qwen3.8 Flash",
+      "foundIn": [
+        "openrouter",
+        "orcarouter",
+        "opencode",
+        "kilo-code"
+      ],
+      "matchedApiId": {
+        "openrouter": "qwen/qwen3.8-flash",
+        "orcarouter": "qwen/qwen3.8-flash",
+        "opencode": "gemini-3.8-flash",
+        "kilo-code": "google/gemini-3.8-flash"
+      },
+      "mismatches": [
+        {
+          "field": "contextWindow",
+          "hub": "opencode",
+          "ours": 1000000,
+          "catalog": 1048576
+        },
+        {
+          "field": "maxOutputTokens",
+          "hub": "opencode",
+          "ours": 131072,
+          "catalog": 65536
+        },
+        {
+          "field": "contextWindow",
+          "hub": "kilo-code",
+          "ours": 1000000,
+          "catalog": 1048576
+        },
+        {
+          "field": "maxOutputTokens",
+          "hub": "kilo-code",
+          "ours": 131072,
+          "catalog": 65536
+        },
+        {
+          "field": "officialInputPer1M",
+          "ours": 0.15,
+          "catalog": "catalogs-disagree (openrouter=$0.113/$0.382, orcarouter=$0.15/$0.47, opencode=$0.75/$3.75, kilo-code=$0.75/$3.75)"
+        },
+        {
+          "field": "officialOutputPer1M",
+          "ours": 0.47,
+          "catalog": "catalogs-disagree (openrouter=$0.113/$0.382, orcarouter=$0.15/$0.47, opencode=$0.75/$3.75, kilo-code=$0.75/$3.75)"
+        }
+      ],
+      "verdict": "mismatch"
+    },
+    {
+      "modelId": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "foundIn": [
+        "openrouter",
+        "orcarouter",
+        "opencode",
+        "kilo-code"
+      ],
+      "matchedApiId": {
+        "openrouter": "deepseek/deepseek-v4.1-flash",
+        "orcarouter": "deepseek/deepseek-v4.1-flash",
+        "opencode": "deepseek-v4.1-flash",
+        "kilo-code": "deepseek/deepseek-v4.1-flash"
+      },
+      "mismatches": [
+        {
+          "field": "maxOutputTokens",
+          "hub": "openrouter",
+          "ours": 943718,
+          "catalog": 393216
+        },
+        {
+          "field": "maxOutputTokens",
+          "hub": "orcarouter",
+          "ours": 943718,
+          "catalog": 384000
+        },
         {
           "field": "contextWindow",
           "hub": "opencode",
@@ -81,23 +319,161 @@
           "catalog": 384000
         },
         {
+          "field": "inputPer1M",
+          "hub": "kilo-code",
+          "ours": 0.315,
+          "catalog": 0.12
+        },
+        {
+          "field": "outputPer1M",
+          "hub": "kilo-code",
+          "ours": 1.26,
+          "catalog": 0.48
+        },
+        {
+          "field": "maxOutputTokens",
+          "hub": "kilo-code",
+          "ours": 943718,
+          "catalog": 393216
+        },
+        {
           "field": "officialInputPer1M",
           "ours": 0.3,
-          "catalog": "catalogs-disagree (opencode=$0.12/$0.48)"
+          "catalog": "catalogs-disagree (openrouter=$0.12/$0.48, orcarouter=$0.15/$0.6, opencode=$0.12/$0.48, kilo-code=$0.12/$0.48)"
         },
         {
           "field": "officialOutputPer1M",
           "ours": 1.2,
-          "catalog": "catalogs-disagree (opencode=$0.12/$0.48)"
+          "catalog": "catalogs-disagree (openrouter=$0.12/$0.48, orcarouter=$0.15/$0.6, opencode=$0.12/$0.48, kilo-code=$0.12/$0.48)"
         }
       ],
       "verdict": "mismatch"
+    },
+    {
+      "modelId": "minimax-m4",
+      "name": "MiniMax M4",
+      "foundIn": [
+        "openrouter",
+        "orcarouter"
+      ],
+      "matchedApiId": {
+        "openrouter": "minimax/minimax-m4",
+        "orcarouter": "minimax/minimax-m4"
+      },
+      "mismatches": [],
+      "verdict": "ok"
+    },
+    {
+      "modelId": "orcacyber-qwen4-35b",
+      "name": "OrcaCyber Qwen4 35B",
+      "foundIn": [],
+      "matchedApiId": {},
+      "mismatches": [],
+      "verdict": "not-found"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "name": "Gemini 3.5 Flash-Lite",
+      "foundIn": [
+        "openrouter",
+        "orcarouter",
+        "opencode"
+      ],
+      "matchedApiId": {
+        "openrouter": "google/gemini-3.5-flash-lite",
+        "orcarouter": "google/gemini-3.5-flash-lite",
+        "opencode": "gemini-3.5-flash-lite"
+      },
+      "mismatches": [],
+      "verdict": "ok"
+    },
+    {
+      "modelId": "cohere-transcribe-2.0",
+      "name": "Cohere Transcribe 2.0",
+      "foundIn": [
+        "openrouter",
+        "kilo-code"
+      ],
+      "matchedApiId": {
+        "openrouter": "aion-labs/aion-2.0",
+        "kilo-code": "meituan/longcat-2.0"
+      },
+      "mismatches": [
+        {
+          "field": "contextWindow",
+          "hub": "kilo-code",
+          "ours": 131072,
+          "catalog": 1048756
+        },
+        {
+          "field": "maxOutputTokens",
+          "hub": "kilo-code",
+          "ours": 32768,
+          "catalog": 262144
+        },
+        {
+          "field": "officialInputPer1M",
+          "ours": 0.45,
+          "catalog": "catalogs-disagree (openrouter=$0.8/$1.6, kilo-code=$0.75/$3)"
+        },
+        {
+          "field": "officialOutputPer1M",
+          "ours": 0.9,
+          "catalog": "catalogs-disagree (openrouter=$0.8/$1.6, kilo-code=$0.75/$3)"
+        }
+      ],
+      "verdict": "mismatch"
+    },
+    {
+      "modelId": "cohere-transcribe-nano",
+      "name": "Cohere Transcribe Nano",
+      "foundIn": [],
+      "matchedApiId": {},
+      "mismatches": [],
+      "verdict": "not-found"
+    },
+    {
+      "modelId": "nano-banana-3",
+      "name": "Nano Banana 3",
+      "foundIn": [
+        "openrouter"
+      ],
+      "matchedApiId": {
+        "openrouter": "google/gemini-nano-banana-3"
+      },
+      "mismatches": [
+        {
+          "field": "officialInputPer1M",
+          "ours": null,
+          "catalog": "catalogs-disagree (openrouter=$1.5/$7.5)"
+        },
+        {
+          "field": "officialOutputPer1M",
+          "ours": null,
+          "catalog": "catalogs-disagree (openrouter=$1.5/$7.5)"
+        }
+      ],
+      "verdict": "mismatch"
+    },
+    {
+      "modelId": "gemini-omni-1.2-flash",
+      "name": "Gemini Omni 1.2 Flash",
+      "foundIn": [
+        "openrouter",
+        "opencode"
+      ],
+      "matchedApiId": {
+        "openrouter": "google/gemini-omni-1.2-flash",
+        "opencode": "gemini-omni-1.2-flash"
+      },
+      "mismatches": [],
+      "verdict": "ok"
     }
   ],
   "summary": {
-    "total": 1,
-    "ok": 0,
-    "mismatch": 1,
-    "notFound": 0
+    "total": 12,
+    "ok": 3,
+    "mismatch": 6,
+    "notFound": 3
   }
 }

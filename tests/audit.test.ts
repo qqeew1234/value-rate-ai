@@ -10,6 +10,8 @@ import {
   parseOrcaCatalog,
   parseOpenCodeCatalog,
   parseSambaCatalog,
+  parseKiloCatalog,
+  parseGenericCatalog,
   runAudit,
 } from '../scripts/audit.ts';
 
@@ -117,6 +119,51 @@ describe('catalog parsing', () => {
     assert.equal(entries[0].outputPer1M, 8.8);
     assert.equal(entries[0].cachedInputPer1M, 0.14);
   });
+
+  it('parses Kilo Code catalog (top-level array, per-1M string prices)', () => {
+    const entries = parseKiloCatalog([
+      {
+        id: 'uuid-1',
+        openrouterId: 'deepseek/deepseek-v4.1-flash',
+        slug: 'deepseek-deepseek-v4-1-flash',
+        name: 'DeepSeek: DeepSeek V4.1 Flash ($)',
+        priceInput: '0.120000',
+        priceOutput: '0.480000',
+        contextLength: 1048576,
+        maxOutputTokens: 393216,
+      },
+      { id: 'uuid-2', slug: 'no-price-model', name: 'No Price', priceInput: null, priceOutput: null },
+    ]);
+    assert.equal(entries[0].apiModelId, 'deepseek/deepseek-v4.1-flash');
+    assert.equal(entries[0].inputPer1M, 0.12);
+    assert.equal(entries[0].contextWindow, 1048576);
+    assert.equal(entries[1].inputPer1M, null);
+  });
+
+  it('generic catalog parser distinguishes per-token vs per-1M prices by magnitude', () => {
+    const entries = parseGenericCatalog({
+      data: [
+        {
+          id: 'llama-test',
+          context_window: 131072,
+          pricing: { prompt: '0.00000015', completion: '0.0000005' },
+        },
+        {
+          id: 'qwen-test',
+          context_length: 1000000,
+          pricing: { prompt_per_million: '0.15', completion_per_million: '0.47' },
+        },
+        {
+          id: 'big-test',
+          pricing: { prompt: '0.15', completion: '0.5' },
+        },
+      ],
+    });
+    assert.equal(entries[0].inputPer1M, 0.15);
+    assert.equal(entries[1].inputPer1M, 0.15);
+    assert.equal(entries[2].inputPer1M, 0.15);
+    assert.equal(entries[0].contextWindow, 131072);
+  });
 });
 
 describe('bulk audit matching', () => {
@@ -163,6 +210,38 @@ describe('bulk audit matching', () => {
     });
     assert.equal(report.summary.notFound, 2);
     assert.equal(report.summary.ok, 0);
+    // 문서 감사도 오프라인에서는 ok=false로 명시된다
+    assert.equal(report.docCoverage.length, 2);
+    assert.ok(report.docCoverage.every((d) => !d.ok));
+  });
+
+  it('skips authenticated sources (Groq/Cerebras) when API keys are not set', async () => {
+    const savedGroq = process.env.GROQ_API_KEY;
+    const savedCerebras = process.env.CEREBRAS_API_KEY;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.CEREBRAS_API_KEY;
+    try {
+      const mockFetch = async () =>
+        new Response(JSON.stringify({ data: [] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      const { report } = await runAudit({
+        fetchFn: mockFetch,
+        models: clone(models),
+        hubs: clone(hubs),
+        now: new Date('2026-12-10T00:00:00Z'),
+      });
+      const groq = report.sources.find((s) => s.hubId === 'groq')!;
+      assert.equal(groq.ok, false);
+      assert.match(groq.error ?? '', /미설정/);
+      const groqCoverage = report.coverage.find((c) => c.hubId === 'groq')!;
+      assert.equal(groqCoverage.routesChecked, 0);
+      assert.ok(groqCoverage.routesTotal >= 1);
+    } finally {
+      if (savedGroq !== undefined) process.env.GROQ_API_KEY = savedGroq;
+      if (savedCerebras !== undefined) process.env.CEREBRAS_API_KEY = savedCerebras;
+    }
   });
 
   it('free-variant catalog entry must not overwrite a priced route in fix mode', async () => {

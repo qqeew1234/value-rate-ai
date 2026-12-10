@@ -27,6 +27,11 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # 선택적 인증 소스: 시크릿이 없으면 해당 소스는 건너뛰고 리포트에 skipped로 남는다
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -63,6 +68,7 @@ jobs:
 
             - 상세 리포트: `reports/audit-report.json`
             - 카탈로그에서 찾지 못한 모델은 자동 수정하지 않고 리포트에만 남습니다.
+            - 문서 감사(Google AI Studio·Cloudflare)는 `docCoverage`에 보고 전용으로 기록됩니다 (자동 수정 없음).
             - 공식원가는 복수 카탈로그가 교차합치할 때만 갱신됩니다.
             - 확인 후 Merge하면 다음 배포에 반영됩니다.
           commit-message: 'fix(data): weekly bulk audit corrections from live catalogs'

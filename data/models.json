@@ -36,7 +36,7 @@
       "https://openrouter.ai/api/v1/models",
       "https://ai.meta.com"
     ],
-    "lastVerifiedAt": "2026-12-10T02:09:58Z"
+    "lastVerifiedAt": "2026-12-10T02:14:09Z"
   },
   {
     "id": "glm-5.3-flash",
@@ -80,8 +80,8 @@
       },
       {
         "hubId": "kilo-code",
-        "inputPer1M": 0.1575,
-        "outputPer1M": 0.525,
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.5,
         "freeTierAvailable": false,
         "available": true,
         "note": "원가 +5% 투명 반영"
@@ -99,7 +99,7 @@
       "https://openrouter.ai/api/v1/models",
       "https://opencode.ai/docs/zen"
     ],
-    "lastVerifiedAt": "2026-12-10T02:09:58Z"
+    "lastVerifiedAt": "2026-12-10T02:14:09Z"
   },
   {
     "id": "glm-5.4-economy",
@@ -156,12 +156,12 @@
       "256K Context"
     ],
     "summary": "고가 플래그십 모델($5/$15급)이 필요한 대규모 리팩터링과 아키텍처 설계를 1/4 비용으로 대체하는 Z.ai의 고성능 이코노미 티어.",
-    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter/OpenCode/SambaNova)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
+    "cautionReason": "공식 카탈로그들에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
     "sourceUrls": [
       "https://docs.z.ai",
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-10T02:09:58Z"
+    "lastVerifiedAt": "2026-12-10T02:14:09Z"
   },
   {
     "id": "qwen3.8-flash",
@@ -232,7 +232,7 @@
       "https://huggingface.co/Qwen",
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-10T02:09:58Z"
+    "lastVerifiedAt": "2026-12-10T02:14:09Z"
   },
   {
     "id": "deepseek-v4.1-flash",
@@ -284,8 +284,8 @@
       },
       {
         "hubId": "kilo-code",
-        "inputPer1M": 0.315,
-        "outputPer1M": 1.26,
+        "inputPer1M": 0.12,
+        "outputPer1M": 0.48,
         "freeTierAvailable": false,
         "available": true,
         "note": "원가 +5%"
@@ -302,7 +302,7 @@
       "https://api-docs.deepseek.com/quick_start/pricing",
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-10T02:09:58Z"
+    "lastVerifiedAt": "2026-12-10T02:14:09Z"
   },
   {
     "id": "minimax-m4",
@@ -413,12 +413,12 @@
       "ZDR 기본 적용"
     ],
     "summary": "코드 취약점 점검, 정적/동적 패치 생성 및 CLI 에이전트 루프에 맞춰 튜닝된 OrcaCyber의 35B 고밀도 가성비 모델.",
-    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter/OpenCode/SambaNova)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
+    "cautionReason": "공식 카탈로그들에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
     "sourceUrls": [
       "https://orcacyber.com",
       "https://orcarouter.ai"
     ],
-    "lastVerifiedAt": "2026-12-10T02:09:58Z"
+    "lastVerifiedAt": "2026-12-10T02:14:09Z"
   },
   {
     "id": "gemini-3.5-flash-lite",
@@ -534,7 +534,7 @@
       "https://docs.cohere.com",
       "https://cohere.com/pricing"
     ],
-    "lastVerifiedAt": "2026-12-10T02:09:58Z"
+    "lastVerifiedAt": "2026-12-10T02:14:09Z"
   },
   {
     "id": "cohere-transcribe-nano",
@@ -583,12 +583,12 @@
       "엣지 저지연"
     ],
     "summary": "음성 코딩 입력, 고객 응대 보이스 봇 및 대량 오디오 배치 인덱싱 비용을 획기적으로 낮춘 초경량 STT 모델.",
-    "cautionReason": "공식 카탈로그(OpenRouter/OrcaRouter/OpenCode/SambaNova)에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
+    "cautionReason": "공식 카탈로그들에서 확인되지 않음 (audit 2026-12-10) — 가격/스펙 미검증",
     "sourceUrls": [
       "https://docs.cohere.com",
       "https://cohere.com/pricing"
     ],
-    "lastVerifiedAt": "2026-12-10T02:09:58Z"
+    "lastVerifiedAt": "2026-12-10T02:14:09Z"
   },
   {
     "id": "nano-banana-3",
@@ -651,7 +651,7 @@
       "https://ai.google.dev/gemini-api/docs/pricing",
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-10T02:09:58Z"
+    "lastVerifiedAt": "2026-12-10T02:14:09Z"
   },
   {
     "id": "gemini-omni-1.2-flash",

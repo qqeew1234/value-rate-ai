@@ -4,11 +4,17 @@
  * 목적: 시드 데이터의 수치가 실제 1차 공식 카탈로그와 맞는지 일괄 대조한다.
  * (스키마 검증 ≠ 사실 검증이었던 구멍을 메운다.)
  *
- * 소스 (모두 공개 카탈로그, 키 불필요):
+ * 소스 (공개 카탈로그, 키 불필요):
  *  - OpenRouter  GET https://openrouter.ai/api/v1/models
  *  - OrcaRouter  GET https://api.orcarouter.ai/v1/models
  *  - OpenCode    GET https://opencode.ai/zen/v1/models
  *  - SambaNova   GET https://api.sambanova.ai/v1/models
+ *  - Kilo Code   GET https://kilo.ai/api/models
+ * 선택적 인증 소스 (환경변수 키가 있을 때만 조회):
+ *  - Groq        GET https://api.groq.com/openai/v1/models   (GROQ_API_KEY)
+ *  - Cerebras    GET https://api.cerebras.ai/v1/models       (CEREBRAS_API_KEY)
+ * 문서 감사 (보고 전용, 자동 수정 없음):
+ *  - Google AI Studio / Cloudflare Workers AI 공식 가격 문서 + LLM 추출 (인용 검증)
  *
  * 매칭 전략 (기존 sync의 정확일치 한계를 보완):
  *  1. apiModelId 정확 일치 (:free 접미사 유무 포함)
@@ -30,6 +36,7 @@ import {
   type Hub,
   type Model,
 } from '../shared/schema';
+import { verifyEvidenceQuote } from '../shared/evidence';
 
 export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -53,12 +60,27 @@ export interface ModelAuditResult {
   verdict: 'ok' | 'mismatch' | 'not-found';
 }
 
+export interface DocCoverageEntry {
+  hubId: string;
+  url: string;
+  ok: boolean;
+  error?: string;
+  checked: {
+    modelId: string;
+    verdict: 'ok' | 'mismatch' | 'not-in-doc' | 'unverified';
+    ours: string | null;
+    doc: string | null;
+  }[];
+}
+
 export interface AuditReport {
   ranAt: string;
   fixApplied: boolean;
   sources: { hubId: string; url: string; ok: boolean; entries: number; error?: string }[];
   // 허브별 감사 커버리지: 전체 라우트 중 몇 개를 카탈로그로 대조했는가
   coverage: { hubId: string; sourceOk: boolean; routesTotal: number; routesChecked: number; modelsFound: number }[];
+  // 문서 기반 감사 (Google AI Studio / Cloudflare) — 보고 전용
+  docCoverage: DocCoverageEntry[];
   results: ModelAuditResult[];
   summary: { total: number; ok: number; mismatch: number; notFound: number };
 }
@@ -259,6 +281,85 @@ export function parseSambaCatalog(payload: unknown): CatalogEntry[] {
   }));
 }
 
+const KiloPayload = z.array(
+  z.object({
+    openrouterId: z.string().nullable().optional(),
+    slug: z.string().nullable().optional(),
+    name: z.string().nullable().optional(),
+    priceInput: z.union([z.string(), z.number()]).nullable().optional(),
+    priceOutput: z.union([z.string(), z.number()]).nullable().optional(),
+    contextLength: z.number().nullable().optional(),
+    maxOutputTokens: z.number().nullable().optional(),
+  }).passthrough()
+);
+
+/** Kilo Code 공개 카탈로그 (최상위 배열, 가격은 1M 기준 문자열) */
+export function parseKiloCatalog(payload: unknown): CatalogEntry[] {
+  const parsed = KiloPayload.safeParse(payload);
+  if (!parsed.success) return [];
+  const out: CatalogEntry[] = [];
+  for (const e of parsed.data) {
+    const apiModelId = e.openrouterId ?? e.slug ?? null;
+    if (!apiModelId) continue;
+    out.push({
+      apiModelId,
+      canonicalSlug: e.openrouterId ?? null,
+      name: e.name ?? apiModelId,
+      contextWindow: e.contextLength ?? null,
+      maxOutputTokens: e.maxOutputTokens ?? null,
+      inputPer1M: directPer1M(e.priceInput),
+      outputPer1M: directPer1M(e.priceOutput),
+      cachedInputPer1M: null,
+    });
+  }
+  return out;
+}
+
+const GenericCatalogPayload = z.object({
+  data: z.array(
+    z.object({
+      id: z.string(),
+      context_window: z.number().nullable().optional(),
+      context_length: z.number().nullable().optional(),
+      max_completion_tokens: z.number().nullable().optional(),
+      pricing: z.object({
+        prompt: z.union([z.string(), z.number()]).nullable().optional(),
+        completion: z.union([z.string(), z.number()]).nullable().optional(),
+        prompt_per_million: z.union([z.string(), z.number()]).nullable().optional(),
+        completion_per_million: z.union([z.string(), z.number()]).nullable().optional(),
+        input_cache_read: z.union([z.string(), z.number()]).nullable().optional(),
+      }).passthrough().optional(),
+    }).passthrough()
+  ),
+});
+
+/**
+ * Groq/Cerebras 공용 방어형 파서.
+ * 가격 단위 표기가 공급자마다 달라(토큰당 vs 1M당) 크기로 판정한다:
+ * 0.01 미만이면 토큰당으로 간주해 1M으로 환산하고, 이상이면 1M 단가로 본다.
+ */
+export function parseGenericCatalog(payload: unknown): CatalogEntry[] {
+  const parsed = GenericCatalogPayload.safeParse(payload);
+  if (!parsed.success) return [];
+  const conv = (perToken: unknown, perMillion: unknown): number | null => {
+    if (perMillion !== null && perMillion !== undefined) return directPer1M(perMillion);
+    if (perToken === null || perToken === undefined) return null;
+    const n = Number(perToken);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return n < 0.01 ? perTokenToPer1M(n) : directPer1M(n);
+  };
+  return parsed.data.data.map((e) => ({
+    apiModelId: e.id,
+    canonicalSlug: null,
+    name: e.id,
+    contextWindow: e.context_length ?? e.context_window ?? null,
+    maxOutputTokens: e.max_completion_tokens ?? null,
+    inputPer1M: conv(e.pricing?.prompt, e.pricing?.prompt_per_million),
+    outputPer1M: conv(e.pricing?.completion, e.pricing?.completion_per_million),
+    cachedInputPer1M: conv(e.pricing?.input_cache_read, undefined),
+  }));
+}
+
 function buildIndex(entries: CatalogEntry[]) {
   const byApiId = new Map<string, CatalogEntry>();
   const byNameKey = new Map<string, CatalogEntry>();
@@ -313,6 +414,163 @@ function nearlyEqual(a: number | null, b: number | null): boolean {
   return Math.abs(a - b) < 0.0005;
 }
 
+/**
+ * 문서 기반 감사 (보고 전용 — 자동 수정 없음).
+ * 공개 카탈로그가 없는 허브(Google AI Studio, Cloudflare Workers AI)는
+ * 공식 가격 문서에서 LLM으로만 추출할 수 있으며, 인용 검증 없이는 값을 인정하지 않는다.
+ */
+const DOC_AUDIT_DEFS = [
+  { hubId: 'google-ai-studio', url: 'https://ai.google.dev/gemini-api/docs/pricing' },
+  { hubId: 'cloudflare-workers-ai', url: 'https://developers.cloudflare.com/workers-ai/platform/pricing/' },
+] as const;
+
+const DocExtractionSchema = z.object({
+  results: z.array(
+    z.object({
+      modelId: z.string(),
+      inputPer1M: z.number().min(0).nullable(),
+      outputPer1M: z.number().min(0).nullable(),
+      evidenceQuote: z.string().nullable(),
+    }).passthrough()
+  ),
+});
+
+export async function runDocAudit(
+  models: Model[],
+  fetchFn: FetchFn,
+  timeoutMs: number,
+  offline: boolean
+): Promise<DocCoverageEntry[]> {
+  const apiKey = ((process.env.GEMINI_API_KEY ?? process.env.GOOGLE_GENERATIVE_AI_API_KEY) ?? '').trim();
+  let client: unknown = null;
+  let clientError: string | null = null;
+  if (!offline && apiKey) {
+    try {
+      const mod = await import('@google/genai');
+      client = new (mod as { GoogleGenAI: new (opts: { apiKey: string }) => unknown }).GoogleGenAI({ apiKey });
+    } catch (err) {
+      clientError = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  const out: DocCoverageEntry[] = [];
+  for (const def of DOC_AUDIT_DEFS) {
+    const targets = models.filter((m) => m.hubPricing.some((r) => r.hubId === def.hubId));
+    const empty: DocCoverageEntry['checked'] = [];
+    if (offline) {
+      out.push({ hubId: def.hubId, url: def.url, ok: false, error: 'offline mode', checked: empty });
+      continue;
+    }
+    if (!apiKey) {
+      out.push({ hubId: def.hubId, url: def.url, ok: false, error: 'LLM 미설정 — 문서 감사 생략 (GEMINI_API_KEY 필요)', checked: empty });
+      continue;
+    }
+    if (!client) {
+      out.push({ hubId: def.hubId, url: def.url, ok: false, error: `LLM 클라이언트 로드 실패: ${clientError}`, checked: empty });
+      continue;
+    }
+
+    let text = '';
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      let res: Response;
+      try {
+        res = await fetchFn(def.url, {
+          signal: controller.signal,
+          headers: { 'User-Agent': 'ValueRateAI-Audit/1.0' },
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const html = await res.text();
+      text = html
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ')
+        .slice(0, 60000);
+    } catch (err) {
+      out.push({
+        hubId: def.hubId,
+        url: def.url,
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        checked: empty,
+      });
+      continue;
+    }
+
+    try {
+      const ai = client as {
+        models: { generateContent: (req: unknown) => Promise<{ text?: string }> };
+      };
+      const list = targets
+        .map((m) => {
+          const route = m.hubPricing.find((r) => r.hubId === def.hubId);
+          return `- modelId=${m.id} apiModelId=${m.apiModelId} name=${m.name} ours=${route?.inputPer1M}/${route?.outputPer1M} per 1M tokens`;
+        })
+        .join('\n');
+      const prompt = [
+        'You extract per-1M-token USD pricing from an official provider pricing document.',
+        'Return ONLY JSON: {"results":[{"modelId":"...","inputPer1M":number|null,"outputPer1M":number|null,"evidenceQuote":string|null}]}',
+        'Use null for prices not explicitly stated for that model. Never guess or convert units (e.g. neurons) into token prices.',
+        'evidenceQuote must be a verbatim short quote from the document supporting the price.',
+        `Document URL: ${def.url}`,
+        'Models to check:',
+        list,
+        text,
+      ].join('\n');
+      const result = await ai.models.generateContent({
+        model: process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
+        contents: prompt,
+        config: { responseMimeType: 'application/json' },
+      });
+      const parsed = DocExtractionSchema.safeParse(JSON.parse(result.text ?? ''));
+      if (!parsed.success) {
+        out.push({ hubId: def.hubId, url: def.url, ok: false, error: '문서 추출 스키마 검증 실패', checked: empty });
+        continue;
+      }
+      const byModel = new Map(parsed.data.results.map((r) => [r.modelId, r]));
+      const checked = targets.map((m) => {
+        const route = m.hubPricing.find((r) => r.hubId === def.hubId);
+        const ours = route ? `${route.inputPer1M}/${route.outputPer1M}` : null;
+        const doc = byModel.get(m.id);
+        if (!doc) return { modelId: m.id, verdict: 'not-in-doc' as const, ours, doc: null };
+        const docStr =
+          doc.inputPer1M !== null || doc.outputPer1M !== null
+            ? `$${doc.inputPer1M}/$${doc.outputPer1M}`
+            : null;
+        if (
+          doc.inputPer1M === null ||
+          doc.outputPer1M === null ||
+          !verifyEvidenceQuote(text, doc.evidenceQuote)
+        ) {
+          return { modelId: m.id, verdict: 'unverified' as const, ours, doc: docStr };
+        }
+        const match =
+          route !== undefined &&
+          nearlyEqual(route.inputPer1M, doc.inputPer1M) &&
+          nearlyEqual(route.outputPer1M, doc.outputPer1M);
+        return { modelId: m.id, verdict: match ? ('ok' as const) : ('mismatch' as const), ours, doc: docStr };
+      });
+      out.push({ hubId: def.hubId, url: def.url, ok: true, checked });
+    } catch (err) {
+      out.push({
+        hubId: def.hubId,
+        url: def.url,
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        checked: empty,
+      });
+    }
+  }
+  return out;
+}
+
 export interface RunAuditOptions {
   fix?: boolean;
   offline?: boolean;
@@ -347,13 +605,32 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
   const catalogs = new Map<string, CatalogEntry[]>();
 
   if (!offline) {
-    const defs: { hubId: string; url: string; parse: (p: unknown) => CatalogEntry[] }[] = [
+    const defs: {
+      hubId: string;
+      url: string;
+      parse: (p: unknown) => CatalogEntry[];
+      apiKeyEnv?: string;
+    }[] = [
       { hubId: 'openrouter', url: 'https://openrouter.ai/api/v1/models', parse: parseOpenRouterCatalog },
       { hubId: 'orcarouter', url: 'https://api.orcarouter.ai/v1/models', parse: parseOrcaCatalog },
       { hubId: 'opencode', url: 'https://opencode.ai/zen/v1/models', parse: parseOpenCodeCatalog },
       { hubId: 'sambanova', url: 'https://api.sambanova.ai/v1/models', parse: parseSambaCatalog },
+      { hubId: 'kilo-code', url: 'https://kilo.ai/api/models', parse: parseKiloCatalog },
+      { hubId: 'groq', url: 'https://api.groq.com/openai/v1/models', parse: parseGenericCatalog, apiKeyEnv: 'GROQ_API_KEY' },
+      { hubId: 'cerebras', url: 'https://api.cerebras.ai/v1/models', parse: parseGenericCatalog, apiKeyEnv: 'CEREBRAS_API_KEY' },
     ];
     for (const def of defs) {
+      const apiKey = def.apiKeyEnv ? (process.env[def.apiKeyEnv] ?? '').trim() : '';
+      if (def.apiKeyEnv && !apiKey) {
+        sources.push({
+          hubId: def.hubId,
+          url: def.url,
+          ok: false,
+          entries: 0,
+          error: `skipped: ${def.apiKeyEnv} 미설정`,
+        });
+        continue;
+      }
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -361,7 +638,10 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
         try {
           res = await fetchFn(def.url, {
             signal: controller.signal,
-            headers: { 'User-Agent': 'ValueRateAI-Audit/1.0' },
+            headers: {
+              'User-Agent': 'ValueRateAI-Audit/1.0',
+              ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+            },
           });
         } finally {
           clearTimeout(timer);
@@ -487,7 +767,7 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
     if (fix && verdict === 'not-found') {
       // 카탈로그에서 확인되지 않는 모델은 활성 노출을 멈추고 caution으로 내린다
       model.status = 'caution';
-      model.cautionReason = `공식 카탈로그(OpenRouter/OrcaRouter/OpenCode/SambaNova)에서 확인되지 않음 (audit ${nowIso.slice(0, 10)}) — 가격/스펙 미검증`;
+      model.cautionReason = `공식 카탈로그들에서 확인되지 않음 (audit ${nowIso.slice(0, 10)}) — 가격/스펙 미검증`;
       model.lastVerifiedAt = nowIso;
     }
 
@@ -549,11 +829,14 @@ export async function runAudit(options: RunAuditOptions = {}): Promise<{
       return { hubId: s.hubId, sourceOk: s.ok, routesTotal, routesChecked, modelsFound };
     });
 
+  const docCoverage = await runDocAudit(models, fetchFn, timeoutMs, offline);
+
   const report: AuditReport = {
     ranAt: nowIso,
     fixApplied: fix,
     sources,
     coverage,
+    docCoverage,
     results,
     summary: {
       total: results.length,
