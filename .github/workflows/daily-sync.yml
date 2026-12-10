@@ -65,7 +65,7 @@ jobs:
       # sync가 exit 2로 종료해도 PR이 만들어지도록 always()로 실행한다
       - name: Create review PR when anomaly gate triggers
         if: always() && steps.sync.outputs.requires_review == 'true'
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: bot/daily-sync-review
           delete-branch: true

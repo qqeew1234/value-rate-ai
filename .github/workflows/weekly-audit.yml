@@ -52,7 +52,7 @@ jobs:
         run: npm run validate:data
 
       - name: Create audit PR (1-click merge approval)
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: bot/weekly-audit-fixes
           delete-branch: true
