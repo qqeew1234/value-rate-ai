@@ -39,7 +39,12 @@
       "dotenv": "OPENAI_BASE_URL=https://api.orcarouter.ai/v1\nOPENAI_API_KEY=orca_sk_your_key_here",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"provider\": {\n    \"orcarouter\": {\n      \"npm\": \"@ai-sdk/openai-compatible\",\n      \"options\": {\n        \"baseURL\": \"https://api.orcarouter.ai/v1\",\n        \"apiKey\": \"{env:ORCAROUTER_API_KEY}\"\n      }\n    }\n  }\n}"
     },
-    "tags": ["0% Markup", "0% Top-up Fee", "OpenAI Compatible", "ZDR"],
+    "tags": [
+      "0% Markup",
+      "0% Top-up Fee",
+      "OpenAI Compatible",
+      "ZDR"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://orcarouter.ai",
@@ -87,7 +92,12 @@
       "dotenv": "OPENROUTER_API_KEY=sk-or-v1-your_key_here\nOPENAI_BASE_URL=https://openrouter.ai/api/v1",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"openrouter/z-ai/glm-5.3-flash\"\n}"
     },
-    "tags": ["0% Token Markup", "$10 → 1,000 RPD", "ZDR Routing", "Fallback"],
+    "tags": [
+      "0% Token Markup",
+      "$10 → 1,000 RPD",
+      "ZDR Routing",
+      "Fallback"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://openrouter.ai/docs/faq",
@@ -106,7 +116,7 @@
     "description": "MIT 라이선스 오픈소스 코딩 에이전트와 코딩에 검증된 모델만 큐레이션해 원가 수준으로 중계하는 OpenCode Console(Zen) 및 월 $10 정액형 OpenCode Go 플랜을 함께 제공한다. 75개 이상의 프로바이더 BYOK 연동을 지원한다.",
     "homepageUrl": "https://opencode.ai",
     "githubRepo": "sst/opencode",
-    "latestReleaseTag": "v1.4.2",
+    "latestReleaseTag": "v2.5.1",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "에이전트 무료 (MIT) · 선택형 OpenCode Go $10/월 · Console 종량제",
@@ -132,14 +142,19 @@
       "dotenv": "OPENCODE_API_KEY=oc_live_your_key_here",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"opencode/glm-5.3-flash\"\n}"
     },
-    "tags": ["MIT Open Source", "Go $10/mo", "Curated Coding Models", "BYOK"],
+    "tags": [
+      "MIT Open Source",
+      "Go $10/mo",
+      "Curated Coding Models",
+      "BYOK"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://opencode.ai/docs",
       "https://opencode.ai/docs/zen",
       "https://github.com/sst/opencode/releases"
     ],
-    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+    "lastVerifiedAt": "2026-12-12T02:11:58Z"
   },
   {
     "id": "kilo-code",
@@ -151,7 +166,7 @@
     "description": "VS Code·JetBrains·CLI에서 동작하는 오픈소스 에이전트로 자체 게이트웨이 이용 시 제조사 원가 대비 5% 이내 투명 과금 또는 보너스 크레딧 패스 혜택을 제공하며, 외부 API 키(BYOK) 사용 시 추가 수수료가 없다.",
     "homepageUrl": "https://kilocode.ai",
     "githubRepo": "Kilo-Org/kilocode",
-    "latestReleaseTag": "v4.18.0",
+    "latestReleaseTag": "v7.8.40",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "확장/CLI 무료 · 자체 게이트웨이 원가+5% · BYOK 수수료 0%",
@@ -177,13 +192,18 @@
       "dotenv": "KILOCODE_API_KEY=kilo_your_token_here",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"provider\": {\n    \"kilo\": {\n      \"npm\": \"@ai-sdk/openai-compatible\",\n      \"options\": {\n        \"baseURL\": \"https://api.kilocode.ai/v1\",\n        \"apiKey\": \"{env:KILOCODE_API_KEY}\"\n      }\n    }\n  }\n}"
     },
-    "tags": ["Cost + 5%", "Bonus Pass", "VS Code & CLI", "BYOK Free"],
+    "tags": [
+      "Cost + 5%",
+      "Bonus Pass",
+      "VS Code & CLI",
+      "BYOK Free"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://kilocode.ai/pricing",
       "https://github.com/Kilo-Org/kilocode/releases"
     ],
-    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+    "lastVerifiedAt": "2026-12-12T02:11:58Z"
   },
   {
     "id": "gemini-cli",
@@ -195,7 +215,7 @@
     "description": "Google이 공식 배포하는 오픈소스 터미널 AI 에이전트로, 신용카드 등록 없이 Google 계정 OAuth 로그인만으로 분당 60회·일일 1,000회 요청의 넉넉한 무료 쿼터를 제공하며 Google AI Studio API 키 전환도 즉시 가능하다.",
     "homepageUrl": "https://github.com/google-gemini/gemini-cli",
     "githubRepo": "google-gemini/gemini-cli",
-    "latestReleaseTag": "v0.14.0",
+    "latestReleaseTag": "v0.73.0",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "Google 계정 로그인 시 $0 · AI Studio 유료 키 연동 시 원가 종량제",
@@ -220,14 +240,19 @@
       "dotenv": "GEMINI_API_KEY=AIzaSy_your_aistudio_key_optional",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"google/gemini-3.5-flash-lite\"\n}"
     },
-    "tags": ["1,000 RPD Free", "No Card Needed", "Official Google", "CLI Agent"],
+    "tags": [
+      "1,000 RPD Free",
+      "No Card Needed",
+      "Official Google",
+      "CLI Agent"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://github.com/google-gemini/gemini-cli",
       "https://github.com/google-gemini/gemini-cli/releases",
       "https://ai.google.dev/gemini-api/docs/rate-limits"
     ],
-    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+    "lastVerifiedAt": "2026-12-12T02:11:58Z"
   },
   {
     "id": "google-ai-studio",
@@ -270,7 +295,12 @@
       "dotenv": "GEMINI_API_KEY=AIzaSy_your_key_here\nOPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"google/gemini-3.5-flash-lite\"\n}"
     },
-    "tags": ["1st-Party Direct", "$5 Prepay Tier 1", "0% Markup", "Flex 50% Off"],
+    "tags": [
+      "1st-Party Direct",
+      "$5 Prepay Tier 1",
+      "0% Markup",
+      "Flex 50% Off"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://ai.google.dev/gemini-api/docs/pricing",
@@ -317,7 +347,12 @@
       "dotenv": "CLOUDFLARE_ACCOUNT_ID=your_account_id\nCLOUDFLARE_API_TOKEN=your_workers_ai_token",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"provider\": {\n    \"cloudflare\": {\n      \"npm\": \"@ai-sdk/openai-compatible\",\n      \"options\": {\n        \"baseURL\": \"https://api.cloudflare.com/client/v4/accounts/{env:CLOUDFLARE_ACCOUNT_ID}/ai/v1\",\n        \"apiKey\": \"{env:CLOUDFLARE_API_TOKEN}\"\n      }\n    }\n  }\n}"
     },
-    "tags": ["10K Neurons/day", "$0.011/1K Neurons", "Edge GPU", "OpenAI Compatible"],
+    "tags": [
+      "10K Neurons/day",
+      "$0.011/1K Neurons",
+      "Edge GPU",
+      "OpenAI Compatible"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://developers.cloudflare.com/workers-ai/platform/pricing/",
@@ -365,7 +400,12 @@
       "dotenv": "GROQ_API_KEY=gsk_your_key_here\nOPENAI_BASE_URL=https://api.groq.com/openai/v1",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"groq/qwen3.8-flash\"\n}"
     },
-    "tags": ["Ultra-Low Latency", "LPU Inference", "Free Dev Tier", "OpenAI Compatible"],
+    "tags": [
+      "Ultra-Low Latency",
+      "LPU Inference",
+      "Free Dev Tier",
+      "OpenAI Compatible"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://groq.com/pricing/",
@@ -412,7 +452,12 @@
       "dotenv": "SAMBANOVA_API_KEY=snova_your_key_here\nOPENAI_BASE_URL=https://api.sambanova.ai/v1",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"provider\": {\n    \"sambanova\": {\n      \"npm\": \"@ai-sdk/openai-compatible\",\n      \"options\": {\n        \"baseURL\": \"https://api.sambanova.ai/v1\",\n        \"apiKey\": \"{env:SAMBANOVA_API_KEY}\"\n      }\n    }\n  }\n}"
     },
-    "tags": ["RDU Hardware", "Fast Open-Weight", "Zero Retention", "OpenAI Compatible"],
+    "tags": [
+      "RDU Hardware",
+      "Fast Open-Weight",
+      "Zero Retention",
+      "OpenAI Compatible"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://docs.sambanova.ai/cloud/docs/get-started/rate-limits",
@@ -460,7 +505,12 @@
       "dotenv": "CEREBRAS_API_KEY=csk-your_key_here\nOPENAI_BASE_URL=https://api.cerebras.ai/v1",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"cerebras/qwen3.8-flash\"\n}"
     },
-    "tags": ["Wafer-Scale Speed", "2000+ tok/s", "Free Tier", "Agentic Loop"],
+    "tags": [
+      "Wafer-Scale Speed",
+      "2000+ tok/s",
+      "Free Tier",
+      "Agentic Loop"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://inference-docs.cerebras.ai/support/rate-limits",
@@ -478,7 +528,7 @@
     "description": "중간 플랫폼 중계 수수료 없이 사용자가 보유한 OrcaRouter·OpenRouter·AI Studio 등 1차 API 키를 직접 연결해 실행하는 MIT 라이선스 자율 코딩 및 워크플로 에이전트다.",
     "homepageUrl": "https://openclaw.ai",
     "githubRepo": "openclaw/openclaw",
-    "latestReleaseTag": "v2.3.1",
+    "latestReleaseTag": "v2026.12.9",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "MIT 완전 무료 (100% BYOK · 자체 과금 없음)",
@@ -503,13 +553,18 @@
       "dotenv": "OPENAI_BASE_URL=https://api.orcarouter.ai/v1\nOPENAI_API_KEY=orca_sk_your_key_here",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"agent\": { \"harness\": \"openclaw-compatible\" }\n}"
     },
-    "tags": ["MIT License", "Pure BYOK", "0% Platform Fee", "Self-Hosted"],
+    "tags": [
+      "MIT License",
+      "Pure BYOK",
+      "0% Platform Fee",
+      "Self-Hosted"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://openclaw.ai",
       "https://github.com/openclaw/openclaw/releases"
     ],
-    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+    "lastVerifiedAt": "2026-12-12T02:11:58Z"
   },
   {
     "id": "pi-agent",
@@ -521,7 +576,7 @@
     "description": "불필요한 백그라운드 토큰 소모를 제거해 저비용 모델과 최고의 궁합을 보이는 MIT 라이선스 미니멀 코딩 에이전트 하네스다. 모든 OpenAI 호환 라우터 및 로컬/클라우드 API 키와 직결된다.",
     "homepageUrl": "https://pi.dev",
     "githubRepo": "badlogic/pi-mono",
-    "latestReleaseTag": "v0.9.8",
+    "latestReleaseTag": "v1.10.0",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "MIT 오픈소스 무료 (100% BYOK)",
@@ -546,13 +601,18 @@
       "dotenv": "PI_PROVIDER_BASE_URL=https://api.orcarouter.ai/v1\nPI_PROVIDER_API_KEY=orca_sk_your_key_here",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"orcarouter/qwen3.8-flash\"\n}"
     },
-    "tags": ["MIT License", "Minimal Token Overhead", "Pure BYOK", "CLI"],
+    "tags": [
+      "MIT License",
+      "Minimal Token Overhead",
+      "Pure BYOK",
+      "CLI"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://pi.dev",
       "https://github.com/badlogic/pi-mono/releases"
     ],
-    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+    "lastVerifiedAt": "2026-12-12T02:11:58Z"
   },
   {
     "id": "hermes-agent",
@@ -564,7 +624,7 @@
     "description": "Nous Research가 공개한 MIT 라이선스 에이전트 프레임워크로 OpenRouter, OrcaRouter, OpenAI 호환 엔드포인트와 자유롭게 연결(BYOK)되며 도구 호출 및 장기 메모리 루프를 플랫폼 수수료 없이 구동한다.",
     "homepageUrl": "https://hermes-agent.nousresearch.com",
     "githubRepo": "NousResearch/hermes-agent",
-    "latestReleaseTag": "v0.6.4",
+    "latestReleaseTag": "v1.0.2",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "MIT 오픈소스 무료 (100% BYOK)",
@@ -589,13 +649,18 @@
       "dotenv": "OPENROUTER_API_KEY=sk-or-v1-your_key_here\nHERMES_DEFAULT_MODEL=deepseek/deepseek-v4.1-flash",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"openrouter/deepseek/deepseek-v4.1-flash\"\n}"
     },
-    "tags": ["MIT License", "Nous Research", "Pure BYOK", "Tool Loop"],
+    "tags": [
+      "MIT License",
+      "Nous Research",
+      "Pure BYOK",
+      "Tool Loop"
+    ],
     "cautionReason": null,
     "sourceUrls": [
       "https://hermes-agent.nousresearch.com",
       "https://github.com/NousResearch/hermes-agent/releases"
     ],
-    "lastVerifiedAt": "2026-12-09T00:00:00Z"
+    "lastVerifiedAt": "2026-12-12T02:11:58Z"
   },
   {
     "id": "github-models",
@@ -632,7 +697,11 @@
       "dotenv": "# [DEPRECATED] OrcaRouter 또는 OpenRouter로 마이그레이션을 권장합니다.\nOPENAI_BASE_URL=https://models.github.ai/inference",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"orcarouter/glm-5.3-flash\"\n}"
     },
-    "tags": ["Sunset / Retired", "Strict Rate Limit", "Migration Needed"],
+    "tags": [
+      "Sunset / Retired",
+      "Strict Rate Limit",
+      "Migration Needed"
+    ],
     "cautionReason": "레거시 무료 추론 엔드포인트 종료 및 엄격한 호출 제한으로 실무 코딩 에이전트 연동 시 429 중단이 빈발합니다.",
     "sourceUrls": [
       "https://docs.github.com/en/github-models",
@@ -676,7 +745,11 @@
       "dotenv": "# [CAUTION] 무료 Experiment 티어는 ZDR 미적용 — 상용 코드는 유료 워크스페이스 사용 필수\nMISTRAL_API_KEY=your_mistral_key",
       "opencodeJson": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"mistral/codestral-latest\"\n}"
     },
-    "tags": ["Caution: Non-ZDR Free", "Tight RPM", "Phone Auth Required"],
+    "tags": [
+      "Caution: Non-ZDR Free",
+      "Tight RPM",
+      "Phone Auth Required"
+    ],
     "cautionReason": "무료 Experiment 티어는 ZDR(Zero Data Retention)이 보장되지 않으며 Rate Limit이 실무 코딩 에이전트 연속 호출에 부족합니다.",
     "sourceUrls": [
       "https://docs.mistral.ai/getting-started/quickstart/",
