@@ -489,7 +489,8 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
               existing.lastVerifiedAt = nowIso;
               updatedModelIds.push(existing.id);
               newBriefings.push({
-                id: `brief-${nowIso.slice(0, 10)}-${existing.id}-price`,
+                // 모델 id에는 '.'가 포함될 수 있다 (예: glm-5.3-flash) — briefing id는 스키마 패턴(^[a-z0-9-]+$)을 지켜야 하므로 slugify한다
+                id: `brief-${nowIso.slice(0, 10)}-${slugifyModelId(existing.id)}-price`,
                 date: nowIso.slice(0, 10),
                 detectedAt: nowIso,
                 type: isDrop ? 'price-drop' : 'hub-policy',
@@ -648,6 +649,10 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
   // 게이트가 발동해도 후보 데이터를 디스크에 남긴다 (워크플로가 PR diff를 만들 수 있게).
   // 자동 커밋은 게이트 통과 시에만 워크플로가 수행한다.
   const finalBriefings = [...newBriefings, ...briefings];
+  // 반영 전에 스키마 검증을 통과시켜야 한다 — 위반한 스냅샷이 PR/자동 커밋으로 나가지 않도록 게이트에서 차단한다
+  HubsDatasetSchema.parse(hubs);
+  ModelsDatasetSchema.parse(models);
+  BriefingsDatasetSchema.parse(finalBriefings);
   if (!dryRun) {
     mkdirSync(resolve(rootDir, 'data'), { recursive: true });
     writeFileSync(resolve(rootDir, 'data/hubs.json'), `${JSON.stringify(hubs, null, 2)}\n`, 'utf-8');

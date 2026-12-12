@@ -16,6 +16,7 @@ import {
   runSync,
   verifyEvidenceQuote,
   normalizeEvidenceText,
+  type FetchFn,
 } from '../scripts/sync.ts';
 import {
   parseGithubSearch,
@@ -90,6 +91,46 @@ describe('openrouter parsing & auto-add criteria', () => {
       }),
       true
     );
+  });
+});
+
+describe('briefing id generation', () => {
+  it('slugifies dotted model ids in price-change briefing ids so output passes schema', async () => {
+    // glm-5.3-flash 등 '.'가 포함된 큐레이션 모델의 가격 변경 브리핑 id가
+    // 스키마 패턴(^[a-z0-9-]+$)을 위반하면 스냅샷 전체가 validate 단계에서 깨진다
+    const catalogFetch: FetchFn = async (url) => {
+      if (url.startsWith('https://openrouter.ai/api/v1/models')) {
+        return new Response(
+          JSON.stringify({
+            data: [
+              {
+                id: 'z-ai/glm-5.3-flash',
+                name: 'GLM 5.3 Flash',
+                context_length: 200000,
+                pricing: { prompt: '0.0000002', completion: '0.0000006' },
+                architecture: { modality: 'text->text' },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      throw new Error('ECONNRESET simulated outage');
+    };
+    const { briefings: outBriefings } = await runSync({
+      dryRun: true,
+      fetchFn: catalogFetch,
+      hubs: clone(hubs),
+      models: clone(models),
+      briefings: clone(briefings),
+      now: new Date('2026-12-12T00:00:00Z'),
+    });
+    const priceBriefing = outBriefings.find((b) => b.id.startsWith('brief-2026-12-12-'));
+    assert.ok(priceBriefing, 'price-change briefing should be generated for glm-5.3-flash');
+    assert.deepEqual(priceBriefing.relatedModelIds, ['glm-5.3-flash']);
+    assert.equal(priceBriefing.id, 'brief-2026-12-12-glm-5-3-flash-price');
+    assert.match(priceBriefing.id, /^[a-z0-9-]+$/);
+    BriefingsDatasetSchema.parse(outBriefings);
   });
 });
 
