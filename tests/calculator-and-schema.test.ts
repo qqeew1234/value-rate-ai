@@ -126,9 +126,12 @@ describe('cost calculator', () => {
     const rows = calculateMonthlyEstimates(models, clonedHubs, input);
     assert.ok(rows.every((r) => r.hubId !== 'groq'));
 
-    const impossible = calculateMonthlyEstimates(models, hubs, {
+    // 컨텍스트 초과 조합은 제외된다 — 데이터셋 규모와 무관하게 합성 케이스로 고정한다
+    const synthetic = JSON.parse(JSON.stringify(models.find((m) => m.modality === 'text-coding')!));
+    synthetic.contextWindow = 1000;
+    const impossible = calculateMonthlyEstimates([synthetic], hubs, {
       ...input,
-      avgInputTokens: 2_000_000,
+      avgInputTokens: 2000,
     });
     assert.equal(impossible.length, 0);
   });
