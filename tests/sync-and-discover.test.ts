@@ -11,6 +11,7 @@ import {
 import {
   parseOpenRouterModels,
   meetsAutoAddCriteria,
+  isDerivativeVariant,
   detectPriceJumps,
   evaluateReviewGate,
   runSync,
@@ -92,6 +93,49 @@ describe('openrouter parsing & auto-add criteria', () => {
       true
     );
   });
+
+  it('classifies derivative variants (call/billing/execution modes, not independent models)', () => {
+    for (const id of [
+      'openai/gpt-x:batch',
+      'acme/m:free',
+      'acme/m:beta',
+      'acme/m:extended',
+      'qwen/qwen4-35b:tee',
+      'openrouter/free',
+    ]) {
+      assert.equal(isDerivativeVariant(id), true, id);
+    }
+    for (const id of ['openai/gpt-x', 'z-ai/glm-5.3-flash', 'acme/m:nitro']) {
+      assert.equal(isDerivativeVariant(id), false, id);
+    }
+  });
+
+  it('never auto-adds derivative variants, even for major providers or free routes', () => {
+    assert.equal(
+      meetsAutoAddCriteria({
+        apiModelId: 'google/gemini-x:batch',
+        name: 'Gemini X (batch)',
+        provider: 'google',
+        contextWindow: null,
+        inputPer1M: 9,
+        outputPer1M: 30,
+        modality: 'text-coding',
+      }),
+      false
+    );
+    assert.equal(
+      meetsAutoAddCriteria({
+        apiModelId: 'acme/tiny:free',
+        name: 'Tiny Free',
+        provider: 'acme',
+        contextWindow: null,
+        inputPer1M: 0,
+        outputPer1M: 0,
+        modality: 'text-coding',
+      }),
+      false
+    );
+  });
 });
 
 describe('briefing id generation', () => {
@@ -130,6 +174,88 @@ describe('briefing id generation', () => {
     assert.deepEqual(priceBriefing.relatedModelIds, ['glm-5.3-flash']);
     assert.equal(priceBriefing.id, 'brief-2026-12-12-glm-5-3-flash-price');
     assert.match(priceBriefing.id, /^[a-z0-9-]+$/);
+    BriefingsDatasetSchema.parse(outBriefings);
+  });
+});
+
+describe('derivative variants & stub briefings', () => {
+  const catalogFetchWith = (entries: unknown[]): FetchFn => async (url) => {
+    if (url.startsWith('https://openrouter.ai/api/v1/models')) {
+      return new Response(JSON.stringify({ data: entries }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    throw new Error('ECONNRESET simulated outage');
+  };
+
+  it('adds the base model only — no :batch/:free stubs and no stub briefing', async () => {
+    const { models: outModels, briefings: outBriefings, report } = await runSync({
+      dryRun: true,
+      fetchFn: catalogFetchWith([
+        {
+          id: 'openai/gpt-x-test',
+          name: 'GPT X Test',
+          context_length: 128000,
+          pricing: { prompt: '0.000001', completion: '0.000002' },
+          architecture: { modality: 'text->text' },
+        },
+        {
+          id: 'openai/gpt-x-test:batch',
+          name: 'GPT X Test (batch)',
+          context_length: 128000,
+          pricing: { prompt: '0.0000005', completion: '0.000001' },
+          architecture: { modality: 'text->text' },
+        },
+        {
+          id: 'openai/gpt-x-test:free',
+          name: 'GPT X Test (free)',
+          context_length: 128000,
+          pricing: { prompt: '0', completion: '0' },
+          architecture: { modality: 'text->text' },
+        },
+      ]),
+      hubs: clone(hubs),
+      models: clone(models),
+      briefings: clone(briefings),
+      now: new Date('2026-12-12T00:00:00Z'),
+    });
+    assert.deepEqual(report.addedModelIds, ['openai-gpt-x-test']);
+    assert.equal(outModels.some((m) => m.id === 'openai-gpt-x-test-batch'), false);
+    assert.equal(outModels.some((m) => m.apiModelId === 'openai/gpt-x-test:free'), false);
+    // 공식가 null인 자동 편입 스텁은 개별 브리핑을 만들지 않는다
+    assert.equal(
+      outBriefings.some((b) => b.type === 'new-model' && b.relatedModelIds.includes('openai-gpt-x-test')),
+      false
+    );
+    BriefingsDatasetSchema.parse(outBriefings);
+  });
+
+  it('still refreshes an existing curated model whose api id is itself a :free variant', async () => {
+    const { models: outModels, briefings: outBriefings, report } = await runSync({
+      dryRun: true,
+      fetchFn: catalogFetchWith([
+        {
+          id: 'meta/muse-ember-1.1:free',
+          name: 'Muse Ember 1.1',
+          context_length: 200000,
+          pricing: { prompt: '0.0000001', completion: '0.0000002' },
+          architecture: { modality: 'text->text' },
+        },
+      ]),
+      hubs: clone(hubs),
+      models: clone(models),
+      briefings: clone(briefings),
+      now: new Date('2026-12-12T00:00:00Z'),
+    });
+    assert.ok(report.updatedModelIds.includes('meta-muse-ember-1.1'));
+    const muse = outModels.find((m) => m.id === 'meta-muse-ember-1.1')!;
+    const route = muse.hubPricing.find((r) => r.hubId === 'openrouter')!;
+    assert.equal(route.inputPer1M, 0.1);
+    assert.equal(route.outputPer1M, 0.2);
+    const priceBriefing = outBriefings.find((b) => b.relatedModelIds.includes('meta-muse-ember-1.1') && b.id.startsWith('brief-2026-12-12-'));
+    assert.ok(priceBriefing);
+    assert.equal(priceBriefing.id, 'brief-2026-12-12-meta-muse-ember-1-1-price');
     BriefingsDatasetSchema.parse(outBriefings);
   });
 });

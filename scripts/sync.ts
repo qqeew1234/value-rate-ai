@@ -77,6 +77,21 @@ const MAJOR_PROVIDERS = [
   'z-ai', 'cohere', 'mistralai', 'mistral', 'minimax', 'x-ai',
 ];
 
+/**
+ * 독립 모델이 아닌 파생 변형 — 호출/과금/실행 모드만 다른 항목은 모델로 편입하지 않는다.
+ * batch=배치 과금, free=무료 라우트, tee=TEE 실행, beta/extended=채널/노력 모드.
+ * openrouter/free는 모델이 아닌 무료 모델 라우터이다.
+ */
+const DERIVATIVE_VARIANT_SUFFIXES = new Set(['batch', 'free', 'beta', 'extended', 'tee']);
+const DERIVATIVE_VARIANT_IDS = new Set(['openrouter/free']);
+
+export function isDerivativeVariant(apiModelId: string): boolean {
+  if (DERIVATIVE_VARIANT_IDS.has(apiModelId)) return true;
+  const idx = apiModelId.lastIndexOf(':');
+  if (idx < 0) return false;
+  return DERIVATIVE_VARIANT_SUFFIXES.has(apiModelId.slice(idx + 1).toLowerCase());
+}
+
 export function slugifyModelId(apiModelId: string): string {
   return apiModelId
     .toLowerCase()
@@ -152,13 +167,14 @@ export function parseOpenRouterModels(payload: unknown): OpenRouterCandidate[] {
 
 /**
  * 신규 모델 자동 편입 기준:
- * 주요 제조사 모델이거나, 입력 단가 $1/1M 이하의 가성비 모델이거나, 무료 티어(:free) 지원 모델.
+ * 주요 제조사 모델이거나, 입력 단가 $1/1M 이하의 가성비 모델.
+ * 파생 변형(:batch/:free/:tee 등)은 독립 모델이 아니므로 기준과 무관하게 편입하지 않는다.
  */
 export function meetsAutoAddCriteria(c: OpenRouterCandidate): boolean {
+  if (isDerivativeVariant(c.apiModelId)) return false;
   const providerLc = c.provider.toLowerCase();
   if (MAJOR_PROVIDERS.some((p) => providerLc.includes(p))) return true;
   if (c.inputPer1M !== null && c.inputPer1M <= 1) return true;
-  if (c.apiModelId.endsWith(':free')) return true;
   return false;
 }
 
@@ -445,6 +461,9 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
 
         for (const candidate of candidates) {
           if (candidate.inputPer1M === null && candidate.outputPer1M === null) continue;
+          // 파생 변형은 신규 편입도, 이름 매칭을 통한 베이스 모델 라우트 덮어쓰기도 하지 않는다.
+          // 단, 큐레이션 모델의 api id와 정확히 일치하는 변형(예: meta/muse-ember-1.1:free)은 갱신 경로를 유지한다
+          if (isDerivativeVariant(candidate.apiModelId) && !byApiId.has(candidate.apiModelId)) continue;
           const nameMatch = byName.get(normalizeModelName(candidate.name, candidate.provider));
           // 이름 매칭은 제공자 첫 토큰이 같을 때만 신뢰한다 (동명 타사 모델 오매칭 방지)
           const providerHead = (s: string) =>
@@ -546,24 +565,28 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
             const validated = ModelsDatasetSchema.parse([newModel]);
             models.push(validated[0]);
             addedModelIds.push(slug);
-            newBriefings.push({
-              id: `brief-${nowIso.slice(0, 10)}-${slug}-new`,
-              date: nowIso.slice(0, 10),
-              detectedAt: nowIso,
-              type: 'new-model',
-              severity: 'signal',
-              title: `신규 모델 자동 편입: ${candidate.name} ($${candidate.inputPer1M} / $${candidate.outputPer1M} per 1M)`,
-              summary: `공식 API 카탈로그 동기화로 ${candidate.name}이(가) 기준(주요 제조사 또는 입력 $1/1M 이하)을 충족해 자동 편입되었습니다.`,
-              relatedHubIds: ['openrouter'],
-              relatedModelIds: [slug],
-              metricsDelta: {
-                label: 'Input / Output 1M 단가',
-                before: null,
-                after: `$${candidate.inputPer1M} / $${candidate.outputPer1M}`,
-              },
-              verifiedBy: 'tier1-api',
-              sourceUrls: ['https://openrouter.ai/api/v1/models'],
-            });
+            // 공식가가 null인 자동 편입 스텁은 개별 브리핑을 만들지 않는다 (피드 도배 방지).
+            // 브리핑은 기존 모델의 가격/스펙 변경이나 실제 큐레이션 변경 위주로만 발행한다
+            if (newModel.officialPricing.inputPer1M !== null || newModel.officialPricing.outputPer1M !== null) {
+              newBriefings.push({
+                id: `brief-${nowIso.slice(0, 10)}-${slug}-new`,
+                date: nowIso.slice(0, 10),
+                detectedAt: nowIso,
+                type: 'new-model',
+                severity: 'signal',
+                title: `신규 모델 자동 편입: ${candidate.name} ($${candidate.inputPer1M} / $${candidate.outputPer1M} per 1M)`,
+                summary: `공식 API 카탈로그 동기화로 ${candidate.name}이(가) 기준(주요 제조사 또는 입력 $1/1M 이하)을 충족해 자동 편입되었습니다.`,
+                relatedHubIds: ['openrouter'],
+                relatedModelIds: [slug],
+                metricsDelta: {
+                  label: 'Input / Output 1M 단가',
+                  before: null,
+                  after: `$${candidate.inputPer1M} / $${candidate.outputPer1M}`,
+                },
+                verifiedBy: 'tier1-api',
+                sourceUrls: ['https://openrouter.ai/api/v1/models'],
+              });
+            }
           }
         }
       }
