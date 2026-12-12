@@ -73,6 +73,14 @@ body {
   color: var(--ink-muted);
 }
 
+/* Header Brand Lockup: no text selection / image drag inside the lockup */
+.brand-lockup,
+.brand-lockup a,
+.brand-lockup img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 /* Ramp Two-Tone Weight 400 Display Typography */
 .display-h1 {
   font-weight: 400;
