@@ -173,7 +173,7 @@ export function HubsDirectory({ hubs, kpis }: HubsDirectoryProps) {
                 ACTIVE
               </span>
             </div>
-            <div className="mt-3 flex items-baseline justify-between">
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <span className="tnum text-2xl font-normal text-[#1A1919]">{kpis.activeCount}</span>
               <span className="text-xs text-[#1A1919]/55">전체 {kpis.totalCount}개 중</span>
             </div>
@@ -188,7 +188,7 @@ export function HubsDirectory({ hubs, kpis }: HubsDirectoryProps) {
                 0% FEE
               </span>
             </div>
-            <div className="mt-3 flex items-baseline justify-between">
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <span className="tnum text-2xl font-medium text-[#1A1919]">{kpis.zeroMarkupCount}</span>
               <span className="text-xs font-medium text-[#1A1919]/75">원가 패스스루</span>
             </div>
@@ -201,7 +201,7 @@ export function HubsDirectory({ hubs, kpis }: HubsDirectoryProps) {
                 UNLOCK
               </span>
             </div>
-            <div className="mt-3 flex items-baseline justify-between">
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <span className="tnum text-2xl font-normal text-[#1A1919]">{kpis.unlockCount}</span>
               <span className="text-xs text-[#1A1919]/55">$5~$10 소액 해금</span>
             </div>
@@ -228,8 +228,8 @@ export function HubsDirectory({ hubs, kpis }: HubsDirectoryProps) {
       {/* Filter Controls Frame */}
       <section aria-label="허브 카테고리 및 속성 필터" className="surface-frame p-4 sm:p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Single-row Pill Tabs */}
-          <div className="pill-scroller" role="group" aria-label="카테고리 필터 탭">
+          {/* Category Filter Pill Tabs (wrap cleanly on mobile, single-row scroller on sm+) */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="카테고리 필터 탭">
             {PILL_TABS.map((tab) => {
               const selected = activeTab === tab.id;
               return (

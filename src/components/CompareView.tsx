@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, Minus, Scale, X } from 'lucide-react';
+import { ArrowRight, Check, Minus, Scale, Search, X } from 'lucide-react';
 import type { Hub, Model } from '../../shared/schema';
 import {
   formatContextTokens,
@@ -41,6 +41,7 @@ export function CompareView({ hubs, models }: CompareViewProps) {
   const [type, setType] = useState<CompareType>('hubs');
   const [hubIds, setHubIds] = useState<string[]>([]);
   const [modelIds, setModelIds] = useState<string[]>([]);
+  const [pickerQuery, setPickerQuery] = useState<string>('');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -163,6 +164,14 @@ export function CompareView({ hubs, models }: CompareViewProps) {
   const activeIds = type === 'hubs' ? hubIds : modelIds;
   const activeItems = (type === 'hubs' ? selectedHubs : selectedModels) as ({ id: string; name: string })[];
   const allItems = type === 'hubs' ? hubs : models;
+  const filteredPickerItems = useMemo(() => {
+    const q = pickerQuery.trim().toLowerCase();
+    if (!q) return allItems;
+    return allItems.filter((item) => {
+      const provider = 'provider' in item ? item.provider : '';
+      return `${item.name} ${item.id} ${provider}`.toLowerCase().includes(q);
+    });
+  }, [allItems, pickerQuery]);
 
   return (
     <div className="space-y-6">
@@ -173,7 +182,10 @@ export function CompareView({ hubs, models }: CompareViewProps) {
             <button
               type="button"
               aria-pressed={type === 'hubs'}
-              onClick={() => setType('hubs')}
+              onClick={() => {
+                setType('hubs');
+                setPickerQuery('');
+              }}
               className={`flex-none cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium ${
                 type === 'hubs' ? 'bg-[#1A1919] text-[#FDFDFC]' : 'bg-[#F3F1EE] text-[#1A1919]/75 hover:bg-[#EAE7E1]'
               }`}
@@ -183,7 +195,10 @@ export function CompareView({ hubs, models }: CompareViewProps) {
             <button
               type="button"
               aria-pressed={type === 'models'}
-              onClick={() => setType('models')}
+              onClick={() => {
+                setType('models');
+                setPickerQuery('');
+              }}
               className={`flex-none cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium ${
                 type === 'models' ? 'bg-[#1A1919] text-[#FDFDFC]' : 'bg-[#F3F1EE] text-[#1A1919]/75 hover:bg-[#EAE7E1]'
               }`}
@@ -196,8 +211,51 @@ export function CompareView({ hubs, models }: CompareViewProps) {
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 pt-3 border-t border-[#E4E1DA]">
-          {allItems.map((item) => {
+        {/* Selected Chips Summary */}
+        {activeItems.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E4E1DA]">
+            <span className="ledger-label mr-1">선택됨:</span>
+            {activeItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => (type === 'hubs' ? toggleHub(item.id) : toggleModel(item.id))}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#1A1919] bg-[#1A1919] px-3 py-1 text-xs font-medium text-[#E4F222] hover:bg-[#2E2D2D] transition-colors"
+              >
+                <span>{item.name.split(' (')[0]}</span>
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Search Input for Large Lists (e.g. 335 models) */}
+        {allItems.length > 20 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E4E1DA]">
+            <div className="relative w-full sm:w-72">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#1A1919]/45"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={pickerQuery}
+                onChange={(e) => setPickerQuery(e.target.value)}
+                placeholder="비교할 모델명·제조사 검색..."
+                aria-label="비교할 모델 검색"
+                className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 pl-8 pr-3 py-1.5 text-xs text-[#1A1919] focus:bg-[#FDFDFC]"
+              />
+            </div>
+            <span className="tnum text-xs text-[#1A1919]/60">
+              표시 중 <strong className="text-[#1A1919]">{filteredPickerItems.length}</strong> / 전체 {allItems.length}
+            </span>
+          </div>
+        )}
+
+        <div
+          className={`flex flex-wrap gap-1.5 ${allItems.length > 20 ? 'max-h-52 overflow-y-auto pr-1 pt-2' : 'pt-3 border-t border-[#E4E1DA]'}`}
+        >
+          {filteredPickerItems.map((item) => {
             const selected = activeIds.includes(item.id);
             return (
               <button
@@ -207,7 +265,7 @@ export function CompareView({ hubs, models }: CompareViewProps) {
                 onClick={() => (type === 'hubs' ? toggleHub(item.id) : toggleModel(item.id))}
                 className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs transition-colors ${
                   selected
-                    ? 'border-[#1A1919] bg-[#1A1919] text-[#E4F222] font-medium'
+                    ? 'border-[#1A1919] bg-[#1A1919] text-[#E4F222] hover:bg-[#2E2D2D] font-medium'
                     : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/75 hover:bg-[#F3F1EE]'
                 }`}
               >
@@ -216,13 +274,18 @@ export function CompareView({ hubs, models }: CompareViewProps) {
               </button>
             );
           })}
+          {filteredPickerItems.length === 0 && (
+            <p className="py-4 text-xs text-[#1A1919]/60">검색어와 일치하는 항목이 없습니다.</p>
+          )}
         </div>
       </section>
 
       {activeItems.length === 0 ? (
         <div className="surface-frame p-10 text-center space-y-3">
           <Scale className="mx-auto h-6 w-6 text-[#1A1919]/40" aria-hidden="true" />
-          <p className="text-base text-[#1A1919]">비교할 {type === 'hubs' ? '허브' : '모델'}를 위에서 선택하세요 (최대 4개).</p>
+          <p className="text-base text-[#1A1919]">
+            {type === 'hubs' ? '비교할 허브를 위에서 선택하세요 (최대 4개).' : '비교할 모델을 위에서 선택하세요 (최대 4개).'}
+          </p>
           <p className="text-sm text-[#1A1919]/60">
             디렉토리 카드의 &lsquo;비교&rsquo; 버튼으로 선택하면 이 페이지로 바로 연결됩니다.
           </p>
@@ -230,7 +293,7 @@ export function CompareView({ hubs, models }: CompareViewProps) {
             href={type === 'hubs' ? '/hubs' : '/models'}
             className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#1A1919] px-4 py-2 text-xs text-[#FDFDFC] hover:bg-[#323030]"
           >
-            <span>{type === 'hubs' ? '허브 디렉토리' : '모델 카탈로그'}로 이동</span>
+            <span>{type === 'hubs' ? '허브 디렉토리로 이동' : '모델 카탈로그로 이동'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>

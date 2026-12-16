@@ -56,6 +56,7 @@ body {
   min-height: 100dvh;
   background-color: var(--bg-stone);
   color: var(--ink-carbon);
+  word-break: keep-all;
 }
 
 /* Tabular Ledger Numerals */
@@ -148,8 +149,8 @@ dialog.hub-drawer[open] {
   position: fixed;
   inset: 0 0 0 auto;
   margin: 0;
-  width: min(580px, 100vw);
-  max-width: 100vw;
+  width: min(580px, 100%);
+  max-width: 100%;
   height: 100dvh;
   max-height: 100dvh;
   background-color: var(--bg-paper);
@@ -295,6 +296,11 @@ input[type="range"].ramp-slider::-moz-range-thumb {
   inset-inline-start: 0;
   z-index: 1;
   background-color: var(--bg-paper);
+}
+
+.ledger-table tbody tr.ledger-row-highlight,
+.ledger-table tbody tr.ledger-row-highlight th {
+  background-color: var(--signal-tint);
 }
 
 @container (width < 640px) {

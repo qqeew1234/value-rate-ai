@@ -142,12 +142,12 @@ export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
                     {STATUS_LABELS[hub.status]}
                   </span>
                 </div>
-                <h1
+                <h2
                   id="hub-drawer-title"
                   className="text-2xl font-normal tracking-[-0.03em] text-[#1A1919]"
                 >
                   {hub.name}
-                </h1>
+                </h2>
                 <p className="text-sm text-[#1A1919]/70">{hub.tagline}</p>
               </div>
 

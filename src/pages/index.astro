@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getVerifiedBriefings, getVerifiedHubs, getVerifiedModels, getHubKpis } from '../lib/data';
-import { formatUtcTimestamp, HUB_CATEGORY_LABELS } from '../lib/format';
+import { formatUsdRate, formatUtcTimestamp, HUB_CATEGORY_LABELS } from '../lib/format';
 import { CostCalculator } from '../components/CostCalculator';
 
 const hubs = getVerifiedHubs();
@@ -26,7 +26,7 @@ const recentBriefings = briefings.slice(0, 3);
       </div>
       <h1 class="display-h1 text-4xl sm:text-5xl max-w-3xl">
         검증된 저비용 AI 허브와<br />
-        <span class="two-tone-muted">가성비 모델을 원가 기준으로 비교합니다.</span>
+        <span class="text-[#FDFDFC]/65">가성비 모델을 원가 기준으로 비교합니다.</span>
       </h1>
       <p class="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed">
         무료 한도에만 의존하지 않고, 공식 API·공식 문서 화이트리스트로만 검증한
@@ -99,7 +99,7 @@ const recentBriefings = briefings.slice(0, 3);
               </div>
             </div>
             <span class="rounded-[8px] bg-[#1A1919] px-3 py-1.5 tnum text-xs text-[#FDFDFC] shrink-0">
-              ${model.officialPricing.inputPer1M?.toFixed(2)} / ${model.officialPricing.outputPer1M?.toFixed(2)} <span class="text-white/50">per 1M</span>
+              {formatUsdRate(model.officialPricing.inputPer1M)} / {formatUsdRate(model.officialPricing.outputPer1M)} <span class="text-white/50">per 1M</span>
             </span>
           </div>
         ))}

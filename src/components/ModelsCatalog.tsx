@@ -122,7 +122,7 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
       <section aria-label="가성비 모델 필터 및 정렬" className="surface-frame p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Modality Pill Tabs */}
-          <div className="pill-scroller" role="group" aria-label="모달리티 필터">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="모달리티 필터">
             {(
               [
                 { id: 'all', label: '전체 모달리티' },
@@ -150,9 +150,9 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             {/* Search Input */}
-            <div className="relative flex-1 sm:w-56">
+            <div className="relative w-full sm:w-56">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#1A1919]/45"
                 aria-hidden="true"
@@ -161,14 +161,14 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="모델명, 제조사, 특장점 검색..."
+                placeholder="모델명, 제조사 검색..."
                 aria-label="모델 카탈로그 검색"
                 className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 pl-8 pr-3 py-1.5 text-xs text-[#1A1919] focus:bg-[#FDFDFC]"
               />
             </div>
 
             {/* View Toggle */}
-            <div className="inline-flex rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE] p-0.5">
+            <div className="inline-flex self-start sm:self-auto rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE] p-0.5 shrink-0">
               <button
                 type="button"
                 aria-pressed={viewMode === 'cards'}
@@ -239,52 +239,54 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
             />
           </div>
 
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-1.5">
-              <label htmlFor="model-sort-select" className="ledger-label flex items-center gap-1">
-                <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
-                정렬 기준
-              </label>
-              <select
-                id="model-sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortKey)}
-                className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 px-3 py-1.5 text-xs text-[#1A1919]"
-              >
-                <option value="input-asc">입력 1M 단가 최저순</option>
-                <option value="output-asc">출력 1M 단가 최저순</option>
-                <option value="context-desc">컨텍스트 길이 최대순</option>
-                <option value="name-asc">모델명 알파벳순</option>
-              </select>
-            </div>
-
-            <button
-              type="button"
-              aria-pressed={freeTierOnly}
-              onClick={() => setFreeTierOnly((v) => !v)}
-              className={`cursor-pointer rounded-[8px] border px-3 py-1.5 text-xs whitespace-nowrap transition-colors ${
-                freeTierOnly
-                  ? 'border-[#1A1919] bg-[#E4F222] text-[#1A1919] font-medium'
-                  : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/75 hover:bg-[#F3F1EE]'
-              }`}
+          <div className="space-y-1.5">
+            <label htmlFor="model-sort-select" className="ledger-label flex items-center gap-1">
+              <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+              정렬 기준
+            </label>
+            <select
+              id="model-sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortKey)}
+              className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 px-3 py-1.5 text-xs text-[#1A1919]"
             >
-              무료 티어 허브 보유
-            </button>
-
-            <button
-              type="button"
-              aria-pressed={includeUnknownPrice}
-              onClick={() => setIncludeUnknownPrice((v) => !v)}
-              title="공식가가 아직 확정되지 않은(null) 신규 모델을 가격 상한 필터에 포함합니다"
-              className={`cursor-pointer rounded-[8px] border px-3 py-1.5 text-xs whitespace-nowrap transition-colors ${
-                includeUnknownPrice
-                  ? 'border-[#1A1919] bg-[#E4F222] text-[#1A1919] font-medium'
-                  : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/75 hover:bg-[#F3F1EE]'
-              }`}
-            >
-              가격 미확정 포함
-            </button>
+              <option value="input-asc">입력 1M 단가 최저순</option>
+              <option value="output-asc">출력 1M 단가 최저순</option>
+              <option value="context-desc">컨텍스트 길이 최대순</option>
+              <option value="name-asc">모델명 알파벳순</option>
+            </select>
           </div>
+        </div>
+
+        {/* Attribute Filter Toggles */}
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#E4E1DA]">
+          <span className="ledger-label mr-1">옵션 필터:</span>
+          <button
+            type="button"
+            aria-pressed={freeTierOnly}
+            onClick={() => setFreeTierOnly((v) => !v)}
+            className={`cursor-pointer rounded-full border px-3 py-1 text-xs whitespace-nowrap transition-colors ${
+              freeTierOnly
+                ? 'border-[#1A1919] bg-[#E4F222] text-[#1A1919] font-medium'
+                : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/75 hover:bg-[#F3F1EE]'
+            }`}
+          >
+            무료 티어 허브 보유
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={includeUnknownPrice}
+            onClick={() => setIncludeUnknownPrice((v) => !v)}
+            title="공식가가 아직 확정되지 않은(null) 신규 모델을 가격 상한 필터에 포함합니다"
+            className={`cursor-pointer rounded-full border px-3 py-1 text-xs whitespace-nowrap transition-colors ${
+              includeUnknownPrice
+                ? 'border-[#1A1919] bg-[#E4F222] text-[#1A1919] font-medium'
+                : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/75 hover:bg-[#F3F1EE]'
+            }`}
+          >
+            가격 미확정 포함
+          </button>
         </div>
       </section>
 
@@ -315,9 +317,9 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
                 <div className="space-y-3.5">
                   {/* Top Metadata Row */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="ledger-label">{model.provider}</span>
-                      <span className="rounded-full bg-[#F3F1EE] border border-[#E4E1DA] px-2.5 py-0.5 text-[11px] text-[#1A1919]/80">
+                      <span className="rounded-full bg-[#F3F1EE] border border-[#E4E1DA] px-2.5 py-0.5 text-[11px] whitespace-nowrap text-[#1A1919]/80">
                         {MODEL_MODALITY_LABELS[model.modality]}
                       </span>
                       {model.status === 'caution' && (
@@ -333,11 +335,11 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
 
                   {/* Title & Summary */}
                   <div>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h2 className="text-xl font-normal tracking-[-0.02em] text-[#1A1919]">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                      <h2 className="text-xl font-normal tracking-[-0.02em] text-[#1A1919] min-w-0">
                         {model.name}
                       </h2>
-                      <code className="tnum text-[11px] text-[#1A1919]/50">
+                      <code className="tnum text-[11px] text-[#1A1919]/50 break-all max-w-full">
                         {model.apiModelId}
                       </code>
                     </div>
@@ -367,7 +369,7 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {FEATURED_HUB_COLUMNS.map((col) => {
                         const route = model.hubPricing.find((r) => r.hubId === col.id);
                         const isAvail = route?.available && route.inputPer1M !== null;

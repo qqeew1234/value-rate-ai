@@ -350,7 +350,7 @@ export function CostCalculator({
               return (
                 <tr
                   key={`${row.modelId}-${row.hubId}`}
-                  className={idx === 0 ? 'bg-[#F6F9CC]/45' : 'hover:bg-[#F3F1EE]/45'}
+                  className={idx === 0 ? 'ledger-row-highlight' : 'hover:bg-[#F3F1EE]/45'}
                 >
                   <th className="px-4 py-3.5 text-left font-medium text-[#1A1919]">
                     <div className="flex items-center gap-2">
