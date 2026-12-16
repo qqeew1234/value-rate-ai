@@ -11,7 +11,7 @@ import {
   FirstPartyUrlSchema,
 } from '../shared/schema.ts';
 import { calculateMonthlyEstimates } from '../shared/calculator.ts';
-import { formatUsdRate } from '../src/lib/format.ts';
+import { formatFeeDeltaLabel, formatUsdRate, splitInlineCode } from '../src/lib/format.ts';
 
 const hubs = HubsDatasetSchema.parse(
   JSON.parse(readFileSync(resolve(process.cwd(), 'data/hubs.json'), 'utf-8'))
@@ -167,10 +167,25 @@ describe('schema cross-field invariants', () => {
   });
 });
 
-describe('formatUsdRate precision', () => {
-  it('keeps enough digits for sub-cent rates', () => {
+describe('formatUsdRate precision & UI formatting', () => {
+  it('keeps enough digits for sub-cent rates and hides raw (null) in UI', () => {
     assert.match(formatUsdRate(0.042), /0\.042/);
     assert.match(formatUsdRate(0.0019), /0\.0019/);
     assert.match(formatUsdRate(0.15), /0\.15/);
+    assert.equal(formatUsdRate(null), '미공개');
+  });
+
+  it('formats negative fee delta without double negative', () => {
+    assert.equal(formatFeeDeltaLabel(-47.72), '공식가 대비 $47.72 저렴');
+    assert.equal(formatFeeDeltaLabel(0), '$0.00 (0%)');
+    assert.equal(formatFeeDeltaLabel(3.48), '+$3.48');
+  });
+
+  it('splits inline backtick code spans cleanly', () => {
+    assert.deepEqual(splitInlineCode('계정의 `:free` 모델'), [
+      { text: '계정의 ', isCode: false },
+      { text: ':free', isCode: true },
+      { text: ' 모델', isCode: false },
+    ]);
   });
 });

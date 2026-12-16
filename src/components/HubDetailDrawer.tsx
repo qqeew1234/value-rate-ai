@@ -95,13 +95,13 @@ export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
   };
 
   const formatMarkup = (pct: number | null) => {
-    if (pct === null) return '미공개 (null)';
+    if (pct === null) return '미공개';
     if (pct === 0) return '0% (원가 직결)';
     return `+${pct}%`;
   };
 
   const formatTopupFee = (pct: number | null, fixed: number | null) => {
-    if (pct === null && fixed === null) return '미공개 (null)';
+    if (pct === null && fixed === null) return '미공개';
     if ((pct ?? 0) === 0 && (fixed ?? 0) === 0) return '0% ($0.00)';
     const parts: string[] = [];
     if (pct !== null && pct > 0) parts.push(`${pct}%`);
@@ -196,7 +196,7 @@ export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
                   <div className="ledger-label">플랫폼 구독료</div>
                   <div className="mt-1 tnum text-lg font-medium text-[#1A1919]">
                     {hub.pricing.subscriptionMonthlyUsd === null
-                      ? '미공개 (null)'
+                      ? '미공개'
                       : `${formatMonthlyUsd(hub.pricing.subscriptionMonthlyUsd)}/월`}
                   </div>
                 </div>
@@ -228,7 +228,7 @@ export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
                 <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <span className="text-xs font-medium text-[#1A1919]/60">무료 / 체험 한도</span>
                   <span className="text-sm text-[#1A1919]">
-                    {hub.pricing.freeTierSummary ?? '해당 없음 (null)'}
+                    {hub.pricing.freeTierSummary ?? '해당 없음'}
                   </span>
                 </div>
 
@@ -238,7 +238,7 @@ export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
                     누적 과금 해금 혜택
                   </span>
                   <span className="text-sm font-medium text-[#1A1919]">
-                    {hub.pricing.unlockBenefitSummary ?? '별도 해금 단계 없음 (null)'}
+                    {hub.pricing.unlockBenefitSummary ?? '별도 해금 단계 없음'}
                   </span>
                 </div>
 
@@ -249,7 +249,7 @@ export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
                       ? '지원 확인 (1st-Party Verified)'
                       : hub.attributes.zdrSupported === false
                         ? '미지원 / 학습 활용 주의'
-                        : '공식 문서 미명시 (null)'}
+                        : '공식 문서 미명시'}
                   </span>
                 </div>
               </div>

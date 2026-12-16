@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpDown,
   Calculator,
@@ -30,6 +30,8 @@ const FEATURED_HUB_COLUMNS = [
   { id: 'opencode', shortName: 'OpenCode' },
 ] as const;
 
+const PAGE_SIZE = 50;
+
 export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
   const [modality, setModality] = useState<ModalityTab>('all');
   const [minContext, setMinContext] = useState<number>(0);
@@ -41,6 +43,11 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [modality, minContext, maxInputPrice, freeTierOnly, includeUnknownPrice, sortBy, searchQuery]);
 
   const hubNameMap = useMemo(
     () => new Map<string, Hub>(hubs.map((h) => [h.id, h])),
@@ -115,6 +122,12 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
     if (inRate === null && outRate === null) return '미지원';
     return `${formatUsdRate(inRate)} / ${formatUsdRate(outRate)}`;
   };
+
+  const visibleModels = useMemo(
+    () => filteredModels.slice(0, visibleCount),
+    [filteredModels, visibleCount]
+  );
+  const remainingCount = Math.max(0, filteredModels.length - visibleModels.length);
 
   return (
     <div className="space-y-6">
@@ -294,10 +307,10 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
         <p className="tnum text-xs text-[#1A1919]/65">
           검증 모델 <strong className="text-[#1A1919]">{filteredModels.length}</strong>종 · 모든 단가는 1M(백만) 토큰 USD(입력 / 출력) 기준입니다.
           {maxInputPrice < 1.5 && includeUnknownPrice && (
-            <span className="text-[#9A3412]"> · 가격 미확정(null) 모델 포함됨 — 상한 미적용</span>
+            <span className="text-[#9A3412]"> · 가격 미확정 모델 포함됨 — 상한 미적용</span>
           )}
           {maxInputPrice < 1.5 && !includeUnknownPrice && (
-            <span className="text-[#9A3412]"> · 가격 미확정(null) 모델 제외됨</span>
+            <span className="text-[#9A3412]"> · 가격 미확정 모델 제외됨</span>
           )}
         </p>
       </div>
@@ -305,7 +318,7 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
       {/* Card Grid View */}
       {viewMode === 'cards' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredModels.map((model) => {
+          {visibleModels.map((model) => {
             const inCompare = compareIds.includes(model.id);
             const availableRoutes = model.hubPricing.filter((r) => r.available);
 
@@ -503,7 +516,7 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E4E1DA]">
-              {filteredModels.map((model) => {
+              {visibleModels.map((model) => {
                 const orca = model.hubPricing.find((r) => r.hubId === 'orcarouter');
                 const openr = model.hubPricing.find((r) => r.hubId === 'openrouter');
                 const openc = model.hubPricing.find((r) => r.hubId === 'opencode');
@@ -540,6 +553,26 @@ export function ModelsCatalog({ models, hubs }: ModelsCatalogProps) {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Progressive 50-row Load More */}
+      {remainingCount > 0 && (
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+            className="cursor-pointer rounded-[8px] bg-[#1A1919] px-4 py-2 text-xs font-medium text-[#FDFDFC] hover:bg-[#323030] transition-colors"
+          >
+            50개 더 보기 (남은 {remainingCount}종)
+          </button>
+          <button
+            type="button"
+            onClick={() => setVisibleCount(filteredModels.length)}
+            className="cursor-pointer rounded-[8px] border border-[#E4E1DA] bg-[#FDFDFC] px-4 py-2 text-xs text-[#1A1919]/80 hover:bg-[#F3F1EE] transition-colors"
+          >
+            전체 {filteredModels.length}종 모두 보기
+          </button>
         </div>
       )}
 

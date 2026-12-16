@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getVerifiedBriefings, getVerifiedHubs, getVerifiedModels, getHubKpis } from '../lib/data';
-import { formatUsdRate, formatUtcTimestamp, HUB_CATEGORY_LABELS } from '../lib/format';
+import { formatUsdRate, formatUtcTimestamp, HUB_CATEGORY_LABELS, splitInlineCode } from '../lib/format';
 import { CostCalculator } from '../components/CostCalculator';
 
 const hubs = getVerifiedHubs();
@@ -31,7 +31,7 @@ const recentBriefings = briefings.slice(0, 3);
       <p class="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed">
         무료 한도에만 의존하지 않고, 공식 API·공식 문서 화이트리스트로만 검증한
         라우터·게이트웨이·코딩 에이전트와 모델의 마크업·충전 수수료·한도를
-        매일 자동으로 추적합니다. 확인되지 않은 수치는 추측 없이 <span class="tnum text-[#E4F222]">null</span>로 표기합니다.
+        매일 자동으로 추적합니다. 확인되지 않은 수치는 추측 없이 <span class="text-[#E4F222]">미공개</span>로 표기합니다.
       </p>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
         <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
@@ -126,7 +126,15 @@ const recentBriefings = briefings.slice(0, 3);
           <a href="/briefings" class="hub-card p-4 block space-y-2">
             <span class="tnum text-[11px] text-[#1A1919]/55">{b.date} · {b.type}</span>
             <h3 class="text-sm font-medium leading-snug text-[#1A1919]">{b.title}</h3>
-            <p class="text-xs text-[#1A1919]/65 leading-relaxed line-clamp-3">{b.summary}</p>
+            <p class="text-xs text-[#1A1919]/65 leading-relaxed line-clamp-3">
+              {splitInlineCode(b.summary).map((seg) =>
+                seg.isCode ? (
+                  <code class="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-1 py-0.5 tnum text-[0.9em] text-[#1A1919]">{seg.text}</code>
+                ) : (
+                  seg.text
+                )
+              )}
+            </p>
           </a>
         ))}
       </div>

@@ -12,7 +12,7 @@
       "inputPer1M": null,
       "outputPer1M": null,
       "cachedInputPer1M": null,
-      "unitNote": "1.1 유료 단가는 공식 카탈로그에 미등재(null) — OpenRouter :free 변형만 확인됨. 전작 Muse Ember 유료는 $0.10/$0.50 per 1M"
+      "unitNote": "1.1 유료 단가는 공식 카탈로그에 미등재 — OpenRouter :free 변형만 확인됨. 전작 Muse Ember 유료는 $0.10/$0.50 per 1M"
     },
     "hubPricing": [
       {
@@ -603,7 +603,7 @@
       "inputPer1M": null,
       "outputPer1M": null,
       "cachedInputPer1M": null,
-      "unitNote": "제조사 공식 단가 미검증(null) — OpenRouter 실측가는 hubPricing 참조 (단일 소스로 확정하지 않음)"
+      "unitNote": "제조사 공식 단가 미검증 — OpenRouter 실측가는 hubPricing 참조 (단일 소스로 확정하지 않음)"
     },
     "hubPricing": [
       {

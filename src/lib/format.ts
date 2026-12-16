@@ -2,7 +2,7 @@ import type { BriefingType, HubCategory, ModelModality, RecordStatus } from '../
 
 export function formatUsdRate(value: number | null, decimals = 2): string {
   if (value === null || Number.isNaN(value)) {
-    return '미공개 (null)';
+    return '미공개';
   }
   if (value === 0) {
     return '$0.00';
@@ -22,6 +22,32 @@ export function formatMonthlyUsd(value: number | null): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
+}
+
+export function formatFeeDeltaLabel(extraFeesUsd: number): string {
+  if (extraFeesUsd < -0.001) {
+    return `공식가 대비 ${formatMonthlyUsd(-extraFeesUsd)} 저렴`;
+  }
+  if (extraFeesUsd <= 0.001) {
+    return '$0.00 (0%)';
+  }
+  return `+${formatMonthlyUsd(extraFeesUsd)}`;
+}
+
+export interface InlineCodeSegment {
+  text: string;
+  isCode: boolean;
+}
+
+export function splitInlineCode(text: string): InlineCodeSegment[] {
+  return text
+    .split(/(`[^`]+`)/g)
+    .filter((part) => part.length > 0)
+    .map((part) =>
+      part.startsWith('`') && part.endsWith('`') && part.length >= 2
+        ? { text: part.slice(1, -1), isCode: true }
+        : { text: part, isCode: false }
+    );
 }
 
 export function formatContextTokens(tokens: number | null): string {

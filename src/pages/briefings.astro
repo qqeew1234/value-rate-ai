@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getVerifiedBriefings, getVerifiedHubs, getVerifiedModels } from '../lib/data';
-import { formatUtcTimestamp, BRIEFING_TYPE_LABELS } from '../lib/format';
+import { formatUtcTimestamp, BRIEFING_TYPE_LABELS, splitInlineCode } from '../lib/format';
 
 const briefings = getVerifiedBriefings();
 const hubs = getVerifiedHubs();
@@ -54,8 +54,24 @@ const severityLabel: Record<string, string> = {
               </time>
             </div>
 
-            <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">{b.title}</h2>
-            <p class="text-sm text-[#1A1919]/75 leading-relaxed">{b.summary}</p>
+            <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">
+              {splitInlineCode(b.title).map((seg) =>
+                seg.isCode ? (
+                  <code class="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-1.5 py-0.5 tnum text-[0.85em] text-[#1A1919]">{seg.text}</code>
+                ) : (
+                  seg.text
+                )
+              )}
+            </h2>
+            <p class="text-sm text-[#1A1919]/75 leading-relaxed">
+              {splitInlineCode(b.summary).map((seg) =>
+                seg.isCode ? (
+                  <code class="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-1.5 py-0.5 tnum text-[0.9em] text-[#1A1919]">{seg.text}</code>
+                ) : (
+                  seg.text
+                )
+              )}
+            </p>
 
             {b.metricsDelta && (
               <div class="rounded-[8px] bg-[#F3F1EE] border border-[#E4E1DA] px-3.5 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">

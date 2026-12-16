@@ -24,7 +24,7 @@ function parseIds(raw: string | null): string[] {
 
 function BoolCell({ value }: { value: boolean | null }) {
   if (value === null) {
-    return <span className="tnum text-xs text-[#1A1919]/60">미공개 (null)</span>;
+    return <span title="공식 문서 미확인 (데이터 기준 null)" className="tnum text-xs text-[#1A1919]/60">미공개</span>;
   }
   return value ? (
     <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1A1919]">
@@ -105,14 +105,14 @@ export function CompareView({ hubs, models }: CompareViewProps) {
       label: '구독료 (월)',
       render: (h) =>
         h.pricing.subscriptionMonthlyUsd === null
-          ? '미공개 (null)'
+          ? '미공개'
           : formatMonthlyUsd(h.pricing.subscriptionMonthlyUsd),
     },
     {
       label: '토큰 마크업',
       render: (h) => (
         <span className={h.pricing.tokenMarkupPercent !== null && h.pricing.tokenMarkupPercent === cheapestHubInput ? 'font-semibold' : ''}>
-          {h.pricing.tokenMarkupPercent === null ? '미공개 (null)' : `${h.pricing.tokenMarkupPercent}%`}
+          {h.pricing.tokenMarkupPercent === null ? '미공개' : `${h.pricing.tokenMarkupPercent}%`}
           {h.pricing.tokenMarkupPercent !== null && h.pricing.tokenMarkupPercent === cheapestHubInput && selectedHubs.length > 1 ? ' · 최저' : ''}
         </span>
       ),
@@ -121,7 +121,7 @@ export function CompareView({ hubs, models }: CompareViewProps) {
       label: '충전 수수료',
       render: (h) =>
         h.pricing.topupFeePercent === null && h.pricing.topupFixedFeeUsd === null
-          ? '미공개 (null)'
+          ? '미공개'
           : `${h.pricing.topupFeePercent ?? 0}%${h.pricing.topupFixedFeeUsd ? ` + $${h.pricing.topupFixedFeeUsd.toFixed(2)}` : ''}`,
     },
     { label: '과금 단위', render: (h) => h.pricing.billingUnit.toUpperCase() },
@@ -130,8 +130,8 @@ export function CompareView({ hubs, models }: CompareViewProps) {
     { label: '오픈소스 MIT', render: (h) => <BoolCell value={h.attributes.openSourceMit} /> },
     { label: 'OpenAI 호환', render: (h) => <BoolCell value={h.attributes.openaiCompatible} /> },
     { label: 'ZDR 지원', render: (h) => <BoolCell value={h.attributes.zdrSupported} /> },
-    { label: '무료 / 체험 한도', render: (h) => h.pricing.freeTierSummary ?? '미공개 (null)' },
-    { label: '누적·조건 해금 혜택', render: (h) => h.pricing.unlockBenefitSummary ?? '없음 (null)' },
+    { label: '무료 / 체험 한도', render: (h) => h.pricing.freeTierSummary ?? '미공개' },
+    { label: '누적·조건 해금 혜택', render: (h) => h.pricing.unlockBenefitSummary ?? '없음' },
     { label: '최신 릴리즈', render: (h) => h.latestReleaseTag ?? '—' },
   ];
 
@@ -369,7 +369,7 @@ export function CompareView({ hubs, models }: CompareViewProps) {
       )}
 
       <p className="tnum text-[11px] text-[#1A1919]/55 px-1">
-        미확인 수치는 추측 없이 &lsquo;미공개 (null)&rsquo;로 표기합니다. 모든 레코드는 1차 공식 출처 URL과 검증 시각을 포함합니다.
+        미확인 수치는 추측 없이 &lsquo;미공개&rsquo;로 표기합니다 (데이터 기준 null 처리). 모든 레코드는 1차 공식 출처 URL과 검증 시각을 포함합니다.
       </p>
     </div>
   );

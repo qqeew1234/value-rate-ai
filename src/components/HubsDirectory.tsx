@@ -410,7 +410,7 @@ export function HubsDirectory({ hubs, kpis }: HubsDirectoryProps) {
                       <div className="tnum text-[10px] uppercase text-[#1A1919]/55">구독료</div>
                       <div className="tnum text-xs font-medium text-[#1A1919] mt-0.5">
                         {hub.pricing.subscriptionMonthlyUsd === null
-                          ? 'null'
+                          ? <span title="공식 문서 미확인 (데이터 기준 null)">미공개</span>
                           : formatMonthlyUsd(hub.pricing.subscriptionMonthlyUsd)}
                       </div>
                     </div>
@@ -418,7 +418,7 @@ export function HubsDirectory({ hubs, kpis }: HubsDirectoryProps) {
                       <div className="tnum text-[10px] uppercase text-[#1A1919]/55">토큰 마크업</div>
                       <div className="tnum text-xs font-medium text-[#1A1919] mt-0.5">
                         {hub.pricing.tokenMarkupPercent === null
-                          ? 'null'
+                          ? <span title="공식 문서 미확인 (데이터 기준 null)">미공개</span>
                           : `${hub.pricing.tokenMarkupPercent}%`}
                       </div>
                     </div>
@@ -426,7 +426,7 @@ export function HubsDirectory({ hubs, kpis }: HubsDirectoryProps) {
                       <div className="tnum text-[10px] uppercase text-[#1A1919]/55">충전 수수료</div>
                       <div className="tnum text-xs font-medium text-[#1A1919] mt-0.5">
                         {hub.pricing.topupFeePercent === null
-                          ? 'null'
+                          ? <span title="공식 문서 미확인 (데이터 기준 null)">미공개</span>
                           : hub.pricing.topupFeePercent === 0
                             ? '0%'
                             : `${hub.pricing.topupFeePercent}%${
