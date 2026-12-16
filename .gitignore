@@ -17,8 +17,9 @@ reports/sync-report.json
 
 # environment variables
 .env
-.env.production
-.env.local
+.env.*
+!.env.example
+.dev.vars
 
 # OS / IDE
 .DS_Store

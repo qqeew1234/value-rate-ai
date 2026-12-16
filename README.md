@@ -125,7 +125,7 @@ npm run build
 npx wrangler pages deploy dist --project-name=valuerate-ai --branch=main
 ```
 
-- 배포 URL: https://valuerate-ai.pages.dev
+- 배포 URL: https://valuerate-ai.yunyun.page (Cloudflare Pages 기본: https://valuerate-ai.pages.dev)
 - 프로젝트 설정: `wrangler.toml` (`pages_build_output_dir = dist`)
 
 ## 환경변수 (선택)

@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://valuerate-ai.pages.dev',
+  site: 'https://valuerate-ai.yunyun.page',
   output: 'static',
   integrations: [react()],
   vite: {
