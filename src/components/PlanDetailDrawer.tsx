@@ -99,7 +99,7 @@ export function PlanDetailDrawer({ plan, onClose }: PlanDetailDrawerProps) {
                   </span>
                   <span
                     className={`vr-badge ${
-                      plan.status === 'active' ? 'vr-badge--solid' : 'vr-badge--caution'
+                      plan.status === 'active' ? 'vr-badge--accent' : 'vr-badge--caution'
                     }`}
                   >
                     {STATUS_LABELS[plan.status]}

@@ -206,12 +206,12 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
             </div>
           </div>
 
-          <div className="rounded-[12px] bg-carbon text-paper p-3.5 flex flex-col justify-between">
+          <div className="rounded-[12px] bg-accent text-paper p-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="tnum text-xs uppercase tracking-wider text-white/65">
+              <span className="tnum text-xs uppercase tracking-wider text-paper/85">
                 마지막 자동 검증
               </span>
-              <span className="shrink-0 whitespace-nowrap rounded-[4px] bg-white/10 px-1.5 py-0.5 tnum text-xs text-signal">
+              <span className="shrink-0 whitespace-nowrap rounded-[4px] bg-white/15 px-1.5 py-0.5 tnum text-xs text-paper">
                 DAILY UTC
               </span>
             </div>
@@ -320,7 +320,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                 includeCautionRetired: true,
               });
             }}
-            className="cursor-pointer rounded-[8px] bg-carbon px-4 py-2 text-xs text-paper"
+            className="cursor-pointer rounded-[8px] bg-signal px-4 py-2 text-xs font-semibold text-carbon hover:bg-signal-hover"
           >
             필터 초기화
           </button>
@@ -354,7 +354,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                     </div>
                     <span
                       className={`vr-badge ${
-                        plan.status === 'active' ? 'vr-badge--soft' : 'vr-badge--caution'
+                        plan.status === 'active' ? 'vr-badge--accent' : 'vr-badge--caution'
                       }`}
                     >
                       {STATUS_LABELS[plan.status]}
@@ -437,7 +437,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                       title="최대 4개 비교함에 추가"
                       className={`inline-flex cursor-pointer items-center gap-1 rounded-[8px] border px-2.5 py-1.5 text-xs transition-colors ${
                         inCompare
-                          ? 'border-carbon bg-carbon text-signal'
+                          ? 'border-accent bg-accent text-paper'
                           : 'border-hairline bg-paper text-carbon/75 hover:bg-stone'
                       }`}
                     >
@@ -447,7 +447,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                     <button
                       type="button"
                       onClick={() => setSelectedPlan(plan)}
-                      className="cursor-pointer rounded-[8px] bg-carbon px-3 py-1.5 text-xs text-paper hover:bg-carbon-hover transition-colors"
+                      className="cursor-pointer rounded-[8px] bg-signal px-3 py-1.5 text-xs font-semibold text-carbon hover:bg-signal-hover transition-colors"
                     >
                       요금 원장
                     </button>
@@ -461,7 +461,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
 
       {/* Floating Compare Dock */}
       {compareIds.length > 0 && (
-        <div className="sticky bottom-4 z-20 mx-auto max-w-2xl rounded-[12px] bg-carbon text-paper px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3 border border-white/10">
+        <div className="sticky bottom-4 z-20 mx-auto max-w-2xl rounded-[12px] bg-accent text-paper px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3 border border-accent-hover">
           <div className="flex items-center gap-2 text-xs">
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-signal tnum font-semibold text-carbon">
               {compareIds.length}
@@ -472,7 +472,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
             <button
               type="button"
               onClick={() => setCompareIds([])}
-              className="cursor-pointer rounded-[8px] px-2.5 py-1 text-xs text-white/70 hover:text-white"
+              className="cursor-pointer rounded-[8px] px-2.5 py-1 text-xs text-paper/85 hover:text-paper"
             >
               선택 해제
             </button>

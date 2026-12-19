@@ -255,7 +255,7 @@ export function CompareView({ plans, models }: CompareViewProps) {
           <p className="text-sm text-carbon/65">
             디렉토리 카드의 &lsquo;비교&rsquo; 버튼으로 선택하면 이 페이지로 바로 연결됩니다.
           </p>
-          <a href={type === 'plans' ? '/plans' : '/models'} className="inline-flex items-center gap-1.5 rounded-[8px] bg-carbon px-4 py-2 text-xs text-paper hover:bg-carbon-hover">
+          <a href={type === 'plans' ? '/plans' : '/models'} className="inline-flex items-center gap-1.5 rounded-[8px] bg-signal px-4 py-2 text-xs font-semibold text-carbon hover:bg-signal-hover">
             <span>{type === 'plans' ? '플랜 원장으로 이동' : '모델 카탈로그로 이동'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>

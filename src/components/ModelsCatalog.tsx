@@ -316,7 +316,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                     >
                       <span>출처</span>
                     </a>
-                    <a href="/calculator" className="inline-flex items-center gap-1 rounded-[8px] bg-carbon px-2.5 py-1.5 text-xs text-paper hover:bg-carbon-hover">
+                    <a href="/calculator" className="inline-flex items-center gap-1 rounded-[8px] bg-signal px-2.5 py-1.5 text-xs font-semibold text-carbon hover:bg-signal-hover">
                       <span>손익분기</span>
                     </a>
                   </div>
@@ -384,7 +384,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
 
       {remainingCount > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-          <button type="button" onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)} className="cursor-pointer rounded-[8px] bg-carbon px-4 py-2 text-xs font-medium text-paper hover:bg-carbon-hover transition-colors">
+          <button type="button" onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)} className="cursor-pointer rounded-[8px] bg-signal px-4 py-2 text-xs font-semibold text-carbon hover:bg-signal-hover transition-colors">
             50개 더 보기 (남은 {remainingCount}종)
           </button>
           <button type="button" onClick={() => setVisibleCount(filteredModels.length)} className="cursor-pointer rounded-[8px] border border-hairline bg-paper px-4 py-2 text-xs text-carbon/80 hover:bg-stone transition-colors">

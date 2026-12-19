@@ -165,7 +165,7 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
 
       {compactPreview && rows.length > 6 && (
         <div className="flex justify-end">
-          <a href="/calculator" className="inline-flex items-center gap-1.5 rounded-[8px] bg-carbon px-4 py-2 text-xs text-paper hover:bg-carbon-hover transition-colors">
+          <a href="/calculator" className="inline-flex items-center gap-1.5 rounded-[8px] bg-signal px-4 py-2 text-xs font-semibold text-carbon hover:bg-signal-hover transition-colors">
             <span>전체 {rows.length}개 모델 계산기 열기 →</span>
           </a>
         </div>

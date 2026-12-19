@@ -85,51 +85,51 @@ const recentBriefings = briefings.slice(0, 3);
 
 <BaseLayout title="작업 1회당 가성비 AI 모델 비교 · 추천" currentPath="/">
   <div class="space-y-8">
-    <!-- Hero: Carbon Ledger Block -->
-    <section class="rounded-[12px] bg-carbon text-paper p-6 sm:p-10 space-y-5">
+    <!-- Hero: citrus paper, citrus-orange action, leaf-green verification -->
+    <section class="hero-ledger rounded-[12px] p-6 sm:p-10 space-y-5">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="vr-badge vr-badge--signal px-3 py-1">1ST-PARTY VERIFIED LEDGER</span>
-        <span class="tnum text-xs uppercase tracking-wider text-white/70">Daily 00:00 UTC auto-sync</span>
+        <span class="vr-badge vr-badge--accent px-3 py-1">1차 공식 출처 검증</span>
+        <span class="tnum text-xs uppercase tracking-wider text-carbon/65">매일 00:00 UTC 자동 확인</span>
       </div>
       <h1 class="display-h1 text-4xl sm:text-5xl max-w-3xl">
         작업 1회당 가성비가 뛰어난<br />
-        <span class="text-paper/65">AI 모델을 작업 유형별로 비교합니다.</span>
+        AI 모델을 작업 유형별로 비교합니다.
       </h1>
-      <p class="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed">
+      <p class="text-sm sm:text-base text-carbon/75 max-w-2xl leading-relaxed">
         단순 1M 토큰 단가가 아니라 작업 1회당 예상 비용(Cost per Task) 기준으로 모델을 비교·추천하고,
         개인·개발자·팀 관점의 가성비 구독 플랜 원장을 함께 제공합니다. 공식 API·공식 문서 화이트리스트로만
         검증하며 확인되지 않은 수치는 추측 없이 <span class="text-signal">미공개</span>로 표기합니다.
       </p>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-        <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
-          <span class="tnum text-xs uppercase tracking-wider text-white/70 block">활성 검증 모델</span>
+        <div class="hero-kpi p-4">
+          <span class="tnum text-xs uppercase tracking-wider text-carbon/65 block">활성 검증 모델</span>
           <span class="tnum text-3xl font-normal">{activeModels.length}</span>
-          <span class="text-xs text-white/70 block mt-1">전체 {models.length}개 중 검증 활성</span>
+          <span class="text-xs text-carbon/65 block mt-1">전체 {models.length}개 중 검증 활성</span>
         </div>
-        <div class="rounded-[12px] bg-signal text-carbon p-4">
+        <div class="hero-kpi hero-kpi--price p-4">
           <span class="tnum text-xs uppercase tracking-wider font-medium block">활성 구독 플랜</span>
-          <span class="tnum text-3xl font-medium">{activePlans.length}</span>
-          <span class="text-xs block mt-1 opacity-75">무료 {kpis.freeCount}개 포함</span>
+          <span class="tnum text-3xl font-semibold">{activePlans.length}</span>
+          <span class="text-xs block mt-1 opacity-80">무료 {kpis.freeCount}개 포함</span>
         </div>
-        <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
-          <span class="tnum text-xs uppercase tracking-wider text-white/70 block">{heroPick.label}</span>
+        <div class="hero-kpi hero-kpi--trust p-4">
+          <span class="tnum text-xs uppercase tracking-wider text-paper/80 block">{heroPick.label}</span>
           <span class="tnum text-sm font-normal block pt-2">
             {heroPick.name}
           </span>
-          <span class="text-xs text-white/70 block mt-1">
+          <span class="text-xs text-paper/85 block mt-1">
             {heroPick.meta}
           </span>
         </div>
-        <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
-          <span class="tnum text-xs uppercase tracking-wider text-white/70 block">마지막 자동 검증</span>
+        <div class="hero-kpi p-4">
+          <span class="tnum text-xs uppercase tracking-wider text-carbon/65 block">마지막 자동 검증</span>
           <span class="tnum text-sm font-normal block pt-2">{formatUtcTimestamp(latestVerifiedAt)}</span>
-          <span class="text-xs text-white/70 block mt-1">GitHub Actions 일일 동기화</span>
+          <span class="text-xs text-accent block mt-1">GitHub Actions 일일 동기화</span>
         </div>
       </div>
       <div class="flex flex-wrap gap-2 pt-2">
-        <a href="/plans" class="rounded-[8px] bg-signal px-4 py-2.5 text-sm font-semibold text-carbon hover:bg-signal-hover">구독 플랜 원장 탐색</a>
-        <a href="/models" class="rounded-[8px] bg-white/10 px-4 py-2.5 text-sm text-paper hover:bg-white/15 border border-white/15">모델 카탈로그</a>
-        <a href="/calculator" class="rounded-[8px] bg-white/10 px-4 py-2.5 text-sm text-paper hover:bg-white/15 border border-white/15">구독 vs API 계산기</a>
+        <a href="/plans" class="rounded-[8px] bg-signal px-4 py-2.5 text-sm font-semibold text-carbon hover:bg-signal-hover">구독 플랜 둘러보기</a>
+        <a href="/models" class="rounded-[8px] border border-hairline bg-paper px-4 py-2.5 text-sm text-carbon hover:bg-stone">모델 카탈로그</a>
+        <a href="/calculator" class="rounded-[8px] border border-hairline bg-paper px-4 py-2.5 text-sm text-carbon hover:bg-stone">구독 vs API 계산기</a>
       </div>
     </section>
 
