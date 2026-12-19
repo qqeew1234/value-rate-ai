@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getVerifiedBriefings, getVerifiedHubs, getVerifiedModels } from '../lib/data';
+import { getVerifiedBriefings, getVerifiedPlans, getVerifiedModels } from '../lib/data';
 import { formatUtcTimestamp, BRIEFING_TYPE_LABELS, splitInlineCode } from '../lib/format';
 
 const briefings = getVerifiedBriefings();
-const hubs = getVerifiedHubs();
+const plans = getVerifiedPlans();
 const models = getVerifiedModels();
-const hubName = new Map(hubs.map((h) => [h.id, h.name.split(' (')[0]]));
+const planName = new Map(plans.map((p) => [p.id, `${p.vendor} ${p.name}`]));
 const modelName = new Map(models.map((m) => [m.id, m.name]));
 
 const severityStyle: Record<string, string> = {
@@ -23,7 +23,7 @@ const severityLabel: Record<string, string> = {
 
 <BaseLayout
   title="자동 브리핑 로그"
-  description="일일 수집기가 감지한 가격 인하, 신규 모델 출시, 허브 수수료·한도 변경, 서비스 종료 공지 로그"
+  description="일일 수집기가 감지한 가격 인하, 신규 모델 출시, 구독료 변동, 한도 변경, 서비스 종료 공지 로그"
   currentPath="/briefings"
 >
   <div class="space-y-5">
@@ -31,14 +31,14 @@ const severityLabel: Record<string, string> = {
       <h1 class="display-h1 text-3xl sm:text-4xl text-[#1A1919]">자동 브리핑 로그</h1>
       <p class="mt-2 text-sm text-[#1A1919]/65 max-w-2xl leading-relaxed">
         일일 수집기(Tier 1 공식 API · Tier 2 공식 문서 구조화 추출)가 감지한 가격 인하, 신규 저비용 모델 출시,
-        허브 수수료·한도 변경, 서비스 종료 공지를 날짜순으로 기록합니다.
+        구독료 변동·한도 변경, 서비스 종료 공지를 날짜순으로 기록합니다.
       </p>
     </div>
 
     <div class="space-y-3">
       {
         briefings.map((b) => (
-          <article class="hub-card p-5 space-y-3">
+          <article class="ledger-card p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class:list={['rounded-full px-2.5 py-0.5 tnum text-[11px]', severityStyle[b.severity]]}>
@@ -88,9 +88,9 @@ const severityLabel: Record<string, string> = {
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E4E1DA]">
               <div class="flex flex-wrap gap-1.5">
-                {b.relatedHubIds.map((id) => (
-                  <a href={`/hubs?open=${encodeURIComponent(id)}`} class="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-2 py-0.5 tnum text-[11px] text-[#1A1919]/80 hover:border-[#1A1919]">
-                    {hubName.get(id) ?? id}
+                {b.relatedPlanIds.map((id) => (
+                  <a href={`/plans?open=${encodeURIComponent(id)}`} class="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-2 py-0.5 tnum text-[11px] text-[#1A1919]/80 hover:border-[#1A1919]">
+                    {planName.get(id) ?? id}
                   </a>
                 ))}
                 {b.relatedModelIds.map((id) => (

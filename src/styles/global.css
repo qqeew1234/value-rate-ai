@@ -106,20 +106,20 @@ body {
   border-radius: var(--radius-card);
 }
 
-.hub-card {
+.ledger-card {
   background-color: var(--bg-paper);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-card);
   transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
-.hub-card:hover {
+.ledger-card:hover {
   border-color: var(--border-strong);
   box-shadow: 0 6px 20px -12px rgba(26, 25, 25, 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub-card {
+  .ledger-card {
     transition: none;
   }
 }
@@ -145,7 +145,7 @@ dialog::backdrop {
   backdrop-filter: blur(2px);
 }
 
-dialog.hub-drawer[open] {
+dialog.plan-drawer[open] {
   position: fixed;
   inset: 0 0 0 auto;
   margin: 0;

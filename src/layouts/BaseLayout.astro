@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { getVerifiedHubs, getHubKpis } from '../lib/data';
+import { getVerifiedPlans, getPlanKpis } from '../lib/data';
 import { formatUtcTimestamp } from '../lib/format';
 
 interface Props {
@@ -11,20 +11,20 @@ interface Props {
 
 const {
   title,
-  description = '검증된 저비용 AI 허브(0% 마크업 라우터·코딩 에이전트)와 가성비 AI 모델을 1차 공식 출처 기준으로 비교·자동 추적하는 디렉토리',
+  description = 'AI 모델 작업 1회당 가성비(Cost per Task)와 구독 요금제를 1차 공식 출처 기준으로 비교·자동 추적하는 원장 디렉토리',
   currentPath,
 } = Astro.props;
 
-const hubs = getVerifiedHubs();
-const kpis = getHubKpis(hubs);
+const plans = getVerifiedPlans();
+const kpis = getPlanKpis(plans);
 
 const navItems = [
-  { href: '/', label: '개요' },
-  { href: '/hubs', label: '허브 & 에이전트' },
-  { href: '/models', label: '가성비 모델' },
-  { href: '/calculator', label: '비용 계산기' },
-  { href: '/compare', label: '나란히 비교' },
-  { href: '/briefings', label: '자동 브리핑' },
+  { href: '/', label: '작업별 모델' },
+  { href: '/plans', label: '구독 플랜' },
+  { href: '/models', label: '전체 모델' },
+  { href: '/calculator', label: '계산기' },
+  { href: '/compare', label: '비교' },
+  { href: '/briefings', label: '브리핑' },
 ];
 
 function isActive(href: string) {
@@ -104,7 +104,6 @@ function isActive(href: string) {
               </div>
             </a>
           </div>
-
           <!-- Main Site Navigation (Semantic nav links, never ARIA tablist) -->
           <nav aria-label="주요 디렉토리 메뉴" class="flex flex-wrap sm:flex-nowrap items-center gap-1 max-w-full sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {
@@ -145,7 +144,7 @@ function isActive(href: string) {
             </span>
           </div>
           <p class="text-xs text-[#1A1919]/60">
-            2차 블로그·리뷰를 배제하고 제조사·게이트웨이 공식 API 및 공식 문서 화이트리스트만 일일 검증합니다. 미확인 수치는 추측 없이 미공개로 표기합니다 (데이터 기준 <code class="tnum">null</code> 처리).
+            2차 블로그·리뷰를 배제하고 제조사 공식 API·공식 문서 화이트리스트만 일일 검증합니다. 작업 1회당 가성비(Cost per Task)와 구독 요금제 원장을 추적하며, 미확인 수치는 추측 없이 미공개로 표기합니다 (데이터 기준 <code class="tnum">null</code> 처리).
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-3 tnum text-xs text-[#1A1919]/70">

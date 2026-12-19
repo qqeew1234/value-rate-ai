@@ -1,46 +1,42 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
-  Check,
-  Copy,
   ExternalLink,
-  GitBranch,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   X,
 } from 'lucide-react';
-import type { Hub } from '../../shared/schema';
+import type { Plan } from '../../shared/schema';
 import {
   formatMonthlyUsd,
   formatUtcTimestamp,
-  HUB_CATEGORY_LABELS,
+  PLAN_CATEGORY_LABELS,
+  PRICE_TIER_LABELS,
+  QUOTA_TYPE_LABELS,
+  OVERAGE_POLICY_LABELS,
   STATUS_LABELS,
 } from '../lib/format';
 
-interface HubDetailDrawerProps {
-  hub: Hub | null;
+interface PlanDetailDrawerProps {
+  plan: Plan | null;
   onClose: () => void;
 }
 
-export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
+export function PlanDetailDrawer({ plan, onClose }: PlanDetailDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const [activeSnippet, setActiveSnippet] = useState<'dotenv' | 'opencode'>('dotenv');
-  const [copiedKey, setCopiedKey] = useState<'dotenv' | 'opencode' | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (hub) {
+    if (plan) {
       if (!dialog.open) {
         dialog.showModal();
       }
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [hub]);
+  }, [plan]);
 
-  // Fallback for browsers where <dialog closedby="any"> is not yet implemented
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || typeof HTMLDialogElement === 'undefined') return;
@@ -72,83 +68,52 @@ export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
       dialog.removeEventListener('pointerdown', handlePointerDown);
       dialog.removeEventListener('pointerup', handlePointerUp);
     };
-  }, [hub]);
+  }, [plan]);
 
   const handleDialogClose = () => {
     if (dialogRef.current) {
       dialogRef.current.returnValue = '';
     }
-    setCopiedKey(null);
     onClose();
-  };
-
-  const copySnippet = async (kind: 'dotenv' | 'opencode', text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(kind);
-      window.setTimeout(() => {
-        setCopiedKey((prev) => (prev === kind ? null : prev));
-      }, 2000);
-    } catch {
-      // Clipboard API unavailable fallback
-    }
-  };
-
-  const formatMarkup = (pct: number | null) => {
-    if (pct === null) return '미공개';
-    if (pct === 0) return '0% (원가 직결)';
-    return `+${pct}%`;
-  };
-
-  const formatTopupFee = (pct: number | null, fixed: number | null) => {
-    if (pct === null && fixed === null) return '미공개';
-    if ((pct ?? 0) === 0 && (fixed ?? 0) === 0) return '0% ($0.00)';
-    const parts: string[] = [];
-    if (pct !== null && pct > 0) parts.push(`${pct}%`);
-    if (fixed !== null && fixed > 0) parts.push(`$${fixed.toFixed(2)}`);
-    return parts.join(' + ');
   };
 
   return (
     <dialog
       ref={dialogRef}
-      className="hub-drawer"
-      aria-labelledby="hub-drawer-title"
+      className="plan-drawer"
+      aria-labelledby="plan-drawer-title"
       onClose={handleDialogClose}
       {...({ closedby: 'any' } as Record<string, string>)}
     >
-      {hub && (
+      {plan && (
         <div className="flex h-full flex-col">
-          {/* Top Drawer Header */}
           <div className="border-b border-[#E4E1DA] bg-[#F3F1EE] px-6 py-5">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="ledger-label">
-                    {HUB_CATEGORY_LABELS[hub.category]}
+                    {PLAN_CATEGORY_LABELS[plan.category]}
                   </span>
-                  {hub.attributes.zeroMarkup && hub.status === 'active' && (
-                    <span className="rounded-full bg-[#E4F222] px-2.5 py-0.5 tnum text-[11px] font-semibold text-[#1A1919]">
-                      0% MARKUP
-                    </span>
-                  )}
+                  <span className="rounded-full bg-[#F3F1EE] border border-[#E4E1DA] px-2 py-0.5 tnum text-[10px] text-[#1A1919]/70">
+                    {PRICE_TIER_LABELS[plan.priceTier]}
+                  </span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 tnum text-[11px] font-medium ${
-                      hub.status === 'active'
+                      plan.status === 'active'
                         ? 'bg-[#1A1919] text-[#FDFDFC]'
                         : 'bg-[#FEF3EB] text-[#9A3412] border border-[#F5D0B5]'
                     }`}
                   >
-                    {STATUS_LABELS[hub.status]}
+                    {STATUS_LABELS[plan.status]}
                   </span>
                 </div>
                 <h2
-                  id="hub-drawer-title"
+                  id="plan-drawer-title"
                   className="text-2xl font-normal tracking-[-0.03em] text-[#1A1919]"
                 >
-                  {hub.name}
+                  {plan.vendor} {plan.name}
                 </h2>
-                <p className="text-sm text-[#1A1919]/70">{hub.tagline}</p>
+                <p className="text-sm text-[#1A1919]/70">{plan.id}</p>
               </div>
 
               <form method="dialog">
@@ -164,191 +129,110 @@ export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
             </div>
           </div>
 
-          {/* Scrollable Body */}
           <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
-            {hub.cautionReason && (
+            {plan.cautionReason && (
               <div className="rounded-[12px] border border-[#F5D0B5] bg-[#FEF3EB] p-4 flex items-start gap-3">
                 <ShieldAlert className="h-5 w-5 text-[#9A3412] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="space-y-1">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#9A3412] tnum">
                     주의 · 운영 상태 경고
                   </p>
-                  <p className="text-sm text-[#9A3412]">{hub.cautionReason}</p>
+                  <p className="text-sm text-[#9A3412]">{plan.cautionReason}</p>
                 </div>
               </div>
             )}
 
-            <p className="text-[15px] leading-relaxed text-[#1A1919]/85">
-              {hub.description}
-            </p>
-
-            {/* Fee & Pricing Ledger Grid */}
-            <section aria-label="요금 및 수수료 명세" className="space-y-2.5">
+            <section aria-label="요금 원장" className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="ledger-label">FEE &amp; QUOTA LEDGER</span>
+                <span className="ledger-label">PLAN FEE LEDGER</span>
                 <span className="tnum text-xs text-[#1A1919]/55">
-                  UNIT: {hub.pricing.billingUnit.toUpperCase()}
+                  UNIT: USD / MONTH
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="rounded-[12px] border border-[#E4E1DA] bg-[#F3F1EE] p-3.5">
-                  <div className="ledger-label">플랫폼 구독료</div>
+                  <div className="ledger-label">월 요금</div>
                   <div className="mt-1 tnum text-lg font-medium text-[#1A1919]">
-                    {hub.pricing.subscriptionMonthlyUsd === null
+                    {formatMonthlyUsd(plan.monthlyPriceUsd)}/월
+                  </div>
+                </div>
+
+                <div className="rounded-[12px] border border-[#E4E1DA] bg-[#F3F1EE] p-3.5">
+                  <div className="ledger-label">연간 월 환산액</div>
+                  <div className="mt-1 tnum text-lg font-medium text-[#1A1919]">
+                    {plan.annualMonthlyPriceUsd === null
                       ? '미공개'
-                      : `${formatMonthlyUsd(hub.pricing.subscriptionMonthlyUsd)}/월`}
+                      : `${formatMonthlyUsd(plan.annualMonthlyPriceUsd)}/월`}
                   </div>
                 </div>
 
                 <div className="rounded-[12px] border border-[#E4E1DA] bg-[#F3F1EE] p-3.5">
-                  <div className="ledger-label">토큰 마크업</div>
+                  <div className="ledger-label">과금 단위</div>
                   <div className="mt-1 tnum text-lg font-medium text-[#1A1919]">
-                    {formatMarkup(hub.pricing.tokenMarkupPercent)}
-                  </div>
-                </div>
-
-                <div className="rounded-[12px] border border-[#E4E1DA] bg-[#F3F1EE] p-3.5">
-                  <div className="ledger-label">충전 수수료</div>
-                  <div className="mt-1 tnum text-lg font-medium text-[#1A1919]">
-                    {formatTopupFee(
-                      hub.pricing.topupFeePercent,
-                      hub.pricing.topupFixedFeeUsd
-                    )}
+                    {QUOTA_TYPE_LABELS[plan.quotaType]}
                   </div>
                 </div>
               </div>
 
               <div className="rounded-[12px] border border-[#E4E1DA] bg-[#FDFDFC] divide-y divide-[#E4E1DA]">
                 <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-xs font-medium text-[#1A1919]/60">과금 구조 요약</span>
-                  <span className="text-sm text-[#1A1919]">{hub.pricing.subscriptionNote}</span>
+                  <span className="text-xs font-medium text-[#1A1919]/60">가격대 티어</span>
+                  <span className="text-sm text-[#1A1919]">{PRICE_TIER_LABELS[plan.priceTier]}</span>
                 </div>
 
-                <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-xs font-medium text-[#1A1919]/60">무료 / 체험 한도</span>
-                  <span className="text-sm text-[#1A1919]">
-                    {hub.pricing.freeTierSummary ?? '해당 없음'}
+                <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-1">
+                  <span className="text-xs font-medium text-[#1A1919]/60 shrink-0">공식 한도 요약</span>
+                  <span className="text-sm text-[#1A1919] text-right">
+                    {plan.quotaSummary ?? '미공개'}
                   </span>
                 </div>
 
                 <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-xs font-medium text-[#1A1919]/60 flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-[#1A1919]" aria-hidden="true" />
-                    누적 과금 해금 혜택
-                  </span>
+                  <span className="text-xs font-medium text-[#1A1919]/60">초과 과금 정책</span>
                   <span className="text-sm font-medium text-[#1A1919]">
-                    {hub.pricing.unlockBenefitSummary ?? '별도 해금 단계 없음'}
+                    {OVERAGE_POLICY_LABELS[plan.overagePolicy]}
                   </span>
                 </div>
 
-                <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-xs font-medium text-[#1A1919]/60">ZDR (데이터 비보관)</span>
-                  <span className="tnum text-xs text-[#1A1919]">
-                    {hub.attributes.zdrSupported === true
-                      ? '지원 확인 (1st-Party Verified)'
-                      : hub.attributes.zdrSupported === false
-                        ? '미지원 / 학습 활용 주의'
-                        : '공식 문서 미명시'}
+                <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-1">
+                  <span className="text-xs font-medium text-[#1A1919]/60 shrink-0">적합 작업</span>
+                  <span className="text-sm text-[#1A1919] text-right">
+                    {plan.bestForTasks.join(' · ')}
                   </span>
                 </div>
               </div>
             </section>
 
-            {/* Integration Snippets (.env / opencode.json) */}
-            <section aria-label="연동 설정 스니펫" className="space-y-2.5">
-              <div className="flex items-center justify-between border-b border-[#E4E1DA]">
-                <div role="tablist" aria-label="연동 스니펫 형식 선택" className="flex gap-4">
-                  <button
-                    type="button"
-                    role="tab"
-                    id="tab-snippet-dotenv"
-                    aria-selected={activeSnippet === 'dotenv'}
-                    onClick={() => setActiveSnippet('dotenv')}
-                    className="snippet-tab pb-2.5 tnum text-xs uppercase tracking-wider text-[#1A1919]/70"
-                  >
-                    .env 환경변수
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    id="tab-snippet-opencode"
-                    aria-selected={activeSnippet === 'opencode'}
-                    onClick={() => setActiveSnippet('opencode')}
-                    className="snippet-tab pb-2.5 tnum text-xs uppercase tracking-wider text-[#1A1919]/70"
-                  >
-                    opencode.json
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    copySnippet(
-                      activeSnippet,
-                      activeSnippet === 'dotenv'
-                        ? hub.snippets.dotenv
-                        : hub.snippets.opencodeJson
-                    )
-                  }
-                  className="mb-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] bg-[#1A1919] px-3 py-1.5 tnum text-xs text-[#FDFDFC] hover:bg-[#323030] transition-colors"
-                >
-                  {copiedKey === activeSnippet ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-[#E4F222]" aria-hidden="true" />
-                      <span>복사됨</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>스니펫 복사</span>
-                    </>
-                  )}
-                </button>
+            <section aria-label="포함 모델 목록" className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="ledger-label flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#1A1919]" aria-hidden="true" />
+                  INCLUDED MODELS ({plan.includedModelIds.length})
+                </span>
               </div>
-
-              <div
-                role="tabpanel"
-                aria-labelledby="tab-snippet-dotenv"
-                hidden={activeSnippet !== 'dotenv'}
-              >
-                <div className="rounded-[12px] bg-[#1A1919] p-4 overflow-x-auto">
-                  <pre className="tnum text-xs leading-relaxed text-[#FDFDFC]">
-                    <code>{hub.snippets.dotenv}</code>
-                  </pre>
-                </div>
-              </div>
-
-              <div
-                role="tabpanel"
-                aria-labelledby="tab-snippet-opencode"
-                hidden={activeSnippet !== 'opencode'}
-              >
-                <div className="rounded-[12px] bg-[#1A1919] p-4 overflow-x-auto">
-                  <pre className="tnum text-xs leading-relaxed text-[#FDFDFC]">
-                    <code>{hub.snippets.opencodeJson}</code>
-                  </pre>
-                </div>
+              <div className="flex flex-wrap gap-1.5">
+                {plan.includedModelIds.map((id) => (
+                  <a
+                    key={id}
+                    href="/models"
+                    className="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-2 py-0.5 tnum text-[11px] text-[#1A1919]/80 hover:border-[#1A1919]"
+                  >
+                    {id}
+                  </a>
+                ))}
               </div>
             </section>
 
-            {/* 1st-Party Official Source URLs */}
             <section aria-label="1차 공식 출처" className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="ledger-label flex items-center gap-1.5">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#1A1919]" aria-hidden="true" />
-                  1ST-PARTY OFFICIAL SOURCES ({hub.sourceUrls.length})
+                  1ST-PARTY OFFICIAL SOURCES ({plan.sourceUrls.length})
                 </span>
-                {hub.latestReleaseTag && (
-                  <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#F3F1EE] border border-[#E4E1DA] px-2 py-0.5 tnum text-[11px] text-[#1A1919]">
-                    <GitBranch className="h-3 w-3" aria-hidden="true" />
-                    {hub.latestReleaseTag}
-                  </span>
-                )}
               </div>
-
               <ul className="space-y-1.5">
-                {hub.sourceUrls.map((url) => (
+                {plan.sourceUrls.map((url) => (
                   <li key={url}>
                     <a
                       href={url}
@@ -362,30 +246,22 @@ export function HubDetailDrawer({ hub, onClose }: HubDetailDrawerProps) {
                   </li>
                 ))}
               </ul>
-
               <p className="tnum text-[11px] text-[#1A1919]/55">
-                마지막 자동 검증 시각: {formatUtcTimestamp(hub.lastVerifiedAt)}
+                마지막 자동 검증 시각: {formatUtcTimestamp(plan.lastVerifiedAt)}
               </p>
             </section>
           </div>
 
-          {/* Bottom Action Bar */}
           <div className="border-t border-[#E4E1DA] bg-[#F3F1EE] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <a
-              href={`/compare?type=hubs&ids=${encodeURIComponent(hub.id)}`}
+              href={`/compare?type=plans&ids=${encodeURIComponent(plan.id)}`}
               className="inline-flex items-center justify-center rounded-[8px] border border-[#1A1919]/20 bg-[#FDFDFC] px-4 py-2 text-xs font-medium text-[#1A1919] hover:bg-[#EAE7E1] transition-colors"
             >
               비교표에서 나란히 보기
             </a>
-            <a
-              href={hub.homepageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#E4F222] px-4 py-2 text-xs font-semibold text-[#1A1919] hover:bg-[#D9E815] transition-colors"
-            >
-              <span>공식 콘솔 · 사이트 이동</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            <span className="tnum text-xs text-[#1A1919]/55">
+              {plan.vendor} 공식 요금제 페이지에서 확인
+            </span>
           </div>
         </div>
       )}

@@ -1,25 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getVerifiedHubs, getVerifiedModels } from '../lib/data';
+import { getVerifiedPlans, getVerifiedModels, getTaskPresets } from '../lib/data';
 import { ModelsCatalog } from '../components/ModelsCatalog';
 
-const hubs = getVerifiedHubs();
+const plans = getVerifiedPlans();
 const models = getVerifiedModels();
+const presets = getTaskPresets();
 ---
 
 <BaseLayout
-  title="가성비 AI 모델 카탈로그"
-  description="제조사 공식 원가 vs OrcaRouter·OpenRouter·OpenCode 경유가를 비교하는 가성비 AI 모델 카탈로그"
+  title="AI 모델 카탈로그"
+  description="제조사 공식 원가(입력·캐시·출력)와 작업 프리셋 기준 작업당 비용을 비교하는 AI 모델 카탈로그"
   currentPath="/models"
 >
   <div class="space-y-5">
     <div>
-      <h1 class="display-h1 text-3xl sm:text-4xl text-[#1A1919]">가성비 AI 모델 카탈로그</h1>
+      <h1 class="display-h1 text-3xl sm:text-4xl text-[#1A1919]">AI 모델 카탈로그</h1>
       <p class="mt-2 text-sm text-[#1A1919]/65 max-w-2xl leading-relaxed">
-        제조사 공식 원가와 주요 허브(OrcaRouter · OpenRouter · OpenCode) 경유가를 나란히 표기합니다.
-        모든 단가는 1M(백만) 토큰 USD(입력 / 출력) 기준이며 구매 가능 허브 배지로 상세 드로어에 연결됩니다.
+        제조사 공식 단가(입력 / 캐시 입력 / 출력, 1M 토큰 USD 기준)와 선택한 작업 프리셋 기준
+        작업 1회당 예상 비용을 표기합니다. 각 모델을 제공하는 구독 플랜 배지로 요금제 원장에 연결됩니다.
       </p>
     </div>
-    <ModelsCatalog client:load models={models} hubs={hubs} />
+    <ModelsCatalog client:load models={models} plans={plans} presets={presets} />
   </div>
 </BaseLayout>
