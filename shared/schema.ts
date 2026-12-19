@@ -53,6 +53,9 @@ export const FIRST_PARTY_DOMAINS = [
   'windsurf.com',
   'replit.com',
   'perplexity.ai',
+
+  // 공식 벤치마크 출처 (Artificial Analysis Data API)
+  'artificialanalysis.ai',
 ] as const;
 
 export const BLOCKED_SECOND_PARTY_DOMAINS = [
@@ -186,12 +189,16 @@ export const PlanSchema = z
   });
 export type Plan = z.infer<typeof PlanSchema>;
 
-export const ModelModalitySchema = z.enum([
-  'text-coding',
-  'audio-stt-tts',
-  'image-video',
-]);
+export const ModelModalitySchema = z.enum(['text', 'audio', 'image', 'video']);
 export type ModelModality = z.infer<typeof ModelModalitySchema>;
+
+export const ModelBenchmarksSchema = z.object({
+  general: z.number().min(0).max(100).nullable(),
+  coding: z.number().min(0).max(100).nullable(),
+  reasoning: z.number().min(0).max(100).nullable(),
+  sourceUrl: FirstPartyUrlSchema.nullable(),
+});
+export type ModelBenchmarks = z.infer<typeof ModelBenchmarksSchema>;
 
 export const ModelPerformanceTierSchema = z.enum([
   'frontier',
@@ -220,6 +227,7 @@ export const ModelSchema = z
     status: RecordStatusSchema,
     performanceTier: ModelPerformanceTierSchema,
     isReasoning: z.boolean(),
+    benchmarks: ModelBenchmarksSchema,
     contextWindow: z.number().int().positive().nullable(),
     maxOutputTokens: z.number().int().positive().nullable(),
     officialPricing: OfficialPricingSchema,

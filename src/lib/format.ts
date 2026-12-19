@@ -113,9 +113,10 @@ export const OVERAGE_POLICY_LABELS: Record<OveragePolicy, string> = {
 };
 
 export const MODEL_MODALITY_LABELS: Record<ModelModality, string> = {
-  'text-coding': '텍스트 · 코딩',
-  'audio-stt-tts': '음성 STT / TTS',
-  'image-video': '이미지 · 비디오',
+  text: '텍스트',
+  audio: '음성',
+  image: '이미지',
+  video: '비디오',
 };
 
 export const STATUS_LABELS: Record<RecordStatus, string> = {

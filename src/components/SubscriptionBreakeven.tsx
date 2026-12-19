@@ -17,6 +17,7 @@ interface SubscriptionBreakevenProps {
 export function SubscriptionBreakeven({ models, plans, presets, compactPreview = false }: SubscriptionBreakevenProps) {
   const [presetId, setPresetId] = useState<string>(presets[0]?.id ?? 'coding');
   const [dailyRuns, setDailyRuns] = useState<number>(10);
+  const [comparePlanId, setComparePlanId] = useState<string>('');
   const preset = presets.find((p) => p.id === presetId) ?? presets[0];
   const monthlyRuns = dailyRuns * 30;
 
@@ -27,6 +28,10 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
 
   const rows = useMemo(() => estimateModelApi(models, input), [models, input]);
   const paidPlans = plans.filter((p) => p.status === 'active' && p.monthlyPriceUsd > 0);
+  const defaultPlan =
+    paidPlans.find((p) => Math.abs(p.monthlyPriceUsd - 20) < 0.001) ?? paidPlans[0];
+  const comparePlan =
+    plans.find((p) => p.id === comparePlanId && p.monthlyPriceUsd > 0) ?? defaultPlan;
 
   const visibleRows = compactPreview ? rows.slice(0, 6) : rows;
 
@@ -84,6 +89,24 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
             <span>200회/일</span>
           </div>
         </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="breakeven-plan" className="ledger-label block">
+            비교 기준 구독 플랜
+          </label>
+          <select
+            id="breakeven-plan"
+            value={comparePlanId || defaultPlan.id}
+            onChange={(e) => setComparePlanId(e.target.value)}
+            className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 px-3 py-2 text-xs text-[#1A1919]"
+          >
+            {paidPlans.map((plan) => (
+              <option key={plan.id} value={plan.id}>
+                {plan.name} · {formatMonthlyUsd(plan.monthlyPriceUsd)}/월
+              </option>
+            ))}
+          </select>
+        </div>
       </section>
 
       <div tabIndex={0} role="region" aria-labelledby="breakeven-caption" className="ledger-table-region">
@@ -96,7 +119,7 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
               <th className="px-4 py-3 ledger-label">모델</th>
               <th className="px-4 py-3 ledger-label text-right">작업당 비용</th>
               <th className="px-4 py-3 ledger-label text-right">월간 API 종량제 예상액</th>
-              <th className="px-4 py-3 ledger-label">손익분기 월 작업 횟수 (대표 플랜)</th>
+              <th className="px-4 py-3 ledger-label">손익분기 월 작업 횟수 (선택 플랜)</th>
               <th className="px-4 py-3 ledger-label">유리한 플랜</th>
             </tr>
           </thead>
@@ -104,19 +127,7 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
             {visibleRows.map((row) => {
               const model = models.find((m) => m.id === row.modelId);
               if (!model) return null;
-              const best = paidPlans
-                .map((plan) => {
-                  const b = breakevenForPlan(model, plan, input);
-                  return { ...b, plan };
-                })
-                .filter((b) => b.subscriptionCheaper)
-                .sort((a, b2) => a.plan.monthlyPriceUsd - b2.plan.monthlyPriceUsd)[0];
-              const cheapestPaid = paidPlans
-                .map((plan) => {
-                  const b = breakevenForPlan(model, plan, input);
-                  return { ...b, plan };
-                })
-                .sort((a, b2) => a.plan.monthlyPriceUsd - b2.plan.monthlyPriceUsd)[0];
+              const cmp = breakevenForPlan(model, comparePlan, input);
               return (
                 <tr key={row.modelId} className="hover:bg-[#F3F1EE]/45">
                   <th className="px-4 py-3.5 text-left font-medium text-[#1A1919]">
@@ -130,17 +141,17 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
                     {row.monthlyApiUsd === null ? '미공개' : formatMonthlyUsd(row.monthlyApiUsd)}
                   </td>
                   <td data-col="2" className="px-4 py-3.5 tnum text-xs text-[#1A1919]">
-                    {cheapestPaid.breakevenRunsPerMonth === null
+                    {cmp.breakevenRunsPerMonth === null
                       ? '미공개'
-                      : `${Math.round(cheapestPaid.breakevenRunsPerMonth).toLocaleString()}회/월 (${cheapestPaid.vendor} ${cheapestPaid.name})`}
+                      : `${Math.round(cmp.breakevenRunsPerMonth).toLocaleString()}회/월 (${comparePlan.name})`}
                   </td>
                   <td data-col="3" className="px-4 py-3.5 text-xs">
-                    {best ? (
+                    {cmp.subscriptionCheaper ? (
                       <a
-                        href={`/plans?open=${encodeURIComponent(best.planId)}`}
+                        href={`/plans?open=${encodeURIComponent(comparePlan.id)}`}
                         className="rounded-[4px] bg-[#E4F222] px-2 py-1 tnum text-[11px] font-medium text-[#1A1919] hover:bg-[#D9E815]"
                       >
-                        {best.vendor} {best.name} 월 {formatMonthlyUsd(best.plan.monthlyPriceUsd)}
+                        {comparePlan.name} 월 {formatMonthlyUsd(comparePlan.monthlyPriceUsd)} 전환 유리
                       </a>
                     ) : (
                       <span className="tnum text-[11px] text-[#1A1919]/50">API 종량제 유리</span>
@@ -170,7 +181,7 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
               href={`/plans?open=${encodeURIComponent(plan.id)}`}
               className="inline-flex items-center gap-1 rounded-full border border-[#E4E1DA] bg-[#FDFDFC] px-2.5 py-1 text-xs text-[#1A1919] hover:border-[#1A1919]"
             >
-              <span>{plan.vendor}</span>
+              <span>{plan.name}</span>
               <span className="tnum font-medium">{formatMonthlyUsd(plan.monthlyPriceUsd)}</span>
             </a>
           ))}

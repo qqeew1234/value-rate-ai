@@ -14,7 +14,7 @@ interface ModelsCatalogProps {
   presets: TaskPreset[];
 }
 
-type ModalityTab = 'all' | 'text-coding' | 'audio-stt-tts' | 'image-video';
+type ModalityTab = 'all' | 'text' | 'audio' | 'image' | 'video';
 type SortKey = 'cost-asc' | 'input-asc' | 'context-desc' | 'name-asc';
 
 const PAGE_SIZE = 50;
@@ -35,7 +35,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
     for (const plan of plans.filter((p) => p.status === 'active')) {
       for (const mid of plan.includedModelIds) {
         const list = map.get(mid) ?? [];
-        if (!list.includes(plan)) list.push(plan);
+        if (!list.some((x) => x.id === plan.id)) list.push(plan);
         map.set(mid, list);
       }
     }
@@ -100,9 +100,10 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
             {(
               [
                 { id: 'all', label: '전체 모달리티' },
-                { id: 'text-coding', label: MODEL_MODALITY_LABELS['text-coding'] },
-                { id: 'audio-stt-tts', label: MODEL_MODALITY_LABELS['audio-stt-tts'] },
-                { id: 'image-video', label: MODEL_MODALITY_LABELS['image-video'] },
+                { id: 'text', label: MODEL_MODALITY_LABELS.text },
+                { id: 'audio', label: MODEL_MODALITY_LABELS.audio },
+                { id: 'image', label: MODEL_MODALITY_LABELS.image },
+                { id: 'video', label: MODEL_MODALITY_LABELS.video },
               ] as const
             ).map((tab) => {
               const active = modality === tab.id;
@@ -264,7 +265,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                           href={`/plans?open=${encodeURIComponent(plan.id)}`}
                           className="inline-flex items-center gap-1 rounded-full border border-[#E4E1DA] bg-[#FDFDFC] px-2.5 py-1 text-xs text-[#1A1919] hover:border-[#1A1919] hover:bg-[#F3F1EE] transition-colors"
                         >
-                          <span>{plan.vendor}</span>
+                          <span>{plan.name}</span>
                         </a>
                       ))}
                       {plansForModel.length === 0 && <span className="text-xs text-[#1A1919]/50">—</span>}
@@ -339,7 +340,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                       <div className="flex flex-wrap gap-1">
                         {plansForModel.slice(0, 4).map((plan) => (
                           <a key={plan.id} href={`/plans?open=${encodeURIComponent(plan.id)}`} className="rounded-[4px] border border-[#E4E1DA] bg-[#FDFDFC] px-1.5 py-0.5 tnum text-[10px] text-[#1A1919]/80 hover:border-[#1A1919]">
-                            {plan.vendor}
+                            {plan.name}
                           </a>
                         ))}
                       </div>

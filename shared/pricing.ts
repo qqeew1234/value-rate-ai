@@ -73,15 +73,82 @@ export function monthlyApiCostUsd(
 }
 
 /**
- * 모델 정렬 헬퍼: 작업당 비용 오름차순 (null=미공개는 후순위)
+ * 프리셋별 지능 점수 선택 매핑
  */
-export function sortByCostPerTask(
-  rows: { model: ModelT; costPerTask: number | null }[]
-): { model: ModelT; costPerTask: number | null }[] {
-  return [...rows].sort((a, b) => {
-    if (a.costPerTask === null && b.costPerTask === null) return 0;
-    if (a.costPerTask === null) return 1;
-    if (b.costPerTask === null) return -1;
-    return a.costPerTask - b.costPerTask;
-  });
+export function intelligenceForPreset(
+  model: ModelT,
+  presetId: string
+): number | null {
+  const b = model.benchmarks;
+  if (!b) return null;
+  if (presetId === 'coding') return b.coding ?? b.general;
+  if (presetId === 'reasoning') return b.reasoning ?? b.general;
+  return b.general;
 }
+
+/**
+ * 가성비 지수 (ValueRate Score)
+ * valueScore = Math.pow(intelligence, 1.8) / Math.log10(costPerTask * 10000 + 10)
+ */
+export function computeValueRateScore(
+  intelligence: number | null,
+  costPerTask: number | null
+): number | null {
+  if (intelligence === null || costPerTask === null) return null;
+  if (intelligence <= 0 || costPerTask < 0) return null;
+  return Math.pow(intelligence, 1.8) / Math.log10(costPerTask * 10000 + 10);
+}
+
+export function valueRateScoreForPreset(
+  model: ModelT,
+  preset: TaskPreset
+): number | null {
+  const intelligence = intelligenceForPreset(model, preset.id);
+  const cost = costPerTaskFromPreset(model, preset);
+  return computeValueRateScore(intelligence, cost);
+}
+
+/**
+ * 파레토 최적 판정: 같은 프리셋 내 유효 모델 중
+ * cost <= target.cost && intelligence >= target.intelligence 이면서
+ * 둘 중 하나가 엄격히 우수한 다른 모델이 없으면 isPareto true
+ */
+export function markParetoOptimal(
+  models: ModelT[],
+  preset: TaskPreset,
+  costOf: (m: ModelT) => number | null,
+  intelligenceOf: (m: ModelT) => number | null
+): Map<string, boolean> {
+  const result = new Map<string, boolean>();
+  const rows = models.map((m) => ({
+    id: m.id,
+    cost: costOf(m),
+    intelligence: intelligenceOf(m),
+  }));
+  const valid = rows.filter(
+    (r): r is { id: string; cost: number; intelligence: number } =>
+      r.cost !== null && r.intelligence !== null
+  );
+  for (const target of rows) {
+    if (target.cost === null || target.intelligence === null) {
+      result.set(target.id, false);
+      continue;
+    }
+    let dominated = false;
+    for (const other of valid) {
+      if (other.id === target.id) continue;
+      if (
+        other.cost <= (target.cost as number) &&
+        other.intelligence >= (target.intelligence as number) &&
+        (other.cost < (target.cost as number) ||
+          other.intelligence > (target.intelligence as number))
+      ) {
+        dominated = true;
+        break;
+      }
+    }
+    result.set(target.id, !dominated);
+  }
+  return result;
+}
+

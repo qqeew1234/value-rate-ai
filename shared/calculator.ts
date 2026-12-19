@@ -26,8 +26,13 @@ export interface PlanBreakeven {
 
 export function estimateModelApi(models: Model[], input: BreakevenInput): ModelApiEstimate[] {
   const out: ModelApiEstimate[] = [];
+  const allowed =
+    input.preset.modality === null
+      ? ['audio', 'image', 'video']
+      : [input.preset.modality];
   for (const m of models) {
     if (m.status !== 'active') continue;
+    if (!allowed.includes(m.modality)) continue;
     const perTask = costPerTaskFromPreset(m, input.preset);
     out.push({
       modelId: m.id,

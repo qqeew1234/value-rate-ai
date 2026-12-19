@@ -4,7 +4,7 @@
     "apiModelId": "meta/muse-ember-1.1:free",
     "name": "Meta Muse Ember 1.1",
     "provider": "Meta AI",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1048576,
     "maxOutputTokens": 524288,
@@ -29,14 +29,20 @@
     ],
     "lastVerifiedAt": "2026-12-10T02:14:09Z",
     "performanceTier": "economy",
-    "isReasoning": false
+    "isReasoning": false,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "glm-5.3-flash",
     "apiModelId": "z-ai/glm-5.3-flash",
     "name": "GLM 5.3 Flash",
     "provider": "Z.ai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1048576,
     "maxOutputTokens": 943718,
@@ -60,14 +66,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "balanced",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "glm-5.4-economy",
     "apiModelId": "z-ai/glm-5.4-economy",
     "name": "GLM 5.4 Economy",
     "provider": "Z.ai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "caution",
     "contextWindow": 262144,
     "maxOutputTokens": 65536,
@@ -91,14 +103,20 @@
     ],
     "lastVerifiedAt": "2026-12-10T02:14:09Z",
     "performanceTier": "economy",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "qwen3.8-flash",
     "apiModelId": "qwen/qwen3.8-flash",
     "name": "Qwen3.8 Flash",
     "provider": "Qwen",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1000000,
     "maxOutputTokens": 131072,
@@ -123,14 +141,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "economy",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "deepseek-v4.1-flash",
     "apiModelId": "deepseek/deepseek-v4.1-flash",
     "name": "DeepSeek V4.1 Flash",
     "provider": "DeepSeek",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1048576,
     "maxOutputTokens": 943718,
@@ -154,14 +178,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "balanced",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "minimax-m4",
     "apiModelId": "minimax/minimax-m4",
     "name": "MiniMax M4",
     "provider": "MiniMax",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1000000,
     "maxOutputTokens": 524288,
@@ -185,14 +215,20 @@
     ],
     "lastVerifiedAt": "2026-12-09T16:17:57Z",
     "performanceTier": "balanced",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "gemini-3.5-flash-lite",
     "apiModelId": "google/gemini-3.5-flash-lite",
     "name": "Gemini 3.5 Flash-Lite",
     "provider": "Google DeepMind",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1048576,
     "maxOutputTokens": 65536,
@@ -217,14 +253,20 @@
     ],
     "lastVerifiedAt": "2026-12-10T02:09:58Z",
     "performanceTier": "economy",
-    "isReasoning": false
+    "isReasoning": false,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "cohere-transcribe-2.0",
     "apiModelId": "cohere/transcribe-2.0",
     "name": "Cohere Transcribe 2.0",
     "provider": "Cohere",
-    "modality": "audio-stt-tts",
+    "modality": "audio",
     "status": "active",
     "contextWindow": 131072,
     "maxOutputTokens": 32768,
@@ -249,14 +291,20 @@
     ],
     "lastVerifiedAt": "2026-12-10T02:14:09Z",
     "performanceTier": "economy",
-    "isReasoning": false
+    "isReasoning": false,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "cohere-transcribe-nano",
     "apiModelId": "cohere/transcribe-nano",
     "name": "Cohere Transcribe Nano",
     "provider": "Cohere",
-    "modality": "audio-stt-tts",
+    "modality": "audio",
     "status": "caution",
     "contextWindow": 65536,
     "maxOutputTokens": 8192,
@@ -281,14 +329,20 @@
     ],
     "lastVerifiedAt": "2026-12-10T02:14:09Z",
     "performanceTier": "economy",
-    "isReasoning": false
+    "isReasoning": false,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "nano-banana-3",
     "apiModelId": "google/nano-banana-3",
     "name": "Nano Banana 3",
     "provider": "Google DeepMind",
-    "modality": "image-video",
+    "modality": "image",
     "status": "active",
     "contextWindow": 131072,
     "maxOutputTokens": 65536,
@@ -313,14 +367,20 @@
     ],
     "lastVerifiedAt": "2026-12-10T02:14:09Z",
     "performanceTier": "balanced",
-    "isReasoning": false
+    "isReasoning": false,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "gemini-omni-1.2-flash",
     "apiModelId": "google/gemini-omni-1.2-flash",
     "name": "Gemini Omni 1.2 Flash",
     "provider": "Google DeepMind",
-    "modality": "image-video",
+    "modality": "video",
     "status": "active",
     "contextWindow": 131072,
     "maxOutputTokens": 65536,
@@ -345,14 +405,20 @@
     ],
     "lastVerifiedAt": "2026-12-10T02:09:58Z",
     "performanceTier": "balanced",
-    "isReasoning": false
+    "isReasoning": false,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "openai-gpt-6-luna",
     "apiModelId": "openai/gpt-6-luna",
     "name": "OpenAI: GPT-6 Luna",
     "provider": "openai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1050000,
     "maxOutputTokens": null,
@@ -375,14 +441,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "economy",
-    "isReasoning": false
+    "isReasoning": false,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "openai-gpt-5-6-sol",
     "apiModelId": "openai/gpt-5.6-sol",
     "name": "OpenAI: GPT-5.6 Sol",
     "provider": "openai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1050000,
     "maxOutputTokens": null,
@@ -405,14 +477,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "balanced",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "openai-gpt-6-3-astra",
     "apiModelId": "openai/gpt-6.3-astra",
     "name": "OpenAI: GPT-6.3 Astra",
     "provider": "openai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1050000,
     "maxOutputTokens": null,
@@ -435,14 +513,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "frontier",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "openai-gpt-6-2-sol",
     "apiModelId": "openai/gpt-6.2-sol",
     "name": "OpenAI: GPT-6.2 Sol",
     "provider": "openai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1050000,
     "maxOutputTokens": null,
@@ -465,14 +549,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "balanced",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "openai-gpt-6-1-terra",
     "apiModelId": "openai/gpt-6.1-terra",
     "name": "OpenAI: GPT-6.1 Terra",
     "provider": "openai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1050000,
     "maxOutputTokens": null,
@@ -495,14 +585,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "balanced",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "openai-gpt-6-2-astra-pro",
     "apiModelId": "openai/gpt-6.2-astra-pro",
     "name": "OpenAI: GPT-6.2 Astra Pro",
     "provider": "openai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1050000,
     "maxOutputTokens": null,
@@ -525,14 +621,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "frontier",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "openai-gpt-6-2-sol-pro",
     "apiModelId": "openai/gpt-6.2-sol-pro",
     "name": "OpenAI: GPT-6.2 Sol Pro",
     "provider": "openai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1050000,
     "maxOutputTokens": null,
@@ -555,14 +657,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "frontier",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "openai-gpt-6-2-astra",
     "apiModelId": "openai/gpt-6.2-astra",
     "name": "OpenAI: GPT-6.2 Astra",
     "provider": "openai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1050000,
     "maxOutputTokens": null,
@@ -585,14 +693,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "frontier",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "openai-gpt-6-1-sol-pro",
     "apiModelId": "openai/gpt-6.1-sol-pro",
     "name": "OpenAI: GPT-6.1 Sol Pro",
     "provider": "openai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1050000,
     "maxOutputTokens": null,
@@ -615,14 +729,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "frontier",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "anthropic-claude-sonnet-5-5",
     "apiModelId": "anthropic/claude-sonnet-5.5",
     "name": "Anthropic: Claude Sonnet 5.5",
     "provider": "anthropic",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1000000,
     "maxOutputTokens": null,
@@ -645,14 +765,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "balanced",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "anthropic-claude-haiku-5-5",
     "apiModelId": "anthropic/claude-haiku-5.5",
     "name": "Anthropic: Claude Haiku 5.5",
     "provider": "anthropic",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1000000,
     "maxOutputTokens": null,
@@ -675,14 +801,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "economy",
-    "isReasoning": false
+    "isReasoning": false,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "anthropic-claude-opus-5-5",
     "apiModelId": "anthropic/claude-opus-5.5",
     "name": "Anthropic: Claude Opus 5.5",
     "provider": "anthropic",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1000000,
     "maxOutputTokens": null,
@@ -705,14 +837,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "frontier",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "anthropic-claude-fable-5-2",
     "apiModelId": "anthropic/claude-fable-5.2",
     "name": "Anthropic: Claude Fable 5.2",
     "provider": "anthropic",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1000000,
     "maxOutputTokens": null,
@@ -735,14 +873,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "balanced",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "anthropic-claude-mythos-5-2",
     "apiModelId": "anthropic/claude-mythos-5.2",
     "name": "Anthropic: Claude Mythos 5.2",
     "provider": "anthropic",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 1000000,
     "maxOutputTokens": null,
@@ -765,14 +909,20 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "frontier",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   },
   {
     "id": "x-ai-grok-4-7",
     "apiModelId": "x-ai/grok-4.7",
     "name": "SpaceXSI: Grok 4.7",
     "provider": "x-ai",
-    "modality": "text-coding",
+    "modality": "text",
     "status": "active",
     "contextWindow": 500000,
     "maxOutputTokens": null,
@@ -795,6 +945,12 @@
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z",
     "performanceTier": "frontier",
-    "isReasoning": true
+    "isReasoning": true,
+    "benchmarks": {
+      "general": null,
+      "coding": null,
+      "reasoning": null,
+      "sourceUrl": null
+    }
   }
 ]

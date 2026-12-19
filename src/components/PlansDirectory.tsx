@@ -53,9 +53,9 @@ const PILL_TABS: { id: TabFilter; label: string }[] = [
 const priceBand = (p: Plan): 'free' | 'budget' | 'standard' | 'power' | null => {
   const m = p.monthlyPriceUsd;
   if (m === 0) return 'free';
-  if (m > 0 && m <= 10) return 'budget';
-  if (m > 10 && m <= 30) return 'standard';
-  if (m > 30 && m <= 200) return 'power';
+  if (m > 0 && m <= 15) return 'budget';
+  if (m > 15 && m <= 40) return 'standard';
+  if (m >= 100 && m <= 200) return 'power';
   return null;
 };
 
@@ -135,8 +135,8 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
 
   const bandToggleButtons: { key: keyof BandFilter; label: string }[] = [
     { key: 'free', label: '$0 무료' },
-    { key: 'budget', label: '$8–$10' },
-    { key: 'standard', label: '$20–$30' },
+    { key: 'budget', label: '$1–$15' },
+    { key: 'standard', label: '$16–$40' },
     { key: 'power', label: '$100–$200' },
     {
       key: 'includeCautionRetired',

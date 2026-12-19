@@ -8,7 +8,7 @@ import {
   getTaskPresets,
 } from '../lib/data';
 import { formatUsdRate, formatUtcTimestamp, splitInlineCode } from '../lib/format';
-import { costPerTaskFromPreset } from '../../shared/pricing';
+import { costPerTaskFromPreset, intelligenceForPreset, computeValueRateScore } from '../../shared/pricing';
 import { TaskCostLeaderboard } from '../components/TaskCostLeaderboard';
 import { SubscriptionBreakeven } from '../components/SubscriptionBreakeven';
 
@@ -22,17 +22,22 @@ const activeModels = models.filter((m) => m.status === 'active');
 const activePlans = plans.filter((p) => p.status === 'active');
 const codingPreset = presets.find((p) => p.id === 'coding');
 
-const pricedRows = activeModels
-  .map((m) => ({
-    model: m,
-    cost:
+const valueRows = activeModels
+  .map((m) => {
+    const cost =
       codingPreset && m.officialPricing.inputPer1M !== null && m.officialPricing.outputPer1M !== null
         ? costPerTaskFromPreset(m, codingPreset)
-        : null,
-  }))
-  .filter((r) => r.cost !== null)
-  .sort((a, b) => (a.cost ?? 0) - (b.cost ?? 0));
-const cheapestTaskModel = pricedRows[0]?.model ?? null;
+        : null;
+    const intelligence = codingPreset ? intelligenceForPreset(m, codingPreset.id) : null;
+    const value =
+      intelligence !== null && cost !== null
+        ? computeValueRateScore(intelligence, cost)
+        : null;
+    return { model: m, cost, intelligence, value };
+  })
+  .filter((r) => r.value !== null)
+  .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+const topValueModel = valueRows[0] ?? null;
 
 const latestVerifiedAt =
   [...plans, ...models]
@@ -71,11 +76,15 @@ const recentBriefings = briefings.slice(0, 3);
           <span class="text-xs block mt-1 opacity-75">무료 {kpis.freeCount}개 포함</span>
         </div>
         <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
-          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">작업당 최저 비용 모델</span>
+          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">프리셋 가성비 1위 모델</span>
           <span class="tnum text-sm font-normal block pt-2">
-            {cheapestTaskModel ? cheapestTaskModel.name : '—'}
+            {topValueModel ? topValueModel.model.name : '—'}
           </span>
-          <span class="text-xs text-white/55 block mt-1">코딩 프리셋 기준</span>
+          <span class="text-xs text-white/55 block mt-1">
+            {topValueModel
+              ? `지능 ${(topValueModel.intelligence ?? 0).toFixed(1)} · 1회 ${formatUsdRate(topValueModel.cost)}`
+              : '검증된 벤치마크 없음'}
+          </span>
         </div>
         <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
           <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">마지막 자동 검증</span>
@@ -102,17 +111,17 @@ const recentBriefings = briefings.slice(0, 3);
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           { band: 'free', label: '$0 무료' },
-          { band: 'budget', label: '$8–$10' },
-          { band: 'standard', label: '$20–$30' },
+          { band: 'budget', label: '$1–$15' },
+          { band: 'standard', label: '$16–$40' },
           { band: 'power', label: '$100–$200' },
         ].map(({ band, label }) => {
           const rep = activePlans
             .filter((p) => {
               const m = p.monthlyPriceUsd;
               if (band === 'free') return m === 0;
-              if (band === 'budget') return m > 0 && m <= 10;
-              if (band === 'standard') return m > 10 && m <= 30;
-              return m > 30 && m <= 200;
+              if (band === 'budget') return m > 0 && m <= 15;
+              if (band === 'standard') return m > 15 && m <= 40;
+              return m >= 100 && m <= 200;
             })
             .sort((a, b) => a.monthlyPriceUsd - b.monthlyPriceUsd)[0];
           if (!rep) return null;

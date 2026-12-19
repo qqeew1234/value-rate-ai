@@ -8,7 +8,7 @@
     "outputTokens": 1200,
     "runsPerMonthLight": 300,
     "runsPerMonthHeavy": 1500,
-    "modality": "text-coding"
+    "modality": "text"
   },
   {
     "id": "summarize",
@@ -19,7 +19,7 @@
     "outputTokens": 1500,
     "runsPerMonthLight": 200,
     "runsPerMonthHeavy": 2000,
-    "modality": "text-coding"
+    "modality": "text"
   },
   {
     "id": "reasoning",
@@ -30,7 +30,7 @@
     "outputTokens": 3000,
     "runsPerMonthLight": 100,
     "runsPerMonthHeavy": 800,
-    "modality": "text-coding"
+    "modality": "text"
   },
   {
     "id": "chat",
@@ -41,7 +41,7 @@
     "outputTokens": 500,
     "runsPerMonthLight": 1000,
     "runsPerMonthHeavy": 10000,
-    "modality": "text-coding"
+    "modality": "text"
   },
   {
     "id": "multimodal",

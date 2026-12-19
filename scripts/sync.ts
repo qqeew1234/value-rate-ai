@@ -104,6 +104,160 @@ const ModelDocExtractionSchema = z.object({
   ),
 });
 
+/**
+ * Artificial Analysis 공식 Data API 수집 (벤치마크 + 주요 모델 공식 단가)
+ */
+const AA_URL = 'https://artificialanalysis.ai/api/v2/language/models';
+
+function pickNumber(entry: Record<string, unknown>, keys: string[]): number | null {
+  for (const k of keys) {
+    const v = entry[k];
+    if (typeof v === 'number' && Number.isFinite(v) && v >= 0) return v;
+    if (typeof v === 'string') {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 0) return n;
+    }
+  }
+  return null;
+}
+
+function clampScore(v: number | null): number | null {
+  if (v === null) return null;
+  return Math.min(100, Math.max(0, v));
+}
+
+async function runArtificialAnalysis(
+  models: Model[],
+  fetchFn: FetchFn,
+  timeoutMs: number,
+  failures: SourceFailure[],
+  notes: string[],
+  nowIso: string,
+  addedModelIds: string[],
+  updatedModelIds: string[]
+): Promise<void> {
+  const res = await fetchIsolated('tier1-artificialanalysis', AA_URL, fetchFn, timeoutMs, {
+    Accept: 'application/json',
+  });
+  if (!res.ok) {
+    failures.push(res.failure);
+    return;
+  }
+  let payload: unknown;
+  try {
+    payload = await res.response.json();
+  } catch (err) {
+    failures.push({
+      source: 'tier1-artificialanalysis',
+      url: AA_URL,
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return;
+  }
+  const list = Array.isArray(payload) ? payload : Array.isArray((payload as { data?: unknown })?.data) ? (payload as { data: unknown[] }).data : null;
+  if (!list) {
+    notes.push('Artificial Analysis 응답 구조 미인식 (격리)');
+    return;
+  }
+  const byKey = new Map<string, Model>();
+  for (const m of models) byKey.set(m.id, m);
+  const nameIndex = new Map<string, Model>();
+  for (const m of models) {
+    const key = m.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+    if (!nameIndex.has(key)) nameIndex.set(key, m);
+  }
+  for (const raw of list) {
+    if (typeof raw !== 'object' || raw === null) continue;
+    const entry = raw as Record<string, unknown>;
+    const nameRaw = String(entry.name ?? entry.model_name ?? entry.id ?? '');
+    if (!nameRaw) continue;
+    const providerRaw = String(entry.provider ?? entry.organization ?? entry.vendor ?? '');
+    const input = pickNumber(entry.pricing as Record<string, unknown> ?? {}, ['input', 'input_per_million', 'input_price_per_million', 'prompt']);
+    const cached = pickNumber(entry.pricing as Record<string, unknown> ?? {}, ['cached_input', 'input_cache_read', 'cached']);
+    const output = pickNumber(entry.pricing as Record<string, unknown> ?? {}, ['output', 'output_per_million', 'output_price_per_million', 'completion']);
+    const benchGeneral = clampScore(pickNumber(entry, ['intelligence_index', 'intelligence', 'general_score']));
+    const benchCoding = clampScore(pickNumber(entry, ['coding_index', 'coding_score']));
+    const benchReasoning = clampScore(pickNumber(entry, ['reasoning_index', 'reasoning_score']));
+    const major = /openai|anthropic|x-?ai|google|meta|deepseek|qwen|z\.?ai|mistral|cohere/i.test(providerRaw + ' ' + nameRaw);
+    const existing =
+      byKey.get(nameRaw.toLowerCase().replace(/[^a-z0-9]+/g, '-')) ??
+      nameIndex.get(nameRaw.toLowerCase().replace(/[^a-z0-9]+/g, ' '));
+    if (existing) {
+      let changed = false;
+      if (input !== null && existing.officialPricing.inputPer1M === null) {
+        existing.officialPricing.inputPer1M = input;
+        changed = true;
+      }
+      if (cached !== null && existing.officialPricing.cachedInputPer1M === null) {
+        existing.officialPricing.cachedInputPer1M = cached;
+        changed = true;
+      }
+      if (output !== null && existing.officialPricing.outputPer1M === null) {
+        existing.officialPricing.outputPer1M = output;
+        changed = true;
+      }
+      if (benchGeneral !== null && existing.benchmarks.general === null) {
+        existing.benchmarks.general = benchGeneral;
+        changed = true;
+      }
+      if (benchCoding !== null && existing.benchmarks.coding === null) {
+        existing.benchmarks.coding = benchCoding;
+        changed = true;
+      }
+      if (benchReasoning !== null && existing.benchmarks.reasoning === null) {
+        existing.benchmarks.reasoning = benchReasoning;
+        changed = true;
+      }
+      if (existing.benchmarks.sourceUrl === null) {
+        existing.benchmarks.sourceUrl = AA_URL;
+        changed = true;
+      }
+      if (changed) {
+        existing.lastVerifiedAt = nowIso;
+        if (!updatedModelIds.includes(existing.id)) updatedModelIds.push(existing.id);
+      }
+    } else if (major && (input !== null || output !== null)) {
+      const slug = nameRaw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      if (!slug || models.some((m) => m.id === slug)) continue;
+      const newModel: Model = {
+        id: slug,
+        apiModelId: nameRaw,
+        name: nameRaw,
+        provider: providerRaw || 'unknown',
+        modality: 'text',
+        status: 'active',
+        performanceTier: 'balanced',
+        isReasoning: false,
+        benchmarks: {
+          general: benchGeneral,
+          coding: benchCoding,
+          reasoning: benchReasoning,
+          sourceUrl: AA_URL,
+        },
+        contextWindow: null,
+        maxOutputTokens: null,
+        officialPricing: {
+          inputPer1M: input,
+          outputPer1M: output,
+          cachedInputPer1M: cached,
+          longContextThreshold: null,
+          batchDiscountPercent: null,
+          unitNote: 'Artificial Analysis 공식 Data API 동기화 단가',
+        },
+        highlights: ['공식 Data API 동기화'],
+        summary: `${providerRaw}의 ${nameRaw}. Artificial Analysis 공식 Data API에서 동기화되었습니다.`,
+        cautionReason: null,
+        sourceUrls: [AA_URL],
+        lastVerifiedAt: nowIso,
+      };
+      const validated = ModelsDatasetSchema.parse([newModel]);
+      models.push(validated[0]);
+      if (!addedModelIds.includes(slug)) addedModelIds.push(slug);
+    }
+  }
+  notes.push(`Artificial Analysis Data API 수집 완료 (항목 ${list.length}개)`);
+}
+
 async function runTier1Models(
   models: Model[],
   fetchFn: FetchFn,
@@ -471,6 +625,18 @@ export async function runSync(options: RunSyncOptions = {}): Promise<{
   if (offline) {
     tier2Notes.push('오프라인 모드: 네트워크 소스를 모두 건너뜁니다.');
   } else {
+    // ---------- Tier 1-A: Artificial Analysis 공식 Data API ----------
+    await runArtificialAnalysis(
+      models,
+      fetchFn,
+      timeoutMs,
+      failures,
+      tier2Notes,
+      nowIso,
+      addedModelIds,
+      updatedModelIds
+    );
+
     // ---------- Tier 1: 제조사 공식 모델 단가·컨텍스트·단종 ----------
     await runTier1Models(models, fetchFn, timeoutMs, failures, tier2Notes, nowIso, updatedModelIds);
 

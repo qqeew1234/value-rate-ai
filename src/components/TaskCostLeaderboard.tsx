@@ -1,6 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import type { Model, Plan, TaskPreset } from '../../shared/schema';
-import { costPerTaskFromPreset } from '../../shared/pricing';
+import {
+  costPerTaskFromPreset,
+  intelligenceForPreset,
+  valueRateScoreForPreset,
+  markParetoOptimal,
+} from '../../shared/pricing';
 import { formatUsdRate } from '../lib/format';
 
 interface TaskCostLeaderboardProps {
@@ -10,10 +15,18 @@ interface TaskCostLeaderboardProps {
 }
 
 type TierFilter = 'all' | 'frontier' | 'balanced' | 'economy';
+type SortMode = 'value' | 'intelligence' | 'cost';
+
+const allowedModalities = (preset: TaskPreset): string[] => {
+  if (preset.modality === null) return ['audio', 'image', 'video'];
+  return [preset.modality];
+};
 
 export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderboardProps) {
   const [presetId, setPresetId] = useState<string>(presets[0]?.id ?? 'coding');
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
+  const [sortMode, setSortMode] = useState<SortMode>('value');
+  const [showUndisclosed, setShowUndisclosed] = useState<boolean>(false);
 
   const preset = presets.find((p) => p.id === presetId) ?? presets[0];
 
@@ -22,25 +35,61 @@ export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderbo
     for (const plan of plans.filter((p) => p.status === 'active')) {
       for (const mid of plan.includedModelIds) {
         const list = planByModel.get(mid) ?? [];
-        if (!list.includes(plan)) list.push(plan);
+        if (!list.some((x) => x.id === plan.id)) list.push(plan);
         planByModel.set(mid, list);
       }
     }
     return models
       .filter((m) => m.status === 'active')
-      .filter((m) => preset.modality === null || m.modality === preset.modality)
+      .filter((m) => tierFilter === 'all' || m.performanceTier === tierFilter)
+      .filter((m) => allowedModalities(preset).includes(m.modality))
       .map((m) => {
         const cost = costPerTaskFromPreset(m, preset);
-        return { model: m, cost, plans: planByModel.get(m.id) ?? [] };
-      })
-      .filter((r) => tierFilter === 'all' || r.model.performanceTier === tierFilter);
-  }, [models, plans, preset, tierFilter]);
+        const intelligence = intelligenceForPreset(m, preset.id);
+        const value = valueRateScoreForPreset(m, preset);
+        return { model: m, cost, intelligence, value, plans: planByModel.get(m.id) ?? [] };
+      });
+  }, [models, plans, preset, tierFilter, presetId]);
 
-  const sorted = useMemo(() => {
-    const priced = rows.filter((r) => r.cost !== null).sort((a, b) => (a.cost ?? 0) - (b.cost ?? 0));
-    const unpriced = rows.filter((r) => r.cost === null);
-    return [...priced, ...unpriced];
-  }, [rows]);
+  const paretoMap = useMemo(
+    () =>
+      markParetoOptimal(
+        rows.map((r) => r.model),
+        preset,
+        (m) => costPerTaskFromPreset(m, preset),
+        (m) => intelligenceForPreset(m, preset.id)
+      ),
+    [rows, preset]
+  );
+
+  const visibleRows = useMemo(() => {
+    let filtered = rows;
+    if (!showUndisclosed) {
+      filtered = filtered.filter(
+        (r) => r.cost !== null && r.intelligence !== null && r.value !== null
+      );
+    }
+    const sorted = [...filtered].sort((a, b) => {
+      if (sortMode === 'value') {
+        const va = a.value ?? -1;
+        const vb = b.value ?? -1;
+        return vb - va;
+      }
+      if (sortMode === 'intelligence') {
+        const ia = a.intelligence ?? -1;
+        const ib = b.intelligence ?? -1;
+        return ib - ia;
+      }
+      const ca = a.cost ?? Number.POSITIVE_INFINITY;
+      const cb = b.cost ?? Number.POSITIVE_INFINITY;
+      return ca - cb;
+    });
+    return sorted.slice(0, 25);
+  }, [rows, sortMode, showUndisclosed]);
+
+  const undisclosedCount = rows.filter(
+    (r) => r.cost === null || r.intelligence === null || r.value === null
+  ).length;
 
   return (
     <section aria-label="작업 1회당 가성비 모델 리더보드" className="space-y-4">
@@ -66,26 +115,46 @@ export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderbo
               );
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="성능 티어 필터">
-            {(['all', 'frontier', 'balanced', 'economy'] as TierFilter[]).map((t) => {
-              const active = tierFilter === t;
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="정렬 방식">
+            {(['value', 'intelligence', 'cost'] as SortMode[]).map((mode) => {
+              const active = sortMode === mode;
               return (
                 <button
-                  key={t}
+                  key={mode}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setTierFilter(t)}
+                  onClick={() => setSortMode(mode)}
                   className={`flex-none cursor-pointer rounded-full px-3 py-1 text-xs transition-colors ${
                     active
                       ? 'bg-[#1A1919] text-[#FDFDFC]'
                       : 'bg-[#F3F1EE] text-[#1A1919]/75 hover:bg-[#EAE7E1]'
                   }`}
                 >
-                  {t === 'all' ? '전체 티어' : t}
+                  {mode === 'value' ? '가성비순' : mode === 'intelligence' ? '지능순' : '최저 비용순'}
                 </button>
               );
             })}
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="성능 티어 필터">
+          {(['all', 'frontier', 'balanced', 'economy'] as TierFilter[]).map((t) => {
+            const active = tierFilter === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTierFilter(t)}
+                className={`flex-none cursor-pointer rounded-full px-3 py-1 text-xs transition-colors ${
+                  active
+                    ? 'bg-[#1A1919] text-[#FDFDFC]'
+                    : 'bg-[#F3F1EE] text-[#1A1919]/75 hover:bg-[#EAE7E1]'
+                }`}
+              >
+                {t === 'all' ? '전체 티어' : t}
+              </button>
+            );
+          })}
         </div>
         <p className="tnum text-xs text-[#1A1919]/65">
           프리셋 {preset.label} — 입력 {preset.inputTokens.toLocaleString()}tok · 캐시 입력{' '}
@@ -93,26 +162,43 @@ export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderbo
         </p>
       </div>
 
+      <div className="flex items-center justify-between px-1">
+        <button
+          type="button"
+          aria-pressed={showUndisclosed}
+          onClick={() => setShowUndisclosed((v) => !v)}
+          className={`cursor-pointer rounded-full border px-3 py-1 text-xs transition-colors ${
+            showUndisclosed
+              ? 'border-[#1A1919] bg-[#E4F222] text-[#1A1919] font-medium'
+              : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/70 hover:bg-[#F3F1EE]'
+          }`}
+        >
+          미공개 모델 포함 ({undisclosedCount}개)
+        </button>
+      </div>
+
       <div tabIndex={0} role="region" aria-labelledby="task-cost-caption" className="ledger-table-region">
-        <table className="ledger-table ledger-table-stacked" style={{ '--label-1': '"작업당 비용"', '--label-2': '"1M 단가"', '--label-3': '"티어"', '--label-4': '"플랜"' } as React.CSSProperties}>
+        <table className="ledger-table ledger-table-stacked" style={{ '--label-1': '"가성비 지수"', '--label-2': '"지능"', '--label-3': '"1회 비용"', '--label-4': '"1M 단가"', '--label-5': '"플랜"' } as React.CSSProperties}>
           <caption id="task-cost-caption" className="sr-only">
-            작업 프리셋 기준 작업 1회당 예상 비용 리더보드
+            작업 프리셋 기준 가성비 지수 리더보드
           </caption>
           <thead>
             <tr className="border-b border-[#E4E1DA] text-left">
               <th className="px-4 py-3 ledger-label">순위 · 모델</th>
+              <th className="px-4 py-3 ledger-label text-right">가성비 지수</th>
+              <th className="px-4 py-3 ledger-label text-right">지능 점수</th>
               <th className="px-4 py-3 ledger-label text-right">작업 1회당 예상 비용</th>
-              <th className="px-4 py-3 ledger-label text-right">1M 공식 단가 (입력/캐시/출력)</th>
-              <th className="px-4 py-3 ledger-label">성능 티어</th>
+              <th className="px-4 py-3 ledger-label text-right">1M 공식 단가</th>
               <th className="px-4 py-3 ledger-label">포함 구독 플랜</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E4E1DA]">
-            {sorted.slice(0, 25).map((row, idx) => {
+            {visibleRows.map((row, idx) => {
               const m = row.model;
               const p = m.officialPricing;
+              const isPareto = paretoMap.get(m.id) ?? false;
               return (
-                <tr key={m.id} className={idx === 0 && row.cost !== null ? 'ledger-row-highlight' : 'hover:bg-[#F3F1EE]/45'}>
+                <tr key={m.id} className={idx === 0 && row.value !== null ? 'ledger-row-highlight' : 'hover:bg-[#F3F1EE]/45'}>
                   <th className="px-4 py-3.5 text-left font-medium text-[#1A1919]">
                     <div className="flex items-center gap-2">
                       <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full tnum text-[11px] ${idx < 3 ? 'bg-[#E4F222] font-semibold text-[#1A1919] ring-1 ring-[#1A1919]' : 'bg-[#F3F1EE] text-[#1A1919]/70'}`}>
@@ -125,20 +211,27 @@ export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderbo
                     </div>
                   </th>
                   <td data-col="1" className="px-4 py-3.5 text-right tnum text-sm font-semibold text-[#1A1919]">
-                    {row.cost === null ? (
-                      <span title="공식 단가 미확인">미공개</span>
+                    {row.value === null ? (
+                      <span title="지능 또는 단가 미확인">미공개</span>
                     ) : (
-                      formatUsdRate(row.cost)
+                      <>
+                        {row.value.toFixed(2)}
+                        {isPareto && (
+                          <span className="ml-1 rounded-[4px] bg-[#E4F222] px-1 py-0.5 tnum text-[10px] font-semibold text-[#1A1919]" title="파레토 최적">PARETO</span>
+                        )}
+                      </>
                     )}
                   </td>
                   <td data-col="2" className="px-4 py-3.5 text-right tnum text-xs text-[#1A1919]">
+                    {row.intelligence === null ? '미공개' : row.intelligence.toFixed(1)}
+                  </td>
+                  <td data-col="3" className="px-4 py-3.5 text-right tnum text-xs text-[#1A1919]">
+                    {row.cost === null ? '미공개' : formatUsdRate(row.cost)}
+                  </td>
+                  <td data-col="4" className="px-4 py-3.5 text-right tnum text-xs text-[#1A1919]">
                     {formatUsdRate(p.inputPer1M)} / {formatUsdRate(p.cachedInputPer1M)} / {formatUsdRate(p.outputPer1M)}
                   </td>
-                  <td data-col="3" className="px-4 py-3.5 tnum text-xs text-[#1A1919]/80">
-                    {m.performanceTier}
-                    {m.isReasoning ? <span className="ml-1 rounded-[4px] bg-[#F3F1EE] px-1 py-0.5 text-[10px]">추론</span> : ''}
-                  </td>
-                  <td data-col="4" className="px-4 py-3.5 text-xs">
+                  <td data-col="5" className="px-4 py-3.5 text-xs">
                     <div className="flex flex-wrap gap-1">
                       {row.plans.slice(0, 3).map((plan) => (
                         <a
@@ -146,7 +239,7 @@ export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderbo
                           href={`/plans?open=${encodeURIComponent(plan.id)}`}
                           className="rounded-[4px] border border-[#E4E1DA] bg-[#FDFDFC] px-1.5 py-0.5 tnum text-[10px] text-[#1A1919]/80 hover:border-[#1A1919]"
                         >
-                          {plan.vendor}
+                          {plan.name}
                         </a>
                       ))}
                       {row.plans.length > 3 && <span className="tnum text-[10px] text-[#1A1919]/50">+{row.plans.length - 3}</span>}
@@ -159,10 +252,7 @@ export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderbo
           </tbody>
         </table>
       </div>
-      {sorted.length > 25 && (
-        <p className="tnum text-xs text-[#1A1919]/55 px-1">상위 25개 표시 · 전체 {sorted.length}개</p>
-      )}
-      {sorted.length === 0 && (
+      {visibleRows.length === 0 && (
         <div className="surface-frame p-10 text-center">
           <p className="text-sm text-[#1A1919]/60">조건과 일치하는 검증 모델이 없습니다.</p>
         </div>

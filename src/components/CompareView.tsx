@@ -322,7 +322,7 @@ export function CompareView({ plans, models }: CompareViewProps) {
                         <div className="flex flex-wrap gap-1">
                           {holder.slice(0, 4).map((p) => (
                             <a key={p.id} href={`/plans?open=${encodeURIComponent(p.id)}`} className="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-1.5 py-0.5 tnum text-[10px] text-[#1A1919]/80 hover:border-[#1A1919]">
-                              {p.vendor}
+                              {p.name}
                             </a>
                           ))}
                         </div>
