@@ -253,7 +253,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                         )}
                       </div>
                       {hasOfficialRate(model) ? (
-                        <div className="rounded-[8px] bg-signal px-2.5 py-1 tnum text-sm font-semibold text-carbon">
+                        <div className="rounded-[8px] bg-carbon px-2.5 py-1 tnum text-sm font-semibold text-paper">
                           {formatTriple(
                             model.officialPricing.inputPer1M,
                             model.officialPricing.cachedInputPer1M,
@@ -355,7 +355,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                     <td data-col="1" className="px-4 py-3.5 tnum text-xs text-carbon">{formatContextTokens(model.contextWindow)}</td>
                     <td data-col="2" className="px-4 py-3.5 tnum text-xs font-semibold text-carbon">
                       {hasOfficialRate(model) ? (
-                        <span className="rounded-[4px] bg-signal px-2 py-0.5">
+                        <span className="rounded-[4px] bg-carbon px-2 py-0.5 text-paper">
                           {formatTriple(model.officialPricing.inputPer1M, model.officialPricing.cachedInputPer1M, model.officialPricing.outputPer1M)}
                         </span>
                       ) : (

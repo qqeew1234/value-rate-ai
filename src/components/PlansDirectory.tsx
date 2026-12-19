@@ -170,7 +170,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-carbon/15 bg-signal p-3.5 flex flex-col justify-between">
+          <div className="rounded-[12px] border border-accent/15 bg-paper p-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="tnum text-xs font-medium uppercase tracking-wider text-carbon">
                 무료 플랜
@@ -275,7 +275,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                   active
                     ? isCautionToggle
                       ? 'vr-pill--caution'
-                      : 'vr-pill--signal'
+                      : 'vr-pill--selected'
                     : 'vr-pill--outline'
                 }`}
               >
@@ -320,7 +320,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                 includeCautionRetired: true,
               });
             }}
-            className="cursor-pointer rounded-[8px] bg-signal px-4 py-2 text-xs font-semibold text-carbon hover:bg-signal-hover"
+            className="cursor-pointer rounded-[8px] bg-carbon px-4 py-2 text-xs font-semibold text-paper hover:bg-carbon-hover"
           >
             필터 초기화
           </button>
@@ -463,7 +463,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
       {compareIds.length > 0 && (
         <div className="sticky bottom-4 z-20 mx-auto max-w-2xl rounded-[12px] bg-accent text-paper px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3 border border-accent-hover">
           <div className="flex items-center gap-2 text-xs">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-signal tnum font-semibold text-carbon">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent tnum font-semibold text-paper">
               {compareIds.length}
             </span>
             <span>개 플랜 비교 선택됨 (최대 4개)</span>
