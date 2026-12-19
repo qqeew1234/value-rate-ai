@@ -1,0 +1,3 @@
+SVG source: Lobe Icons (@lobehub/icons-static-svg 1.107.0)
+https://github.com/lobehub/lobe-icons
+See LICENSE.txt for the package license. Brand marks belong to their respective owners.

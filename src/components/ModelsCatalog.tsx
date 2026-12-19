@@ -19,6 +19,24 @@ type SortKey = 'cost-asc' | 'input-asc' | 'context-desc' | 'name-asc';
 
 const PAGE_SIZE = 50;
 
+const providerLogos = new Map([
+  ['anthropic', 'anthropic'], ['cohere', 'cohere-color'], ['deepseek', 'deepseek-color'],
+  ['google deepmind', 'google-color'], ['meta ai', 'meta-color'], ['minimax', 'minimax-color'],
+  ['openai', 'openai'], ['qwen', 'qwen-color'], ['x-ai', 'xai'], ['z.ai', 'zai'],
+]);
+
+function ModelLogo({ model }: { model: Model }) {
+  const id = (model.apiModelId ?? '').toLowerCase();
+  const family = id.startsWith('anthropic/claude-') ? 'claude-color'
+    : id.startsWith('google/gemini-') ? 'gemini-color'
+    : id.startsWith('x-ai/grok-') ? 'grok'
+    : undefined;
+  const logo = family ?? providerLogos.get(model.provider.trim().toLowerCase());
+  if (!logo) return null;
+
+  return <img src={`/logos/${logo}.svg`} alt="" width={18} height={18} loading="lazy" className="inline-block shrink-0 mr-2 align-middle" />;
+}
+
 export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
   const [modality, setModality] = useState<ModalityTab>('all');
   const [minContext, setMinContext] = useState<number>(0);
@@ -217,7 +235,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
 
                   <div>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-                      <h2 className="text-xl font-normal tracking-[-0.02em] text-[#1A1919] min-w-0">{model.name}</h2>
+                      <h2 className="text-xl font-normal tracking-[-0.02em] text-[#1A1919] min-w-0"><ModelLogo model={model} />{model.name}</h2>
                       <code className="tnum text-[11px] text-[#1A1919]/50 break-all max-w-full">{model.apiModelId}</code>
                     </div>
                     <p className="mt-1.5 text-sm text-[#1A1919]/75 leading-relaxed">{model.summary}</p>
@@ -322,7 +340,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                 return (
                   <tr key={model.id} className="hover:bg-[#F3F1EE]/40">
                     <th className="px-4 py-3.5 text-left font-medium text-[#1A1919]">
-                      <div>{model.name}</div>
+                      <div><ModelLogo model={model} />{model.name}</div>
                       <div className="tnum text-[11px] font-normal text-[#1A1919]/55">
                         {model.provider} · {MODEL_MODALITY_LABELS[model.modality]}
                       </div>
