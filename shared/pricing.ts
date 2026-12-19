@@ -15,6 +15,15 @@ export interface TaskCostInput {
   outputTokens: number;
 }
 
+/**
+ * 프리셋이 대상으로 하는 모델 모달리티.
+ * modality가 null인 멀티모달 프리셋은 텍스트 전용 모델을 제외한다.
+ */
+export function allowedModalitiesForPreset(preset: Pick<TaskPreset, 'modality'>): string[] {
+  if (preset.modality === null) return ['audio', 'image', 'video'];
+  return [preset.modality];
+}
+
 export function effectiveCachedInputRate(model: ModelT): number | null {
   const official = model.officialPricing;
   if (official.inputPer1M === null) return null;
@@ -72,6 +81,37 @@ export function monthlyApiCostUsd(
   return perTask * runsPerMonth;
 }
 
+export interface PresetIntelligence {
+  score: number;
+  metric: 'coding' | 'reasoning' | 'general';
+  /** 전용 벤치마크가 없어 종합 점수(general)로 대체했는지 여부 */
+  usedGeneralFallback: boolean;
+}
+
+/**
+ * 프리셋별 지능 점수와 출처를 함께 반환한다.
+ * 전용 벤치마크가 없으면 종합 점수로 대체하되, 대체 사실을 호출부에서 표시할 수 있게 한다.
+ */
+export function intelligenceDetailForPreset(
+  model: ModelT,
+  presetId: string
+): PresetIntelligence | null {
+  const b = model.benchmarks;
+  if (!b) return null;
+  if (presetId === 'coding') {
+    if (b.coding !== null) return { score: b.coding, metric: 'coding', usedGeneralFallback: false };
+    if (b.general !== null) return { score: b.general, metric: 'general', usedGeneralFallback: true };
+    return null;
+  }
+  if (presetId === 'reasoning') {
+    if (b.reasoning !== null) return { score: b.reasoning, metric: 'reasoning', usedGeneralFallback: false };
+    if (b.general !== null) return { score: b.general, metric: 'general', usedGeneralFallback: true };
+    return null;
+  }
+  if (b.general !== null) return { score: b.general, metric: 'general', usedGeneralFallback: false };
+  return null;
+}
+
 /**
  * 프리셋별 지능 점수 선택 매핑
  */
@@ -79,11 +119,7 @@ export function intelligenceForPreset(
   model: ModelT,
   presetId: string
 ): number | null {
-  const b = model.benchmarks;
-  if (!b) return null;
-  if (presetId === 'coding') return b.coding ?? b.general;
-  if (presetId === 'reasoning') return b.reasoning ?? b.general;
-  return b.general;
+  return intelligenceDetailForPreset(model, presetId)?.score ?? null;
 }
 
 /**

@@ -9,7 +9,13 @@ import {
   isFirstPartyUrl,
   FirstPartyUrlSchema,
 } from '../shared/schema.ts';
-import { costPerTaskUsd, costPerTaskFromPreset } from '../shared/pricing.ts';
+import {
+  allowedModalitiesForPreset,
+  computeValueRateScore,
+  costPerTaskUsd,
+  costPerTaskFromPreset,
+  intelligenceDetailForPreset,
+} from '../shared/pricing.ts';
 import { formatUsdRate, splitInlineCode } from '../src/lib/format.ts';
 
 const plans = PlansDatasetSchema.parse(
@@ -78,6 +84,37 @@ describe('cost per task formula', () => {
       outputTokens: coding.outputTokens,
     });
     assert.equal(viaPreset, manual);
+  });
+});
+
+describe('preset intelligence & value score', () => {
+  it('prefers preset benchmark and flags general fallback', () => {
+    const model = JSON.parse(JSON.stringify(models[0]));
+    model.benchmarks = { general: 70, coding: 62, reasoning: null, sourceUrl: null };
+    assert.deepEqual(intelligenceDetailForPreset(model, 'coding'), {
+      score: 62,
+      metric: 'coding',
+      usedGeneralFallback: false,
+    });
+    assert.deepEqual(intelligenceDetailForPreset(model, 'reasoning'), {
+      score: 70,
+      metric: 'general',
+      usedGeneralFallback: true,
+    });
+    model.benchmarks = { general: null, coding: null, reasoning: null, sourceUrl: null };
+    assert.equal(intelligenceDetailForPreset(model, 'coding'), null);
+  });
+
+  it('value score is null without inputs and finite at zero cost', () => {
+    assert.equal(computeValueRateScore(null, 0.5), null);
+    assert.equal(computeValueRateScore(60, null), null);
+    const free = computeValueRateScore(60, 0);
+    assert.ok(free !== null && Number.isFinite(free) && free > 0);
+  });
+
+  it('multimodal presets exclude text-only models', () => {
+    assert.deepEqual(allowedModalitiesForPreset({ modality: 'text' }), ['text']);
+    assert.deepEqual(allowedModalitiesForPreset({ modality: null }), ['audio', 'image', 'video']);
   });
 });
 

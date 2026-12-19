@@ -8,7 +8,12 @@ import {
   getTaskPresets,
 } from '../lib/data';
 import { formatUsdRate, formatUtcTimestamp, splitInlineCode } from '../lib/format';
-import { costPerTaskFromPreset, intelligenceForPreset, computeValueRateScore } from '../../shared/pricing';
+import {
+  allowedModalitiesForPreset,
+  costPerTaskFromPreset,
+  intelligenceForPreset,
+  valueRateScoreForPreset,
+} from '../../shared/pricing';
 import { TaskCostLeaderboard } from '../components/TaskCostLeaderboard';
 import { SubscriptionBreakeven } from '../components/SubscriptionBreakeven';
 
@@ -22,21 +27,23 @@ const activeModels = models.filter((m) => m.status === 'active');
 const activePlans = plans.filter((p) => p.status === 'active');
 const codingPreset = presets.find((p) => p.id === 'coding');
 
-const valueRows = activeModels
-  .map((m) => {
-    const cost =
-      codingPreset && m.officialPricing.inputPer1M !== null && m.officialPricing.outputPer1M !== null
-        ? costPerTaskFromPreset(m, codingPreset)
-        : null;
-    const intelligence = codingPreset ? intelligenceForPreset(m, codingPreset.id) : null;
-    const value =
-      intelligence !== null && cost !== null
-        ? computeValueRateScore(intelligence, cost)
-        : null;
-    return { model: m, cost, intelligence, value };
-  })
-  .filter((r) => r.value !== null)
-  .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+const valueRows = codingPreset
+  ? activeModels
+      .filter((m) => allowedModalitiesForPreset(codingPreset).includes(m.modality))
+      .map((m) => {
+        const cost = costPerTaskFromPreset(m, codingPreset);
+        const intelligence = intelligenceForPreset(m, codingPreset.id);
+        const value = valueRateScoreForPreset(m, codingPreset);
+        return { model: m, cost, intelligence, value };
+      })
+      .filter((r) => r.value !== null && r.cost !== null && r.intelligence !== null)
+      .sort(
+        (a, b) =>
+          (b.value ?? 0) - (a.value ?? 0) ||
+          (a.cost ?? Number.POSITIVE_INFINITY) - (b.cost ?? Number.POSITIVE_INFINITY) ||
+          a.model.name.localeCompare(b.model.name)
+      )
+  : [];
 const topValueModel = valueRows[0] ?? null;
 
 const latestVerifiedAt =
@@ -66,7 +73,7 @@ const recentBriefings = briefings.slice(0, 3);
       </p>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
         <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
-          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">검증된 가성비 모델</span>
+          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">활성 검증 모델</span>
           <span class="tnum text-3xl font-normal">{activeModels.length}</span>
           <span class="text-xs text-white/55 block mt-1">전체 {models.length}개 중 검증 활성</span>
         </div>
