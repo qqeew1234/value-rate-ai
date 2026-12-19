@@ -1,8 +1,8 @@
 [
   {
     "id": "coding",
-    "label": "코딩 · 리팩터링",
-    "description": "에이전틱 멀티스텝 코드 작성·디버깅·리팩터링 루프. 반복 호출로 컨텍스트 캐시 적중률이 높은 작업.",
+    "label": "에이전트 코딩",
+    "description": "에이전트(코딩 에이전트)의 멀티스텝 코드 작성·디버깅·리팩터링 루프. 반복 호출로 컨텍스트 캐시 적중률이 높은 작업.",
     "inputTokens": 8000,
     "cachedInputTokens": 6000,
     "outputTokens": 1200,
