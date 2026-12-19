@@ -25,6 +25,11 @@ const providerLogos = new Map([
   ['openai', 'openai'], ['qwen', 'qwen-color'], ['x-ai', 'xai'], ['z.ai', 'zai'],
 ]);
 
+function hasOfficialRate(model: Model): boolean {
+  const p = model.officialPricing;
+  return p.inputPer1M !== null || p.cachedInputPer1M !== null || p.outputPer1M !== null;
+}
+
 function ModelLogo({ model }: { model: Model }) {
   const id = (model.apiModelId ?? '').toLowerCase();
   const family = id.startsWith('anthropic/claude-') ? 'claude-color'
@@ -131,11 +136,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setModality(tab.id)}
-                  className={`flex-none cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? 'bg-[#1A1919] text-[#FDFDFC]'
-                      : 'bg-[#F3F1EE] text-[#1A1919]/75 hover:bg-[#EAE7E1]'
-                  }`}
+                  className={`vr-pill ${active ? 'vr-pill--active' : 'vr-pill--idle'}`}
                 >
                   {tab.label}
                 </button>
@@ -144,22 +145,22 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <div className="relative w-full sm:w-56">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#1A1919]/45" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-carbon/65" aria-hidden="true" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="모델명, 제조사 검색..."
                 aria-label="모델 카탈로그 검색"
-                className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 pl-8 pr-3 py-1.5 text-xs text-[#1A1919] focus:bg-[#FDFDFC]"
+                className="w-full rounded-[8px] border border-hairline bg-stone/70 pl-8 pr-3 py-1.5 text-xs text-carbon focus:bg-paper"
               />
             </div>
-            <div className="inline-flex self-start sm:self-auto rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE] p-0.5 shrink-0">
-              <button type="button" aria-pressed={viewMode === 'cards'} onClick={() => setViewMode('cards')} className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2.5 py-1 text-xs ${viewMode === 'cards' ? 'bg-[#FDFDFC] text-[#1A1919] shadow-xs font-medium' : 'text-[#1A1919]/65'}`}>
+            <div className="inline-flex self-start sm:self-auto rounded-[8px] border border-hairline bg-stone p-0.5 shrink-0">
+              <button type="button" aria-pressed={viewMode === 'cards'} onClick={() => setViewMode('cards')} className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2.5 py-1 text-xs ${viewMode === 'cards' ? 'bg-paper text-carbon shadow-xs font-medium' : 'text-carbon/65'}`}>
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>카드</span>
               </button>
-              <button type="button" aria-pressed={viewMode === 'table'} onClick={() => setViewMode('table')} className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2.5 py-1 text-xs ${viewMode === 'table' ? 'bg-[#FDFDFC] text-[#1A1919] shadow-xs font-medium' : 'text-[#1A1919]/65'}`}>
+              <button type="button" aria-pressed={viewMode === 'table'} onClick={() => setViewMode('table')} className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2.5 py-1 text-xs ${viewMode === 'table' ? 'bg-paper text-carbon shadow-xs font-medium' : 'text-carbon/65'}`}>
                 <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>원장 표</span>
               </button>
@@ -167,10 +168,10 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-[#E4E1DA]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-hairline">
           <div className="space-y-1.5">
             <label htmlFor="min-context-select" className="ledger-label block">최소 컨텍스트 길이</label>
-            <select id="min-context-select" value={minContext} onChange={(e) => setMinContext(Number(e.target.value))} className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 px-3 py-1.5 tnum text-xs text-[#1A1919]">
+            <select id="min-context-select" value={minContext} onChange={(e) => setMinContext(Number(e.target.value))} className="w-full rounded-[8px] border border-hairline bg-stone/70 px-3 py-1.5 tnum text-xs text-carbon">
               <option value={0}>제한 없음 (전체)</option>
               <option value={131072}>128K 토큰 이상</option>
               <option value={262144}>256K 토큰 이상</option>
@@ -179,7 +180,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
           </div>
           <div className="space-y-1.5">
             <label htmlFor="preset-select" className="ledger-label block">작업 프리셋 (작업당 비용 기준)</label>
-            <select id="preset-select" value={presetId} onChange={(e) => setPresetId(e.target.value)} className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 px-3 py-1.5 text-xs text-[#1A1919]">
+            <select id="preset-select" value={presetId} onChange={(e) => setPresetId(e.target.value)} className="w-full rounded-[8px] border border-hairline bg-stone/70 px-3 py-1.5 text-xs text-carbon">
               {presets.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.label}
@@ -192,7 +193,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
               <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
               정렬 기준
             </label>
-            <select id="model-sort-select" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)} className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 px-3 py-1.5 text-xs text-[#1A1919]">
+            <select id="model-sort-select" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)} className="w-full rounded-[8px] border border-hairline bg-stone/70 px-3 py-1.5 text-xs text-carbon">
               <option value="cost-asc">작업당 비용 최저순 (프리셋 기준)</option>
               <option value="input-asc">입력 1M 단가 최저순</option>
               <option value="context-desc">컨텍스트 길이 최대순</option>
@@ -203,8 +204,8 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
       </section>
 
       <div className="flex items-center justify-between px-1">
-        <p className="tnum text-xs text-[#1A1919]/65">
-          검증 모델 <strong className="text-[#1A1919]">{filteredModels.length}</strong>종 · 작업당 비용은 프리셋 <strong>{preset.label}</strong> 기준입니다.
+        <p className="tnum text-xs text-carbon/65">
+          검증 모델 <strong className="text-carbon">{filteredModels.length}</strong>종 · 작업당 비용은 프리셋 <strong>{preset.label}</strong> 기준입니다.
         </p>
       </div>
 
@@ -219,55 +220,61 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="ledger-label">{model.provider}</span>
-                      <span className="rounded-full bg-[#F3F1EE] border border-[#E4E1DA] px-2.5 py-0.5 text-[11px] whitespace-nowrap text-[#1A1919]/80">
+                      <span className="vr-badge vr-badge--soft">
                         {MODEL_MODALITY_LABELS[model.modality]}
                       </span>
                       {model.status === 'caution' && (
-                        <span className="rounded-full bg-[#FEF3EB] border border-[#F5D0B5] px-2.5 py-0.5 text-[11px] font-medium text-[#9A3412]">
+                        <span className="vr-badge vr-badge--caution whitespace-normal">
                           주의 · 미검증{model.cautionReason ? ` — ${model.cautionReason}` : ''}
                         </span>
                       )}
                     </div>
-                    <span className="rounded-[4px] bg-[#1A1919] px-2 py-0.5 tnum text-[11px] text-[#FDFDFC]">
+                    <span className="rounded-[4px] bg-carbon px-2 py-0.5 tnum text-xs text-paper">
                       CTX {formatContextTokens(model.contextWindow)}
                     </span>
                   </div>
 
                   <div>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-                      <h2 className="text-xl font-normal tracking-[-0.02em] text-[#1A1919] min-w-0"><ModelLogo model={model} />{model.name}</h2>
-                      <code className="tnum text-[11px] text-[#1A1919]/50 break-all max-w-full">{model.apiModelId}</code>
+                      <h2 className="text-xl font-normal tracking-[-0.02em] text-carbon min-w-0"><ModelLogo model={model} />{model.name}</h2>
+                      <code className="tnum text-xs text-carbon/65 break-all max-w-full">{model.apiModelId}</code>
                     </div>
-                    <p className="mt-1.5 text-sm text-[#1A1919]/75 leading-relaxed">{model.summary}</p>
+                    <p className="mt-1.5 text-sm text-carbon/75 leading-relaxed">{model.summary}</p>
                   </div>
 
-                  <div className="rounded-[12px] border border-[#E4E1DA] bg-[#F3F1EE] p-3 space-y-2.5">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#E4E1DA]">
+                  <div className="rounded-[12px] border border-hairline bg-stone p-3 space-y-2.5">
+                    <div className="flex items-center justify-between pb-2 border-b border-hairline">
                       <div>
-                        <span className="tnum text-[10px] uppercase tracking-wider text-[#1A1919]/60 block">
+                        <span className="tnum text-xs uppercase tracking-wider text-carbon/65 block">
                           제조사 공식 단가 (입력 / 캐시 / 출력 1M)
                         </span>
                         {model.officialPricing.unitNote && (
-                          <span className="text-[11px] text-[#1A1919]/55">{model.officialPricing.unitNote}</span>
+                          <span className="text-xs text-carbon/65">{model.officialPricing.unitNote}</span>
                         )}
                       </div>
-                      <div className="rounded-[8px] bg-[#E4F222] px-2.5 py-1 tnum text-sm font-semibold text-[#1A1919]">
-                        {formatTriple(
-                          model.officialPricing.inputPer1M,
-                          model.officialPricing.cachedInputPer1M,
-                          model.officialPricing.outputPer1M
-                        )}
-                      </div>
+                      {hasOfficialRate(model) ? (
+                        <div className="rounded-[8px] bg-signal px-2.5 py-1 tnum text-sm font-semibold text-carbon">
+                          {formatTriple(
+                            model.officialPricing.inputPer1M,
+                            model.officialPricing.cachedInputPer1M,
+                            model.officialPricing.outputPer1M
+                          )}
+                        </div>
+                      ) : (
+                        <div className="rounded-[8px] border border-hairline bg-paper px-2.5 py-1 text-xs font-medium text-carbon/65">
+                          단가 미공개
+                        </div>
+                      )}
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#1A1919]/60">작업당 예상 비용 ({preset.label})</span>
-                      <span className="tnum font-semibold text-[#1A1919]">
+                      <span className="text-carbon/65">작업당 예상 비용 ({preset.label})</span>
+                      <span className="tnum font-semibold text-carbon">
                         {cost === null ? '미공개' : formatUsdRate(cost)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#1A1919]/60">성능 티어</span>
-                      <span className="tnum text-[#1A1919]">
+                      <span className="text-carbon/65">성능 티어</span>
+                      <span className="tnum text-carbon">
                         {model.performanceTier}
                         {model.isReasoning ? ' · 추론' : ''}
                       </span>
@@ -281,21 +288,21 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                         <a
                           key={plan.id}
                           href={`/plans?open=${encodeURIComponent(plan.id)}`}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#E4E1DA] bg-[#FDFDFC] px-2.5 py-1 text-xs text-[#1A1919] hover:border-[#1A1919] hover:bg-[#F3F1EE] transition-colors"
+                          className="inline-flex items-center gap-1 rounded-full border border-hairline bg-paper px-2.5 py-1 text-xs text-carbon hover:border-carbon hover:bg-stone transition-colors"
                         >
                           <span>{plan.name}</span>
                         </a>
                       ))}
-                      {plansForModel.length === 0 && <span className="text-xs text-[#1A1919]/50">—</span>}
-                      {plansForModel.length > 6 && <span className="tnum text-[10px] text-[#1A1919]/50">+{plansForModel.length - 6}</span>}
+                      {plansForModel.length === 0 && <span className="text-xs text-carbon/65">—</span>}
+                      {plansForModel.length > 6 && <span className="tnum text-xs text-carbon/65">+{plansForModel.length - 6}</span>}
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E4E1DA] flex flex-wrap items-center justify-between gap-2">
+                <div className="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1.5">
                     {model.highlights.slice(0, 4).map((tag) => (
-                      <span key={tag} className="rounded-[4px] bg-[#F3F1EE] border border-[#E4E1DA] px-2 py-0.5 tnum text-[11px] text-[#1A1919]/75">
+                      <span key={tag} className="rounded-[4px] bg-stone border border-hairline px-2 py-0.5 tnum text-xs text-carbon/75">
                         {tag}
                       </span>
                     ))}
@@ -305,11 +312,11 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                       href={model.sourceUrls[0]}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-[8px] border border-[#E4E1DA] bg-[#FDFDFC] px-2.5 py-1.5 tnum text-xs text-[#1A1919]/70 hover:bg-[#F3F1EE]"
+                      className="inline-flex items-center gap-1 rounded-[8px] border border-hairline bg-paper px-2.5 py-1.5 tnum text-xs text-carbon/70 hover:bg-stone"
                     >
                       <span>출처</span>
                     </a>
-                    <a href="/calculator" className="inline-flex items-center gap-1 rounded-[8px] bg-[#1A1919] px-2.5 py-1.5 text-xs text-[#FDFDFC] hover:bg-[#323030]">
+                    <a href="/calculator" className="inline-flex items-center gap-1 rounded-[8px] bg-carbon px-2.5 py-1.5 text-xs text-paper hover:bg-carbon-hover">
                       <span>손익분기</span>
                     </a>
                   </div>
@@ -325,7 +332,7 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
               가성비 AI 모델 제조사 공식 단가 및 작업당 비용 비교표
             </caption>
             <thead>
-              <tr className="border-b border-[#E4E1DA] text-left">
+              <tr className="border-b border-hairline text-left">
                 <th className="px-4 py-3 ledger-label">모델 / 제조사</th>
                 <th className="px-4 py-3 ledger-label">컨텍스트</th>
                 <th className="px-4 py-3 ledger-label">제조사 공식 단가 (입/캐시/출)</th>
@@ -333,31 +340,35 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
                 <th className="px-4 py-3 ledger-label">제공 플랜</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4E1DA]">
+            <tbody className="divide-y divide-hairline">
               {visibleModels.map((model) => {
                 const cost = costOf(model);
                 const plansForModel = planByModel.get(model.id) ?? [];
                 return (
-                  <tr key={model.id} className="hover:bg-[#F3F1EE]/40">
-                    <th className="px-4 py-3.5 text-left font-medium text-[#1A1919]">
+                  <tr key={model.id} className="hover:bg-stone/40">
+                    <th className="px-4 py-3.5 text-left font-medium text-carbon">
                       <div><ModelLogo model={model} />{model.name}</div>
-                      <div className="tnum text-[11px] font-normal text-[#1A1919]/55">
+                      <div className="tnum text-xs font-normal text-carbon/65">
                         {model.provider} · {MODEL_MODALITY_LABELS[model.modality]}
                       </div>
                     </th>
-                    <td data-col="1" className="px-4 py-3.5 tnum text-xs text-[#1A1919]">{formatContextTokens(model.contextWindow)}</td>
-                    <td data-col="2" className="px-4 py-3.5 tnum text-xs font-semibold text-[#1A1919]">
-                      <span className="rounded-[4px] bg-[#E4F222] px-2 py-0.5">
-                        {formatTriple(model.officialPricing.inputPer1M, model.officialPricing.cachedInputPer1M, model.officialPricing.outputPer1M)}
-                      </span>
+                    <td data-col="1" className="px-4 py-3.5 tnum text-xs text-carbon">{formatContextTokens(model.contextWindow)}</td>
+                    <td data-col="2" className="px-4 py-3.5 tnum text-xs font-semibold text-carbon">
+                      {hasOfficialRate(model) ? (
+                        <span className="rounded-[4px] bg-signal px-2 py-0.5">
+                          {formatTriple(model.officialPricing.inputPer1M, model.officialPricing.cachedInputPer1M, model.officialPricing.outputPer1M)}
+                        </span>
+                      ) : (
+                        <span className="font-normal text-carbon/65" title="공식 단가 미확인">—</span>
+                      )}
                     </td>
-                    <td data-col="3" className="px-4 py-3.5 text-right tnum text-xs text-[#1A1919]">
+                    <td data-col="3" className="px-4 py-3.5 text-right tnum text-xs text-carbon">
                       {cost === null ? '미공개' : formatUsdRate(cost)}
                     </td>
                     <td data-col="4" className="px-4 py-3.5 text-xs">
                       <div className="flex flex-wrap gap-1">
                         {plansForModel.slice(0, 4).map((plan) => (
-                          <a key={plan.id} href={`/plans?open=${encodeURIComponent(plan.id)}`} className="rounded-[4px] border border-[#E4E1DA] bg-[#FDFDFC] px-1.5 py-0.5 tnum text-[10px] text-[#1A1919]/80 hover:border-[#1A1919]">
+                          <a key={plan.id} href={`/plans?open=${encodeURIComponent(plan.id)}`} className="rounded-[4px] border border-hairline bg-paper px-1.5 py-0.5 tnum text-xs text-carbon/80 hover:border-carbon">
                             {plan.name}
                           </a>
                         ))}
@@ -373,10 +384,10 @@ export function ModelsCatalog({ models, plans, presets }: ModelsCatalogProps) {
 
       {remainingCount > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-          <button type="button" onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)} className="cursor-pointer rounded-[8px] bg-[#1A1919] px-4 py-2 text-xs font-medium text-[#FDFDFC] hover:bg-[#323030] transition-colors">
+          <button type="button" onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)} className="cursor-pointer rounded-[8px] bg-carbon px-4 py-2 text-xs font-medium text-paper hover:bg-carbon-hover transition-colors">
             50개 더 보기 (남은 {remainingCount}종)
           </button>
-          <button type="button" onClick={() => setVisibleCount(filteredModels.length)} className="cursor-pointer rounded-[8px] border border-[#E4E1DA] bg-[#FDFDFC] px-4 py-2 text-xs text-[#1A1919]/80 hover:bg-[#F3F1EE] transition-colors">
+          <button type="button" onClick={() => setVisibleCount(filteredModels.length)} className="cursor-pointer rounded-[8px] border border-hairline bg-paper px-4 py-2 text-xs text-carbon/80 hover:bg-stone transition-colors">
             전체 {filteredModels.length}종 모두 보기
           </button>
         </div>

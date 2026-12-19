@@ -45,6 +45,35 @@ const valueRows = codingPreset
       )
   : [];
 const topValueModel = valueRows[0] ?? null;
+// Fallback when no verified benchmark scores exist: feature the lowest verified cost-per-task model.
+const costRows = codingPreset
+  ? activeModels
+      .filter((m) => allowedModalitiesForPreset(codingPreset).includes(m.modality))
+      .map((m) => ({ model: m, cost: costPerTaskFromPreset(m, codingPreset) }))
+      .filter((r): r is { model: (typeof activeModels)[number]; cost: number } => r.cost !== null)
+      .sort(
+        (a, b) => a.cost - b.cost || a.model.name.localeCompare(b.model.name)
+      )
+  : [];
+const topCostModel = costRows[0] ?? null;
+
+const heroPick = topValueModel
+  ? {
+      label: '프리셋 가성비 1위 모델',
+      name: topValueModel.model.name,
+      meta: `지능 ${(topValueModel.intelligence ?? 0).toFixed(1)} · 1회 ${formatUsdRate(topValueModel.cost)}`,
+    }
+  : topCostModel
+    ? {
+        label: '프리셋 최저 비용 모델',
+        name: topCostModel.model.name,
+        meta: `${codingPreset?.label ?? '에이전트 코딩'} 1회 ${formatUsdRate(topCostModel.cost)} · 벤치마크 미검증`,
+      }
+    : {
+        label: '프리셋 추천 모델',
+        name: '—',
+        meta: '검증된 비용·벤치마크 없음',
+      };
 
 const latestVerifiedAt =
   [...plans, ...models]
@@ -57,52 +86,50 @@ const recentBriefings = briefings.slice(0, 3);
 <BaseLayout title="작업 1회당 가성비 AI 모델 비교 · 추천" currentPath="/">
   <div class="space-y-8">
     <!-- Hero: Carbon Ledger Block -->
-    <section class="rounded-[12px] bg-[#1A1919] text-[#FDFDFC] p-6 sm:p-10 space-y-5">
+    <section class="rounded-[12px] bg-carbon text-paper p-6 sm:p-10 space-y-5">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="rounded-full bg-[#E4F222] px-3 py-1 tnum text-[11px] font-semibold text-[#1A1919]">1ST-PARTY VERIFIED LEDGER</span>
-        <span class="tnum text-xs uppercase tracking-wider text-white/60">Daily 00:00 UTC auto-sync</span>
+        <span class="vr-badge vr-badge--signal px-3 py-1">1ST-PARTY VERIFIED LEDGER</span>
+        <span class="tnum text-xs uppercase tracking-wider text-white/70">Daily 00:00 UTC auto-sync</span>
       </div>
       <h1 class="display-h1 text-4xl sm:text-5xl max-w-3xl">
         작업 1회당 가성비가 뛰어난<br />
-        <span class="text-[#FDFDFC]/65">AI 모델을 작업 유형별로 비교합니다.</span>
+        <span class="text-paper/65">AI 모델을 작업 유형별로 비교합니다.</span>
       </h1>
       <p class="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed">
         단순 1M 토큰 단가가 아니라 작업 1회당 예상 비용(Cost per Task) 기준으로 모델을 비교·추천하고,
         개인·개발자·팀 관점의 가성비 구독 플랜 원장을 함께 제공합니다. 공식 API·공식 문서 화이트리스트로만
-        검증하며 확인되지 않은 수치는 추측 없이 <span class="text-[#E4F222]">미공개</span>로 표기합니다.
+        검증하며 확인되지 않은 수치는 추측 없이 <span class="text-signal">미공개</span>로 표기합니다.
       </p>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
         <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
-          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">활성 검증 모델</span>
+          <span class="tnum text-xs uppercase tracking-wider text-white/70 block">활성 검증 모델</span>
           <span class="tnum text-3xl font-normal">{activeModels.length}</span>
-          <span class="text-xs text-white/55 block mt-1">전체 {models.length}개 중 검증 활성</span>
+          <span class="text-xs text-white/70 block mt-1">전체 {models.length}개 중 검증 활성</span>
         </div>
-        <div class="rounded-[12px] bg-[#E4F222] text-[#1A1919] p-4">
-          <span class="tnum text-[11px] uppercase tracking-wider font-medium block">활성 구독 플랜</span>
+        <div class="rounded-[12px] bg-signal text-carbon p-4">
+          <span class="tnum text-xs uppercase tracking-wider font-medium block">활성 구독 플랜</span>
           <span class="tnum text-3xl font-medium">{activePlans.length}</span>
           <span class="text-xs block mt-1 opacity-75">무료 {kpis.freeCount}개 포함</span>
         </div>
         <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
-          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">프리셋 가성비 1위 모델</span>
+          <span class="tnum text-xs uppercase tracking-wider text-white/70 block">{heroPick.label}</span>
           <span class="tnum text-sm font-normal block pt-2">
-            {topValueModel ? topValueModel.model.name : '—'}
+            {heroPick.name}
           </span>
-          <span class="text-xs text-white/55 block mt-1">
-            {topValueModel
-              ? `지능 ${(topValueModel.intelligence ?? 0).toFixed(1)} · 1회 ${formatUsdRate(topValueModel.cost)}`
-              : '검증된 벤치마크 없음'}
+          <span class="text-xs text-white/70 block mt-1">
+            {heroPick.meta}
           </span>
         </div>
         <div class="rounded-[12px] bg-white/5 border border-white/10 p-4">
-          <span class="tnum text-[11px] uppercase tracking-wider text-white/55 block">마지막 자동 검증</span>
+          <span class="tnum text-xs uppercase tracking-wider text-white/70 block">마지막 자동 검증</span>
           <span class="tnum text-sm font-normal block pt-2">{formatUtcTimestamp(latestVerifiedAt)}</span>
-          <span class="text-xs text-white/55 block mt-1">GitHub Actions 일일 동기화</span>
+          <span class="text-xs text-white/70 block mt-1">GitHub Actions 일일 동기화</span>
         </div>
       </div>
       <div class="flex flex-wrap gap-2 pt-2">
-        <a href="/plans" class="rounded-[8px] bg-[#E4F222] px-4 py-2.5 text-sm font-semibold text-[#1A1919] hover:bg-[#D9E815]">구독 플랜 원장 탐색</a>
-        <a href="/models" class="rounded-[8px] bg-white/10 px-4 py-2.5 text-sm text-[#FDFDFC] hover:bg-white/15 border border-white/15">모델 카탈로그</a>
-        <a href="/calculator" class="rounded-[8px] bg-white/10 px-4 py-2.5 text-sm text-[#FDFDFC] hover:bg-white/15 border border-white/15">구독 vs API 계산기</a>
+        <a href="/plans" class="rounded-[8px] bg-signal px-4 py-2.5 text-sm font-semibold text-carbon hover:bg-signal-hover">구독 플랜 원장 탐색</a>
+        <a href="/models" class="rounded-[8px] bg-white/10 px-4 py-2.5 text-sm text-paper hover:bg-white/15 border border-white/15">모델 카탈로그</a>
+        <a href="/calculator" class="rounded-[8px] bg-white/10 px-4 py-2.5 text-sm text-paper hover:bg-white/15 border border-white/15">구독 vs API 계산기</a>
       </div>
     </section>
 
@@ -112,8 +139,8 @@ const recentBriefings = briefings.slice(0, 3);
     <!-- Recommended plan strip by tier -->
     <section aria-label="티어별 추천 구독 플랜" class="space-y-3">
       <div class="flex items-center justify-between px-1">
-        <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">가격대별 대표 구독 플랜</h2>
-        <a href="/plans" class="tnum text-xs text-[#1A1919]/65 underline underline-offset-4 hover:text-[#1A1919]">전체 플랜 보기 →</a>
+        <h2 class="text-lg font-normal tracking-[-0.02em] text-carbon">가격대별 대표 구독 플랜</h2>
+        <a href="/plans" class="tnum text-xs text-carbon/65 underline underline-offset-4 hover:text-carbon">전체 플랜 보기 →</a>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {[
@@ -136,12 +163,12 @@ const recentBriefings = briefings.slice(0, 3);
             <a href={`/plans?open=${rep.id}`} class="ledger-card p-4 block space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="ledger-label">{label}</span>
-                <span class="rounded-full bg-[#E4F222] px-2 py-0.5 tnum text-[10px] font-semibold text-[#1A1919]">대표</span>
+                <span class="vr-badge vr-badge--signal">대표</span>
               </div>
-              <h3 class="text-base font-normal text-[#1A1919]">
+              <h3 class="text-base font-normal text-carbon">
                 {rep.vendor} {rep.name}
               </h3>
-              <p class="tnum text-sm text-[#1A1919]">
+              <p class="tnum text-sm text-carbon">
                 {formatUsdRate(rep.monthlyPriceUsd)}/월
               </p>
             </a>
@@ -153,8 +180,8 @@ const recentBriefings = briefings.slice(0, 3);
     <!-- Calculator preview -->
     <section aria-label="구독 vs API 손익분기 계산기 미리보기" class="space-y-3">
       <div class="flex items-center justify-between px-1">
-        <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">구독 vs API 손익분기 계산기 (미리보기)</h2>
-        <a href="/calculator" class="tnum text-xs text-[#1A1919]/65 underline underline-offset-4 hover:text-[#1A1919]">전체 계산기 열기 →</a>
+        <h2 class="text-lg font-normal tracking-[-0.02em] text-carbon">구독 vs API 손익분기 계산기 (미리보기)</h2>
+        <a href="/calculator" class="tnum text-xs text-carbon/65 underline underline-offset-4 hover:text-carbon">전체 계산기 열기 →</a>
       </div>
       <SubscriptionBreakeven client:load models={models} plans={plans} presets={presets} compactPreview={true} />
     </section>
@@ -162,18 +189,18 @@ const recentBriefings = briefings.slice(0, 3);
     <!-- Recent briefings -->
     <section aria-label="최근 자동 브리핑" class="space-y-3">
       <div class="flex items-center justify-between px-1">
-        <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">최근 자동 브리핑</h2>
-        <a href="/briefings" class="tnum text-xs text-[#1A1919]/65 underline underline-offset-4 hover:text-[#1A1919]">브리핑 로그 전체 →</a>
+        <h2 class="text-lg font-normal tracking-[-0.02em] text-carbon">최근 자동 브리핑</h2>
+        <a href="/briefings" class="tnum text-xs text-carbon/65 underline underline-offset-4 hover:text-carbon">브리핑 로그 전체 →</a>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         {recentBriefings.map((b) => (
           <a href="/briefings" class="ledger-card p-4 block space-y-2">
-            <span class="tnum text-[11px] text-[#1A1919]/55">{b.date} · {b.type}</span>
-            <h3 class="text-sm font-medium leading-snug text-[#1A1919]">{b.title}</h3>
-            <p class="text-xs text-[#1A1919]/65 leading-relaxed line-clamp-3">
+            <span class="tnum text-xs text-carbon/65">{b.date} · {b.type}</span>
+            <h3 class="text-sm font-medium leading-snug text-carbon">{b.title}</h3>
+            <p class="text-xs text-carbon/65 leading-relaxed line-clamp-3">
               {splitInlineCode(b.summary).map((seg) =>
                 seg.isCode ? (
-                  <code class="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-1 py-0.5 tnum text-[0.9em] text-[#1A1919]">{seg.text}</code>
+                  <code class="rounded-[4px] border border-hairline bg-stone px-1 py-0.5 tnum text-[0.9em] text-carbon">{seg.text}</code>
                 ) : (
                   seg.text
                 )

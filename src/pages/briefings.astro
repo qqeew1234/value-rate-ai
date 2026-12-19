@@ -10,9 +10,9 @@ const planName = new Map(plans.map((p) => [p.id, `${p.vendor} ${p.name}`]));
 const modelName = new Map(models.map((m) => [m.id, m.name]));
 
 const severityStyle: Record<string, string> = {
-  signal: 'bg-[#E4F222] text-[#1A1919] font-semibold',
-  info: 'bg-[#F3F1EE] border border-[#E4E1DA] text-[#1A1919]/80',
-  caution: 'bg-[#FEF3EB] border border-[#F5D0B5] text-[#9A3412] font-medium',
+  signal: 'vr-badge--signal',
+  info: 'vr-badge--soft',
+  caution: 'vr-badge--caution',
 };
 const severityLabel: Record<string, string> = {
   signal: 'SIGNAL',
@@ -28,8 +28,8 @@ const severityLabel: Record<string, string> = {
 >
   <div class="space-y-5">
     <div>
-      <h1 class="display-h1 text-3xl sm:text-4xl text-[#1A1919]">자동 브리핑 로그</h1>
-      <p class="mt-2 text-sm text-[#1A1919]/65 max-w-2xl leading-relaxed">
+      <h1 class="display-h1 text-3xl sm:text-4xl text-carbon">자동 브리핑 로그</h1>
+      <p class="mt-2 text-sm text-carbon/65 max-w-2xl leading-relaxed">
         일일 수집기(Tier 1 공식 API · Tier 2 공식 문서 구조화 추출)가 감지한 가격 인하, 신규 저비용 모델 출시,
         구독료 변동·한도 변경, 서비스 종료 공지를 날짜순으로 기록합니다.
       </p>
@@ -41,32 +41,32 @@ const severityLabel: Record<string, string> = {
           <article class="ledger-card p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class:list={['rounded-full px-2.5 py-0.5 tnum text-[11px]', severityStyle[b.severity]]}>
+                <span class:list={['vr-badge', severityStyle[b.severity]]}>
                   {severityLabel[b.severity]}
                 </span>
-                <span class="rounded-full bg-[#F3F1EE] border border-[#E4E1DA] px-2.5 py-0.5 text-[11px] text-[#1A1919]/80">
+                <span class="vr-badge vr-badge--soft">
                   {BRIEFING_TYPE_LABELS[b.type]}
                 </span>
-                <span class="tnum text-[11px] text-[#1A1919]/55">via {b.verifiedBy}</span>
+                <span class="tnum text-xs text-carbon/65">via {b.verifiedBy}</span>
               </div>
-              <time class="tnum text-xs text-[#1A1919]/60" datetime={b.detectedAt}>
+              <time class="tnum text-xs text-carbon/65" datetime={b.detectedAt}>
                 {formatUtcTimestamp(b.detectedAt)}
               </time>
             </div>
 
-            <h2 class="text-lg font-normal tracking-[-0.02em] text-[#1A1919]">
+            <h2 class="text-lg font-normal tracking-[-0.02em] text-carbon">
               {splitInlineCode(b.title).map((seg) =>
                 seg.isCode ? (
-                  <code class="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-1.5 py-0.5 tnum text-[0.85em] text-[#1A1919]">{seg.text}</code>
+                  <code class="rounded-[4px] border border-hairline bg-stone px-1.5 py-0.5 tnum text-[0.85em] text-carbon">{seg.text}</code>
                 ) : (
                   seg.text
                 )
               )}
             </h2>
-            <p class="text-sm text-[#1A1919]/75 leading-relaxed">
+            <p class="text-sm text-carbon/75 leading-relaxed">
               {splitInlineCode(b.summary).map((seg) =>
                 seg.isCode ? (
-                  <code class="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-1.5 py-0.5 tnum text-[0.9em] text-[#1A1919]">{seg.text}</code>
+                  <code class="rounded-[4px] border border-hairline bg-stone px-1.5 py-0.5 tnum text-[0.9em] text-carbon">{seg.text}</code>
                 ) : (
                   seg.text
                 )
@@ -74,27 +74,27 @@ const severityLabel: Record<string, string> = {
             </p>
 
             {b.metricsDelta && (
-              <div class="rounded-[8px] bg-[#F3F1EE] border border-[#E4E1DA] px-3.5 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <div class="rounded-[8px] bg-stone border border-hairline px-3.5 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span class="ledger-label">{b.metricsDelta.label}</span>
                 {b.metricsDelta.before && (
                   <>
-                    <span class="tnum text-xs text-[#1A1919]/55 line-through decoration-[#1A1919]/40">{b.metricsDelta.before}</span>
-                    <span aria-hidden="true" class="text-[#1A1919]/40">→</span>
+                    <span class="tnum text-xs text-carbon/65 line-through decoration-carbon/40">{b.metricsDelta.before}</span>
+                    <span aria-hidden="true" class="text-carbon/65">→</span>
                   </>
                 )}
-                <span class="tnum text-xs font-semibold text-[#1A1919]">{b.metricsDelta.after}</span>
+                <span class="tnum text-xs font-semibold text-carbon">{b.metricsDelta.after}</span>
               </div>
             )}
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E4E1DA]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline">
               <div class="flex flex-wrap gap-1.5">
                 {b.relatedPlanIds.map((id) => (
-                  <a href={`/plans?open=${encodeURIComponent(id)}`} class="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-2 py-0.5 tnum text-[11px] text-[#1A1919]/80 hover:border-[#1A1919]">
+                  <a href={`/plans?open=${encodeURIComponent(id)}`} class="rounded-[4px] border border-hairline bg-stone px-2 py-0.5 tnum text-xs text-carbon/80 hover:border-carbon">
                     {planName.get(id) ?? id}
                   </a>
                 ))}
                 {b.relatedModelIds.map((id) => (
-                  <a href="/models" class="rounded-[4px] bg-[#1A1919] px-2 py-0.5 tnum text-[11px] text-[#FDFDFC] hover:bg-[#323030]">
+                  <a href="/models" class="rounded-[4px] bg-carbon px-2 py-0.5 tnum text-xs text-paper hover:bg-carbon-hover">
                     {modelName.get(id) ?? id}
                   </a>
                 ))}
@@ -105,7 +105,7 @@ const severityLabel: Record<string, string> = {
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="tnum text-[11px] text-[#1A1919]/65 underline underline-offset-4 hover:text-[#1A1919] break-all"
+                    class="tnum text-xs text-carbon/65 underline underline-offset-4 hover:text-carbon break-all"
                   >
                     {url.replace('https://', '')}
                   </a>

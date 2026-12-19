@@ -47,18 +47,23 @@ function isActive(href: string) {
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+      rel="stylesheet"
+    />
   </head>
   <body class="min-h-screen flex flex-col">
     <!-- Top Institutional Carbon Ledger Bar (Ramp Brand System Header) -->
-    <header class="sticky top-0 z-30 border-b border-[#E4E1DA] bg-[#F3F1EE]/95 backdrop-blur-sm">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-3 pb-3">
-        <div class="rounded-[12px] bg-[#1A1919] text-[#FDFDFC] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+    <header class="sticky top-0 z-30 border-b border-hairline bg-stone/95 backdrop-blur-sm">
+      <div class="mx-auto max-w-6xl px-3 sm:px-6 py-2 sm:py-3">
+        <div class="rounded-[12px] bg-carbon text-paper px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2">
           <div class="brand-lockup flex flex-nowrap select-none items-center gap-2 sm:gap-3 min-w-0 shrink-0">
             <a
               href="https://yunyun.page"
               aria-label="윤윤 서비스 허브로 이동"
               draggable="false"
-              class="inline-flex shrink-0 select-none items-center justify-center focus-visible:outline-[#E4F222]"
+              class="inline-flex shrink-0 select-none items-center justify-center focus-visible:outline-signal"
             >
               <img
                 src="https://yunyun.page/logo-mark.svg?v=sky"
@@ -67,7 +72,7 @@ function isActive(href: string) {
                 alt=""
                 aria-hidden="true"
                 draggable="false"
-                class="block h-7 w-7 sm:h-8 sm:w-8 shrink-0 select-none opacity-90 transition-opacity duration-200 hover:opacity-100 motion-reduce:transition-none"
+                class="block h-6 w-6 sm:h-8 sm:w-8 shrink-0 select-none opacity-90 transition-opacity duration-200 hover:opacity-100 motion-reduce:transition-none"
               />
             </a>
             <span
@@ -77,35 +82,31 @@ function isActive(href: string) {
             <a
               href="/"
               draggable="false"
-              class="flex shrink-0 select-none whitespace-nowrap items-center gap-2 sm:gap-3 group focus-visible:outline-[#E4F222]"
+              class="flex shrink-0 select-none whitespace-nowrap items-center gap-2 sm:gap-3 group focus-visible:outline-signal"
               aria-label="ValueRate AI 홈으로 이동"
             >
               <!-- Ramp-Inspired Ascending Signal Curve Brandmark -->
               <span
-                class="inline-flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#262525] border border-white/10"
+                class="inline-flex h-6 w-6 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-[8px] bg-carbon-soft border border-white/10"
                 aria-hidden="true"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="h-4 w-4 sm:h-[18px] sm:w-[18px]">
                   <path
                     d="M4 19C11.5 19 16.5 14 18.5 5H20V19H4Z"
-                    fill="#E4F222"
+                    class="fill-signal"
                   />
                 </svg>
               </span>
-              <div class="flex flex-col">
-                <div class="flex items-center gap-2">
-                  <span class="whitespace-nowrap text-base sm:text-lg font-normal tracking-[-0.03em] text-[#FDFDFC]">
-                    ValueRate <span class="text-[#E4F222]">AI</span>
-                  </span>
-                  <span class="hidden sm:inline-block rounded-[4px] bg-white/10 px-1.5 py-0.5 tnum text-[10px] tracking-wider uppercase text-white/75">
-                    1ST-PARTY LEDGER
-                  </span>
-                </div>
-              </div>
+              <span class="whitespace-nowrap text-[15px] sm:text-lg font-normal tracking-[-0.03em] text-paper">
+                ValueRate <span class="text-signal">AI</span>
+              </span>
+              <span class="hidden lg:inline-block rounded-[4px] bg-white/10 px-1.5 py-0.5 tnum text-xs tracking-wider uppercase text-white/75">
+                1ST-PARTY LEDGER
+              </span>
             </a>
           </div>
-          <!-- Main Site Navigation (Semantic nav links, never ARIA tablist) -->
-          <nav aria-label="주요 디렉토리 메뉴" class="flex flex-wrap sm:flex-nowrap items-center gap-1 max-w-full sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <!-- Desktop Navigation (Semantic nav links, never ARIA tablist) -->
+          <nav aria-label="주요 디렉토리 메뉴" class="hidden sm:flex items-center gap-1">
             {
               navItems.map((item) => {
                 const active = isActive(item.href);
@@ -116,8 +117,8 @@ function isActive(href: string) {
                     class:list={[
                       'px-3 py-1.5 rounded-full text-[13px] whitespace-nowrap transition-colors',
                       active
-                        ? 'bg-[#E4F222] text-[#1A1919] font-medium'
-                        : 'text-[#FDFDFC]/75 hover:text-[#FDFDFC] hover:bg-white/10',
+                        ? 'bg-signal text-carbon font-medium'
+                        : 'text-paper/75 hover:text-paper hover:bg-white/10',
                     ]}
                   >
                     {item.label}
@@ -126,6 +127,42 @@ function isActive(href: string) {
               })
             }
           </nav>
+          <!-- Mobile Navigation Menu (single-row header, dropdown panel) -->
+          <details class="sm:hidden relative shrink-0" data-mobile-nav>
+            <summary
+              class="list-none [&::-webkit-details-marker]:hidden cursor-pointer inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-paper select-none"
+              aria-label="디렉토리 메뉴 열기"
+            >
+              <span>메뉴</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <nav
+              aria-label="모바일 디렉토리 메뉴"
+              class="absolute right-0 top-[calc(100%+10px)] z-40 w-52 rounded-[12px] border border-white/10 bg-carbon p-1.5 shadow-xl grid gap-0.5"
+            >
+              {
+                navItems.map((item) => {
+                  const active = isActive(item.href);
+                  return (
+                    <a
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      class:list={[
+                        'block rounded-[8px] px-3 py-2 text-[13px] transition-colors',
+                        active
+                          ? 'bg-signal text-carbon font-medium'
+                          : 'text-paper/75 hover:text-paper hover:bg-white/10',
+                      ]}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                })
+              }
+            </nav>
+          </details>
         </div>
       </div>
     </header>
@@ -134,31 +171,47 @@ function isActive(href: string) {
       <slot />
     </main>
 
-    <footer class="mt-12 border-t border-[#E4E1DA] bg-[#FDFDFC]">
+    <footer class="mt-12 border-t border-hairline bg-paper">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="inline-block h-2 w-2 shrink-0 rounded-full bg-[#E4F222] ring-1 ring-[#1A1919]" aria-hidden="true"></span>
-            <span class="tnum text-xs uppercase tracking-wider text-[#1A1919]">
+            <span class="inline-block h-2 w-2 shrink-0 rounded-full bg-signal ring-1 ring-carbon" aria-hidden="true"></span>
+            <span class="tnum text-xs uppercase tracking-wider text-carbon">
               VALUERATE AI · AUTOMATED 1ST-PARTY PRICING DIRECTORY
             </span>
           </div>
-          <p class="text-xs text-[#1A1919]/60">
+          <p class="text-xs text-carbon/65">
             2차 블로그·리뷰를 배제하고 제조사 공식 API·공식 문서 화이트리스트만 일일 검증합니다. 작업 1회당 가성비(Cost per Task)와 구독 요금제 원장을 추적하며, 미확인 수치는 추측 없이 미공개로 표기합니다 (데이터 기준 <code class="tnum">null</code> 처리).
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-3 tnum text-xs text-[#1A1919]/70">
-          <span class="rounded-[4px] bg-[#F3F1EE] border border-[#E4E1DA] px-2.5 py-1">
+        <div class="flex flex-wrap items-center gap-3 tnum text-xs text-carbon/70">
+          <span class="rounded-[4px] bg-stone border border-hairline px-2.5 py-1">
             LAST SYNC: {formatUtcTimestamp(kpis.latestVerifiedAt)}
           </span>
           <a
             href="/briefings"
-            class="rounded-[8px] bg-[#1A1919] text-[#FDFDFC] px-3 py-1 hover:bg-[#323030] transition-colors"
+            class="rounded-[8px] bg-carbon text-paper px-3 py-1 hover:bg-carbon-hover transition-colors"
           >
             일일 브리핑 로그 →
           </a>
         </div>
       </div>
     </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('details[data-mobile-nav]');
+      if (menu) {
+        document.addEventListener('click', (event) => {
+          if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
+            menu.open = false;
+          }
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary')?.focus();
+          }
+        });
+      }
+    </script>
   </body>
 </html>

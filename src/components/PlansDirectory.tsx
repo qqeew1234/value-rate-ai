@@ -12,6 +12,7 @@ import {
   formatUtcTimestamp,
   PLAN_CATEGORY_LABELS,
   PRICE_TIER_LABELS,
+  QUOTA_TYPE_LABELS,
   STATUS_LABELS,
 } from '../lib/format';
 import { PlanDetailDrawer } from './PlanDetailDrawer';
@@ -156,43 +157,43 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-[12px] border border-[#E4E1DA] bg-[#FDFDFC] p-3.5 flex flex-col justify-between">
+          <div className="rounded-[12px] border border-hairline bg-paper p-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="ledger-label">활성 플랜 수</span>
-              <span className="rounded-[4px] bg-[#F3F1EE] px-1.5 py-0.5 tnum text-[10px] text-[#1A1919]/70">
+              <span className="shrink-0 whitespace-nowrap rounded-[4px] bg-stone px-1.5 py-0.5 tnum text-xs text-carbon/70">
                 ACTIVE
               </span>
             </div>
             <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-              <span className="tnum text-2xl font-normal text-[#1A1919]">{kpis.activeCount}</span>
-              <span className="text-xs text-[#1A1919]/55">전체 {kpis.totalCount}개 중</span>
+              <span className="tnum text-2xl font-normal text-carbon">{kpis.activeCount}</span>
+              <span className="text-xs text-carbon/65">전체 {kpis.totalCount}개 중</span>
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-[#1A1919]/15 bg-[#E4F222] p-3.5 flex flex-col justify-between">
+          <div className="rounded-[12px] border border-carbon/15 bg-signal p-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="tnum text-xs font-medium uppercase tracking-wider text-[#1A1919]">
+              <span className="tnum text-xs font-medium uppercase tracking-wider text-carbon">
                 무료 플랜
               </span>
-              <span className="rounded-[4px] bg-[#1A1919]/10 px-1.5 py-0.5 tnum text-[10px] font-semibold text-[#1A1919]">
+              <span className="shrink-0 whitespace-nowrap rounded-[4px] bg-carbon/10 px-1.5 py-0.5 tnum text-xs font-semibold text-carbon">
                 $0 TIER
               </span>
             </div>
             <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-              <span className="tnum text-2xl font-medium text-[#1A1919]">{kpis.freeCount}</span>
-              <span className="text-xs font-medium text-[#1A1919]/75">월 $0 진입 플랜</span>
+              <span className="tnum text-2xl font-medium text-carbon">{kpis.freeCount}</span>
+              <span className="text-xs font-medium text-carbon/75">월 $0 진입 플랜</span>
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-[#E4E1DA] bg-[#F3F1EE] p-3.5 flex flex-col justify-between">
+          <div className="rounded-[12px] border border-hairline bg-stone p-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="ledger-label">가장 저렴한 유료</span>
-              <span className="rounded-[4px] bg-[#FDFDFC] border border-[#E4E1DA] px-1.5 py-0.5 tnum text-[10px] text-[#1A1919]/70">
+              <span className="shrink-0 whitespace-nowrap rounded-[4px] bg-paper border border-hairline px-1.5 py-0.5 tnum text-xs text-carbon/70">
                 BUDGET
               </span>
             </div>
             <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-              <span className="tnum text-2xl font-normal text-[#1A1919]">
+              <span className="tnum text-2xl font-normal text-carbon">
                 {formatMonthlyUsd(
                   Math.min(
                     ...plans
@@ -201,21 +202,21 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                   )
                 )}
               </span>
-              <span className="text-xs text-[#1A1919]/55">월 최저 유료 플랜</span>
+              <span className="text-xs text-carbon/65">월 최저 유료 플랜</span>
             </div>
           </div>
 
-          <div className="rounded-[12px] bg-[#1A1919] text-[#FDFDFC] p-3.5 flex flex-col justify-between">
+          <div className="rounded-[12px] bg-carbon text-paper p-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="tnum text-xs uppercase tracking-wider text-white/65">
                 마지막 자동 검증
               </span>
-              <span className="rounded-[4px] bg-white/10 px-1.5 py-0.5 tnum text-[10px] text-[#E4F222]">
+              <span className="shrink-0 whitespace-nowrap rounded-[4px] bg-white/10 px-1.5 py-0.5 tnum text-xs text-signal">
                 DAILY UTC
               </span>
             </div>
             <div className="mt-3">
-              <span className="tnum text-xs sm:text-sm text-[#FDFDFC]">
+              <span className="tnum text-xs sm:text-sm text-paper">
                 {formatUtcTimestamp(kpis.latestVerifiedAt)}
               </span>
             </div>
@@ -235,11 +236,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex-none cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-                    selected
-                      ? 'bg-[#1A1919] text-[#FDFDFC]'
-                      : 'bg-[#F3F1EE] text-[#1A1919]/75 hover:bg-[#EAE7E1] hover:text-[#1A1919]'
-                  }`}
+                  className={`vr-pill ${selected ? 'vr-pill--active' : 'vr-pill--idle'}`}
                 >
                   {tab.label}
                 </button>
@@ -249,7 +246,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
 
           <div className="relative w-full md:w-64 shrink-0">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#1A1919]/45"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-carbon/65"
               aria-hidden="true"
             />
             <input
@@ -258,12 +255,12 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="플랜명, 벤더, 용도 검색..."
               aria-label="구독 플랜 검색"
-              className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 pl-8 pr-3 py-1.5 text-xs text-[#1A1919] placeholder:text-[#1A1919]/45 focus:bg-[#FDFDFC]"
+              className="w-full rounded-[8px] border border-hairline bg-stone/70 pl-8 pr-3 py-1.5 text-xs text-carbon placeholder:text-carbon/65 focus:bg-paper"
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E4E1DA]">
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-hairline">
           <span className="ledger-label mr-1">가격대:</span>
           {bandToggleButtons.map(({ key, label }) => {
             const active = bands[key];
@@ -274,12 +271,12 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleBand(key)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors ${
+                className={`vr-pill vr-pill--sm ${
                   active
                     ? isCautionToggle
-                      ? 'border-[#9A3412] bg-[#FEF3EB] text-[#9A3412] font-medium'
-                      : 'border-[#1A1919] bg-[#E4F222] text-[#1A1919] font-medium'
-                    : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/70 hover:bg-[#F3F1EE]'
+                      ? 'vr-pill--caution'
+                      : 'vr-pill--signal'
+                    : 'vr-pill--outline'
                 }`}
               >
                 {active && <Check className="h-3 w-3" aria-hidden="true" />}
@@ -292,14 +289,14 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
 
       {/* Results Header */}
       <div className="flex items-center justify-between px-1">
-        <p className="tnum text-xs text-[#1A1919]/65">
-          표시 중: <strong className="text-[#1A1919]">{filteredPlans.length}</strong>개 플랜 · 카드를 클릭하면 요금 원장 드로어가 열립니다.
+        <p className="tnum text-xs text-carbon/65">
+          표시 중: <strong className="text-carbon">{filteredPlans.length}</strong>개 플랜 · 카드를 클릭하면 요금 원장 드로어가 열립니다.
         </p>
         {!bands.includeCautionRetired && kpis.cautionOrRetiredCount > 0 && (
           <button
             type="button"
             onClick={() => toggleBand('includeCautionRetired')}
-            className="cursor-pointer tnum text-xs text-[#9A3412] underline underline-offset-4 hover:text-[#7C2D12]"
+            className="cursor-pointer tnum text-xs text-caution-ink underline underline-offset-4 hover:text-caution-ink-hover"
           >
             주의·종료 항목 {kpis.cautionOrRetiredCount}개 보기
           </button>
@@ -309,7 +306,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
       {/* Card Grid */}
       {filteredPlans.length === 0 ? (
         <div className="surface-frame p-10 text-center space-y-3">
-          <p className="text-base text-[#1A1919]">선택한 필터 조건과 일치하는 플랜이 없습니다.</p>
+          <p className="text-base text-carbon">선택한 필터 조건과 일치하는 플랜이 없습니다.</p>
           <button
             type="button"
             onClick={() => {
@@ -323,7 +320,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                 includeCautionRetired: true,
               });
             }}
-            className="cursor-pointer rounded-[8px] bg-[#1A1919] px-4 py-2 text-xs text-[#FDFDFC]"
+            className="cursor-pointer rounded-[8px] bg-carbon px-4 py-2 text-xs text-paper"
           >
             필터 초기화
           </button>
@@ -342,7 +339,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
               <article
                 key={plan.id}
                 className={`ledger-card p-5 flex flex-col justify-between gap-4 ${
-                  isCautionOrRetired ? 'border-[#F5D0B5] bg-[#FDFDFC]' : ''
+                  isCautionOrRetired ? 'border-caution-border bg-paper' : ''
                 }`}
               >
                 <div className="space-y-3">
@@ -351,15 +348,13 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                       <span className="ledger-label">
                         {PLAN_CATEGORY_LABELS[plan.category]}
                       </span>
-                      <span className="rounded-full bg-[#F3F1EE] border border-[#E4E1DA] px-2 py-0.5 tnum text-[10px] text-[#1A1919]/70">
+                      <span className="vr-badge vr-badge--soft">
                         {PRICE_TIER_LABELS[plan.priceTier]}
                       </span>
                     </div>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 tnum text-[11px] ${
-                        plan.status === 'active'
-                          ? 'bg-[#F3F1EE] text-[#1A1919] border border-[#E4E1DA]'
-                          : 'bg-[#FEF3EB] text-[#9A3412] border border-[#F5D0B5] font-medium'
+                      className={`vr-badge ${
+                        plan.status === 'active' ? 'vr-badge--soft' : 'vr-badge--caution'
                       }`}
                     >
                       {STATUS_LABELS[plan.status]}
@@ -367,63 +362,67 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                   </div>
 
                   <div>
-                    <h2 className="text-xl font-normal tracking-[-0.02em] text-[#1A1919]">
+                    <h2 className="text-xl font-normal tracking-[-0.02em] text-carbon">
                       <button
                         type="button"
                         onClick={() => setSelectedPlan(plan)}
-                        className="cursor-pointer text-left hover:underline decoration-[#1A1919]/40 underline-offset-4 inline-flex items-center gap-1.5"
+                        className="cursor-pointer text-left hover:underline decoration-carbon/40 underline-offset-4 inline-flex items-center gap-1.5"
                       >
                         <span>
                           {plan.vendor} {plan.name}
                         </span>
-                        <ArrowUpRight className="h-4 w-4 text-[#1A1919]/45" aria-hidden="true" />
+                        <ArrowUpRight className="h-4 w-4 text-carbon/65" aria-hidden="true" />
                       </button>
                     </h2>
-                    <p className="mt-1 text-xs text-[#1A1919]/55">{plan.id}</p>
+                    <p className="mt-1 text-xs text-carbon/65">{plan.id}</p>
                   </div>
 
                   {plan.cautionReason && (
-                    <div className="rounded-[8px] border border-[#F5D0B5] bg-[#FEF3EB] px-3 py-2 text-xs text-[#9A3412] flex items-start gap-2">
+                    <div className="rounded-[8px] border border-caution-border bg-caution-bg px-3 py-2 text-xs text-caution-ink flex items-start gap-2">
                       <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{plan.cautionReason}</span>
                     </div>
                   )}
 
-                  <div className="grid grid-cols-3 gap-2 rounded-[8px] bg-[#F3F1EE] p-2.5 border border-[#E4E1DA]/80">
+                  <div
+                    className={`grid ${annual !== null ? 'grid-cols-3' : 'grid-cols-2'} gap-2 rounded-[8px] bg-stone p-2.5 border border-hairline/80`}
+                  >
                     <div>
-                      <div className="tnum text-[10px] uppercase text-[#1A1919]/55">월 요금</div>
-                      <div className="tnum text-xs font-medium text-[#1A1919] mt-0.5">
+                      <div className="tnum text-xs uppercase text-carbon/65">월 요금</div>
+                      <div className="tnum text-xs font-medium text-carbon mt-0.5">
                         {formatMonthlyUsd(plan.monthlyPriceUsd)}
                       </div>
                     </div>
-                    <div>
-                      <div className="tnum text-[10px] uppercase text-[#1A1919]/55">연간 월 환산</div>
-                      <div className="tnum text-xs font-medium text-[#1A1919] mt-0.5">
-                        {annual ?? '미공개'}
+                    {annual !== null && (
+                      <div>
+                        <div className="tnum text-xs uppercase text-carbon/65">연간 월 환산</div>
+                        <div className="tnum text-xs font-medium text-carbon mt-0.5">
+                          {annual}
+                        </div>
                       </div>
-                    </div>
+                    )}
                     <div>
-                      <div className="tnum text-[10px] uppercase text-[#1A1919]/55">한도 유형</div>
-                      <div className="tnum text-xs font-medium text-[#1A1919] mt-0.5 truncate" title={plan.quotaType}>
-                        {plan.quotaType.replace(/-/g, ' ')}
+                      <div className="tnum text-xs uppercase text-carbon/65">한도 유형</div>
+                      <div className="text-xs font-medium text-carbon mt-0.5 truncate" title={QUOTA_TYPE_LABELS[plan.quotaType]}>
+                        {QUOTA_TYPE_LABELS[plan.quotaType]}
                       </div>
                     </div>
                   </div>
 
                   {plan.quotaSummary && (
-                    <div className="flex items-start gap-1.5 text-xs text-[#1A1919]/80">
-                      <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#1A1919]" aria-hidden="true" />
+                    <div className="flex items-start gap-1.5 text-xs text-carbon/80">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5 text-carbon" aria-hidden="true" />
                       <span>{plan.quotaSummary}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[#E4E1DA] flex flex-wrap items-center justify-between gap-2">
+                <div className="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1.5">
                     {plan.bestForTasks.slice(0, 4).map((task) => (
                       <span
                         key={task}
-                        className="rounded-[4px] border border-[#E4E1DA] bg-[#F3F1EE] px-2 py-0.5 tnum text-[11px] text-[#1A1919]/75"
+                        className="rounded-[4px] border border-hairline bg-stone px-2 py-0.5 tnum text-xs text-carbon/75"
                       >
                         {task}
                       </span>
@@ -438,8 +437,8 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                       title="최대 4개 비교함에 추가"
                       className={`inline-flex cursor-pointer items-center gap-1 rounded-[8px] border px-2.5 py-1.5 text-xs transition-colors ${
                         inCompare
-                          ? 'border-[#1A1919] bg-[#1A1919] text-[#E4F222]'
-                          : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/75 hover:bg-[#F3F1EE]'
+                          ? 'border-carbon bg-carbon text-signal'
+                          : 'border-hairline bg-paper text-carbon/75 hover:bg-stone'
                       }`}
                     >
                       <span>{inCompare ? '비교 선택됨' : '비교'}</span>
@@ -448,7 +447,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
                     <button
                       type="button"
                       onClick={() => setSelectedPlan(plan)}
-                      className="cursor-pointer rounded-[8px] bg-[#1A1919] px-3 py-1.5 text-xs text-[#FDFDFC] hover:bg-[#323030] transition-colors"
+                      className="cursor-pointer rounded-[8px] bg-carbon px-3 py-1.5 text-xs text-paper hover:bg-carbon-hover transition-colors"
                     >
                       요금 원장
                     </button>
@@ -462,9 +461,9 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
 
       {/* Floating Compare Dock */}
       {compareIds.length > 0 && (
-        <div className="sticky bottom-4 z-20 mx-auto max-w-2xl rounded-[12px] bg-[#1A1919] text-[#FDFDFC] px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3 border border-white/10">
+        <div className="sticky bottom-4 z-20 mx-auto max-w-2xl rounded-[12px] bg-carbon text-paper px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3 border border-white/10">
           <div className="flex items-center gap-2 text-xs">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#E4F222] tnum font-semibold text-[#1A1919]">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-signal tnum font-semibold text-carbon">
               {compareIds.length}
             </span>
             <span>개 플랜 비교 선택됨 (최대 4개)</span>
@@ -479,7 +478,7 @@ export function PlansDirectory({ plans, kpis }: PlansDirectoryProps) {
             </button>
             <a
               href={`/compare?type=plans&ids=${encodeURIComponent(compareIds.join(','))}`}
-              className="rounded-[8px] bg-[#E4F222] px-3.5 py-1.5 text-xs font-semibold text-[#1A1919] hover:bg-[#D9E815] transition-colors"
+              className="rounded-[8px] bg-signal px-3.5 py-1.5 text-xs font-semibold text-carbon hover:bg-signal-hover transition-colors"
             >
               나란히 비교하기 →
             </a>

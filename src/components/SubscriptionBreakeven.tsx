@@ -38,10 +38,10 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
   return (
     <div className="space-y-6">
       <section aria-label="손익분기 계산기 입력" className="surface-frame p-5 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E1DA]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline">
           <div>
             <span className="ledger-label">SUBSCRIPTION VS API BREAKEVEN · PAYG INCLUDED</span>
-            <p className="text-sm text-[#1A1919]/70 mt-0.5">
+            <p className="text-sm text-carbon/70 mt-0.5">
               작업 프리셋과 하루 작업 횟수를 조절하면 모델별 월간 API 종량제 예상액과 주요 구독 플랜 월정액을 나란히 비교하고 손익분기점을 표시합니다.
             </p>
           </div>
@@ -51,10 +51,9 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
                 key={p.id}
                 type="button"
                 onClick={() => setPresetId(p.id)}
-                className={`cursor-pointer rounded-full border px-3 py-1 text-xs transition-colors ${
-                  presetId === p.id
-                    ? 'border-[#1A1919] bg-[#1A1919] text-[#FDFDFC]'
-                    : 'border-[#E4E1DA] bg-[#F3F1EE] text-[#1A1919] hover:border-[#1A1919]'
+                aria-pressed={presetId === p.id}
+                className={`vr-pill vr-pill--sm ${
+                  presetId === p.id ? 'vr-pill--active' : 'vr-pill--idle'
                 }`}
               >
                 {p.label}
@@ -65,10 +64,10 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label htmlFor="breakeven-daily" className="text-xs font-medium text-[#1A1919]">
+            <label htmlFor="breakeven-daily" className="text-xs font-medium text-carbon">
               하루 작업 횟수
             </label>
-            <span className="tnum text-xs font-medium text-[#1A1919]">
+            <span className="tnum text-xs font-medium text-carbon">
               월 {monthlyRuns.toLocaleString()}회 · 일 {dailyRuns}회
             </span>
           </div>
@@ -83,7 +82,7 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
             className="ramp-slider"
             aria-label="하루 작업 횟수 슬라이더"
           />
-          <div className="flex justify-between tnum text-[11px] text-[#1A1919]/50">
+          <div className="flex justify-between tnum text-xs text-carbon/65">
             <span>1회/일</span>
             <span>프리셋: {preset.label}</span>
             <span>200회/일</span>
@@ -98,7 +97,7 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
             id="breakeven-plan"
             value={comparePlanId || defaultPlan.id}
             onChange={(e) => setComparePlanId(e.target.value)}
-            className="w-full rounded-[8px] border border-[#E4E1DA] bg-[#F3F1EE]/70 px-3 py-2 text-xs text-[#1A1919]"
+            className="w-full rounded-[8px] border border-hairline bg-stone/70 px-3 py-2 text-xs text-carbon"
           >
             {paidPlans.map((plan) => (
               <option key={plan.id} value={plan.id}>
@@ -115,7 +114,7 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
             모델별 월간 API 종량제 예상액과 구독 플랜 손익분기 비교표
           </caption>
           <thead>
-            <tr className="border-b border-[#E4E1DA] text-left">
+            <tr className="border-b border-hairline text-left">
               <th className="px-4 py-3 ledger-label">모델</th>
               <th className="px-4 py-3 ledger-label text-right">작업당 비용</th>
               <th className="px-4 py-3 ledger-label text-right">월간 API 종량제 예상액</th>
@@ -123,24 +122,24 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
               <th className="px-4 py-3 ledger-label">유리한 플랜</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E4E1DA]">
+          <tbody className="divide-y divide-hairline">
             {visibleRows.map((row) => {
               const model = models.find((m) => m.id === row.modelId);
               if (!model) return null;
               const cmp = breakevenForPlan(model, comparePlan, input);
               return (
-                <tr key={row.modelId} className="hover:bg-[#F3F1EE]/45">
-                  <th className="px-4 py-3.5 text-left font-medium text-[#1A1919]">
+                <tr key={row.modelId} className="hover:bg-stone/45">
+                  <th className="px-4 py-3.5 text-left font-medium text-carbon">
                     <div>{row.modelName}</div>
-                    <div className="tnum text-[11px] font-normal text-[#1A1919]/55">{row.provider}</div>
+                    <div className="tnum text-xs font-normal text-carbon/65">{row.provider}</div>
                   </th>
-                  <td data-col="0" className="px-4 py-3.5 text-right tnum text-xs text-[#1A1919]">
+                  <td data-col="0" className="px-4 py-3.5 text-right tnum text-xs text-carbon">
                     {row.costPerTask === null ? '미공개' : formatUsdRate(row.costPerTask)}
                   </td>
-                  <td data-col="1" className="px-4 py-3.5 text-right tnum text-sm font-semibold text-[#1A1919]">
+                  <td data-col="1" className="px-4 py-3.5 text-right tnum text-sm font-semibold text-carbon">
                     {row.monthlyApiUsd === null ? '미공개' : formatMonthlyUsd(row.monthlyApiUsd)}
                   </td>
-                  <td data-col="2" className="px-4 py-3.5 tnum text-xs text-[#1A1919]">
+                  <td data-col="2" className="px-4 py-3.5 tnum text-xs text-carbon">
                     {cmp.breakevenRunsPerMonth === null
                       ? '미공개'
                       : `${Math.round(cmp.breakevenRunsPerMonth).toLocaleString()}회/월 (${comparePlan.name})`}
@@ -149,12 +148,12 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
                     {cmp.subscriptionCheaper ? (
                       <a
                         href={`/plans?open=${encodeURIComponent(comparePlan.id)}`}
-                        className="rounded-[4px] bg-[#E4F222] px-2 py-1 tnum text-[11px] font-medium text-[#1A1919] hover:bg-[#D9E815]"
+                        className="rounded-[4px] bg-signal px-2 py-1 tnum text-xs font-medium text-carbon hover:bg-signal-hover"
                       >
                         {comparePlan.name} 월 {formatMonthlyUsd(comparePlan.monthlyPriceUsd)} 전환 유리
                       </a>
                     ) : (
-                      <span className="tnum text-[11px] text-[#1A1919]/50">API 종량제 유리</span>
+                      <span className="tnum text-xs text-carbon/65">API 종량제 유리</span>
                     )}
                   </td>
                 </tr>
@@ -166,7 +165,7 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
 
       {compactPreview && rows.length > 6 && (
         <div className="flex justify-end">
-          <a href="/calculator" className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#1A1919] px-4 py-2 text-xs text-[#FDFDFC] hover:bg-[#323030] transition-colors">
+          <a href="/calculator" className="inline-flex items-center gap-1.5 rounded-[8px] bg-carbon px-4 py-2 text-xs text-paper hover:bg-carbon-hover transition-colors">
             <span>전체 {rows.length}개 모델 계산기 열기 →</span>
           </a>
         </div>
@@ -179,7 +178,7 @@ export function SubscriptionBreakeven({ models, plans, presets, compactPreview =
             <a
               key={plan.id}
               href={`/plans?open=${encodeURIComponent(plan.id)}`}
-              className="inline-flex items-center gap-1 rounded-full border border-[#E4E1DA] bg-[#FDFDFC] px-2.5 py-1 text-xs text-[#1A1919] hover:border-[#1A1919]"
+              className="inline-flex items-center gap-1 rounded-full border border-hairline bg-paper px-2.5 py-1 text-xs text-carbon hover:border-carbon"
             >
               <span>{plan.name}</span>
               <span className="tnum font-medium">{formatMonthlyUsd(plan.monthlyPriceUsd)}</span>
