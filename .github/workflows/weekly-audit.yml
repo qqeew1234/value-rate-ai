@@ -1,6 +1,6 @@
 name: Weekly Audit (bulk 1st-party fact check)
 
-# 전 모델의 가격/컨텍스트를 OpenRouter·OrcaRouter 공식 카탈로그와 일괄 대조해
+# 전 모델의 가격/컨텍스트를 제조사 공식 가격 문서와 일괄 대조해
 # 실측과 다른 값만 자동 정정한 뒤 PR로 올린다 (사람의 1클릭 병합 = 승인).
 # 하나하나 수동 체크하지 않기 위한 정기 감사 파이프라인.
 
@@ -63,12 +63,12 @@ jobs:
           delete-branch: true
           title: '🩺 [Audit] 공식 카탈로그 실측 대조 정정 (주간 감사)'
           body: |
-            주간 실측 감사(`scripts/audit.ts`)가 OpenRouter·OrcaRouter 공식 카탈로그와
+            주간 실측 감사(`scripts/audit.ts`)가 제조사 공식 가격 문서와
             전 모델의 가격·컨텍스트·최대출력을 대조해 실측과 다른 값만 정정했습니다.
 
             - 상세 리포트: `reports/audit-report.json`
-            - 카탈로그에서 찾지 못한 모델은 자동 수정하지 않고 리포트에만 남습니다.
-            - 문서 감사(Google AI Studio·Cloudflare)는 `docCoverage`에 보고 전용으로 기록됩니다 (자동 수정 없음).
-            - 공식원가는 복수 카탈로그가 교차합치할 때만 갱신됩니다.
+            - 문서에서 찾지 못한 모델은 자동 수정하지 않고 리포트에만 남습니다.
+            - 문서 감사는 `docCoverage`에 보고 전용으로 기록됩니다 (인용 검증 없이는 값을 인정하지 않음).
+            - 공식원가는 인용 검증된 문서 값일 때만 갱신됩니다.
             - 확인 후 Merge하면 다음 배포에 반영됩니다.
           commit-message: 'fix(data): weekly bulk audit corrections from live catalogs'

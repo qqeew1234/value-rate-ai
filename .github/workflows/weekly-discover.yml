@@ -1,4 +1,4 @@
-name: Weekly Discover (new hubs & agents)
+name: Weekly Discover (new low-cost models & plan changes)
 
 on:
   schedule:
@@ -38,7 +38,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Discover new hub/agent candidates
+      - name: Discover new low-cost model / subscription candidates
         id: discover
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
@@ -53,12 +53,12 @@ jobs:
         with:
           branch: bot/weekly-discover-candidates
           delete-branch: true
-          title: '🔎 [Discover] 신규 허브·에이전트 발굴 후보'
+          title: '🔎 [Discover] 신규 저비용 모델 · 구독 요금제 발굴 후보'
           body: |
-            주간 발굴 스크립트가 `data/hubs.json`에 아직 없는 신규 후보를 찾았습니다.
+            주간 발굴 스크립트가 신규 저비용 모델·구독 요금제 관련 후보를 찾았습니다.
 
             - 후보 목록: `data/discovered-candidates.json`
             - 각 후보는 공식 홈페이지·GitHub·라이선스·요금 요약(diff)을 포함합니다.
             - 관리자가 Merge(1클릭 승인)하면 다음 날부터 일일 동기화 대상에 자동 포함됩니다.
             - 불필요한 후보는 파일에서 제거하고 닫아도 됩니다.
-          commit-message: 'feat(discover): weekly hub/agent candidates'
+          commit-message: 'feat(discover): weekly model/plan candidates'

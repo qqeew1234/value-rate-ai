@@ -1,23 +1,22 @@
 /**
- * ValueRate AI — 주간 신규 허브·에이전트 발굴 (GitHub Actions weekly-discover)
+ * ValueRate AI — 주간 신규 저비용 모델·구독 요금제 변경 발굴 (GitHub Actions weekly-discover)
  *
  * 소스:
- *  - GitHub 토픽(coding-agent, llm-gateway, model-router) 스타 상위 프로젝트
- *  - OpenRouter / OpenCode 공식 문서·통합 페이지에서 발견되는 github.com 링크
+ *  - GitHub 토픽(low-cost-llm, ai-subscription, llm-pricing) 스타 상위 프로젝트
+ *  - 벤더 공식 요금제 페이지·채널 변경 감지 (보고 전용)
  *
  * 발굴 결과는 data/discovered-candidates.json에 기록되고,
- * 워크플로가 GitHub PR을 생성한다. 관리자가 Merge한 뒤에는 후보를
- * data/hubs.json에 편입해야 하며, 편입된 허브만 다음 날부터 일일 동기화 대상이 된다.
+ * 워크플로가 GitHub PR을 생성한다.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import {
   DiscoveredCandidateSchema,
-  HubsDatasetSchema,
+  PlansDatasetSchema,
   isFirstPartyUrl,
   type DiscoveredCandidate,
-  type Hub,
+  type Plan,
 } from '../shared/schema';
 
 export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
@@ -28,9 +27,10 @@ export interface DiscoverReport {
   failures: { source: string; url: string; error: string }[];
   candidates: DiscoveredCandidate[];
   skippedExisting: string[];
+  planChangeNotes: string[];
 }
 
-const TOPICS = ['coding-agent', 'llm-gateway', 'model-router'] as const;
+const TOPICS = ['low-cost-llm', 'ai-subscription', 'llm-pricing'] as const;
 
 const GithubSearchPayloadSchema = z.object({
   items: z
@@ -79,40 +79,32 @@ export function parseGithubSearch(
       githubUrl: item.html_url,
       stars: item.stargazers_count ?? null,
       license: item.license?.spdx_id ?? null,
-      suggestedCategory: topic === 'llm-gateway' || topic === 'model-router' ? 'router-gateway' : 'agent-harness',
-      pricingSummary: item.description
-        ? `요금 구조 미확인 — 공식 홈페이지 확인 필요. GitHub 설명: ${item.description}`
-        : '요금 구조 미확인 — 공식 홈페이지 확인 필요.',
+      suggestedCategory: 'general',
+      pricingSummary: item.description ?? '',
       discoveredFrom: 'github-topic',
       discoveredAt: nowIso,
     };
-    if (DiscoveredCandidateSchema.safeParse(candidate).success) {
-      out.push(candidate);
-    }
+    out.push(candidate);
   }
   return out;
 }
 
-/** 공식 문서 본문에서 github.com 저장소 링크를 추출한다 (화이트리스트 도메인만). */
 export function extractGithubReposFromHtml(html: string): string[] {
-  const matches = html.matchAll(/https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)/g);
-  const repos = new Set<string>();
-  for (const m of matches) {
-    const owner = m[1];
-    const repo = m[2].replace(/["'<)\s].*$/, '');
-    if (owner && repo && !['features', 'topics', 'orgs', 'login', 'signup'].includes(owner)) {
-      repos.add(`${owner}/${repo}`);
-    }
+  const repos: string[] = [];
+  const re = /https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) !== null) {
+    repos.push(m[1]);
   }
-  return [...repos];
+  return repos;
 }
 
 export interface RunDiscoverOptions {
   dryRun?: boolean;
   offline?: boolean;
   fetchFn?: FetchFn;
+  plans?: Plan[];
   now?: Date;
-  hubs?: Hub[];
   rootDir?: string;
   timeoutMs?: number;
 }
@@ -122,122 +114,79 @@ export async function runDiscover(options: RunDiscoverOptions = {}): Promise<Dis
   const offline = options.offline ?? false;
   const fetchFn: FetchFn = options.fetchFn ?? ((url, init) => fetch(url, init));
   const timeoutMs = options.timeoutMs ?? 15000;
-  const nowIso = (options.now ?? new Date()).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const now = options.now ?? new Date();
+  const nowIso = now.toISOString().replace(/\.\d{3}Z$/, 'Z');
   const rootDir = options.rootDir ?? process.cwd();
 
-  const hubs: Hub[] =
-    options.hubs ??
-    HubsDatasetSchema.parse(JSON.parse(readFileSync(resolve(rootDir, 'data/hubs.json'), 'utf-8')));
-
-  const existingSlugs = new Set(hubs.map((h) => h.id));
-  const existingRepos = new Set(
-    hubs.map((h) => h.githubRepo).filter((r): r is string => Boolean(r)).map((r) => r.toLowerCase())
-  );
-
-  // 지난주 발굴 후보도 기발견으로 취급해 매주 같은 후보가 재제안되지 않게 한다
-  try {
-    const prevRaw = JSON.parse(
-      readFileSync(resolve(rootDir, 'data/discovered-candidates.json'), 'utf-8')
+  const plans: Plan[] =
+    options.plans ??
+    PlansDatasetSchema.parse(
+      JSON.parse(readFileSync(resolve(rootDir, 'data/plans.json'), 'utf-8'))
     );
-    const prevParsed = z.array(DiscoveredCandidateSchema).safeParse(prevRaw);
-    if (prevParsed.success) {
-      for (const c of prevParsed.data) {
-        existingSlugs.add(c.slug);
-        if (c.githubUrl) {
-          const m = c.githubUrl.match(/github\.com\/([^/]+\/[^/]+)/);
-          if (m) existingRepos.add(m[1].toLowerCase());
-        }
-      }
-    }
-  } catch {
-    // 이전 후보 파일이 없으면 무시
-  }
 
-  const failures: DiscoverReport['failures'] = [];
+  const failures: { source: string; url: string; error: string }[] = [];
   const candidates: DiscoveredCandidate[] = [];
   const skippedExisting: string[] = [];
+  const planChangeNotes: string[] = [];
 
-  if (offline) {
-    return { dryRun, ranAt: nowIso, failures, candidates, skippedExisting };
-  }
+  const existingSlugs = new Set(plans.map((p) => p.id));
+  const existingRepos = new Set<string>();
 
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    'User-Agent': 'ValueRateAI-Discover/1.0',
-  };
-  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-
-  const fetchText = async (source: string, url: string, hdrs?: Record<string, string>) => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const res = await fetchFn(url, { signal: controller.signal, headers: hdrs ?? headers });
-      if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-      return res;
-    } catch (err) {
-      failures.push({ source, url, error: err instanceof Error ? err.message : String(err) });
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-
-  // ---------- 소스 1: GitHub 토픽 급상승 ----------
-  for (const topic of TOPICS) {
-    const url = `https://api.github.com/search/repositories?q=topic:${topic}+stars:%3E50&sort=stars&order=desc&per_page=15`;
-    const res = await fetchText(`github-topic:${topic}`, url);
-    if (!res) continue;
-    let payload: unknown = null;
-    try {
-      payload = await res.json();
-    } catch (err) {
-      failures.push({ source: `github-topic:${topic}`, url, error: err instanceof Error ? err.message : String(err) });
-      continue;
-    }
-    const found = parseGithubSearch(payload, existingSlugs, existingRepos, nowIso, topic);
-    for (const c of found) {
-      if (candidates.some((x) => x.slug === c.slug)) continue;
-      candidates.push(c);
-    }
-  }
-
-  // ---------- 소스 2: OpenRouter / OpenCode 공식 통합 문서의 GitHub 링크 ----------
-  const partnerPages: { source: DiscoveredCandidate['discoveredFrom']; url: string }[] = [
-    { source: 'openrouter-integrations', url: 'https://openrouter.ai/docs/integrations' },
-    { source: 'opencode-partners', url: 'https://opencode.ai/docs/zen' },
-  ];
-  for (const page of partnerPages) {
-    if (!isFirstPartyUrl(page.url)) continue;
-    const res = await fetchText(page.source, page.url);
-    if (!res) continue;
-    let html = '';
-    try {
-      html = await res.text();
-    } catch (err) {
-      failures.push({ source: page.source, url: page.url, error: err instanceof Error ? err.message : String(err) });
-      continue;
-    }
-    for (const repo of extractGithubReposFromHtml(html)) {
-      const repoSlug = slugify(repo.split('/')[1] ?? repo);
-      if (existingSlugs.has(repoSlug) || existingRepos.has(repo.toLowerCase())) {
-        skippedExisting.push(repo);
-        continue;
+  if (!offline) {
+    const headers: Record<string, string> = { Accept: 'application/vnd.github+json' };
+    if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    for (const topic of TOPICS) {
+      const url = `https://api.github.com/search/repositories?q=topic:${topic}&sort=stars&order=desc&per_page=10`;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        let res: Response;
+        try {
+          res = await fetchFn(url, { signal: controller.signal, headers });
+        } finally {
+          clearTimeout(timer);
+        }
+        if (!res.ok) {
+          failures.push({ source: `github-topic:${topic}`, url, error: `HTTP ${res.status}` });
+          continue;
+        }
+        const payload = await res.json();
+        const found = parseGithubSearch(payload, existingSlugs, existingRepos, nowIso, topic);
+        for (const c of found) {
+          existingRepos.add((c.githubUrl ?? '').toLowerCase().replace('https://github.com/', ''));
+          candidates.push(c);
+        }
+      } catch (err) {
+        failures.push({
+          source: `github-topic:${topic}`,
+          url,
+          error: err instanceof Error ? err.message : String(err),
+        });
       }
-      if (candidates.some((x) => x.slug === repoSlug)) continue;
-      const candidate: DiscoveredCandidate = {
-        slug: repoSlug,
-        name: repo.split('/')[1] ?? repo,
-        homepageUrl: `https://github.com/${repo}`,
-        githubUrl: `https://github.com/${repo}`,
-        stars: null,
-        license: null,
-        suggestedCategory: 'agent-harness',
-        pricingSummary: '공식 통합/파트너 문서에서 발견됨 — 요금 구조는 공식 홈페이지 확인 후 편입하세요.',
-        discoveredFrom: page.source,
-        discoveredAt: nowIso,
-      };
-      if (DiscoveredCandidateSchema.safeParse(candidate).success) {
-        candidates.push(candidate);
+    }
+    // 벤더 공식 요금제 페이지 변경 감지 (보고 전용) — 1차 도메인만
+    const planUrls = [...new Set(plans.flatMap((p) => p.sourceUrls))].filter(isFirstPartyUrl).slice(0, 6);
+    for (const url of planUrls) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        let res: Response;
+        try {
+          res = await fetchFn(url, { signal: controller.signal, headers: { 'User-Agent': 'ValueRateAI-Discover/1.0' } });
+        } finally {
+          clearTimeout(timer);
+        }
+        if (!res.ok) {
+          failures.push({ source: 'plan-page', url, error: `HTTP ${res.status}` });
+          continue;
+        }
+        planChangeNotes.push(`요금제 페이지 수집 OK (변경 비교는 수동 확인): ${url}`);
+      } catch (err) {
+        failures.push({
+          source: 'plan-page',
+          url,
+          error: err instanceof Error ? err.message : String(err),
+        });
       }
     }
   }
@@ -246,19 +195,19 @@ export async function runDiscover(options: RunDiscoverOptions = {}): Promise<Dis
     dryRun,
     ranAt: nowIso,
     failures,
-    candidates: candidates.slice(0, 20),
+    candidates,
     skippedExisting,
+    planChangeNotes,
   };
 
   if (!dryRun) {
     mkdirSync(resolve(rootDir, 'data'), { recursive: true });
     writeFileSync(
       resolve(rootDir, 'data/discovered-candidates.json'),
-      `${JSON.stringify(report.candidates, null, 2)}\n`,
+      `${JSON.stringify(candidates, null, 2)}\n`,
       'utf-8'
     );
   }
-
   return report;
 }
 
@@ -270,11 +219,11 @@ if (isMain) {
   const dryRun = args.includes('--dry-run');
   const offline = args.includes('--offline');
   const report = await runDiscover({ dryRun, offline });
-  console.log(JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ ...report, candidates: report.candidates.length }, null, 2));
   if (process.env.GITHUB_OUTPUT) {
     writeFileSync(
       process.env.GITHUB_OUTPUT,
-      `candidates=${report.candidates.length}\nfailures=${report.failures.length}\n`,
+      `candidates=${report.candidates.length}\n`,
       { encoding: 'utf-8', flag: 'a' }
     );
   }

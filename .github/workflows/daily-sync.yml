@@ -69,7 +69,7 @@ jobs:
           path: reports/sync-report.json
           if-no-files-found: ignore
 
-      # 이상치 가드: 가격 50% 급변 / 30% 동시 변경 / retired 전환 시 자동 커밋 대신 PR 생성
+      # 이상치 가드: 모델 가격 50% 급변 / 구독료·한도 급변 / 30% 동시 변경 / retired 전환 시 자동 커밋 대신 PR 생성
       # sync가 exit 2로 종료해도 PR이 만들어지도록 always()로 실행한다
       - name: Create review PR when anomaly gate triggers
         if: always() && steps.sync.outputs.requires_review == 'true'
@@ -83,7 +83,7 @@ jobs:
             일일 동기화 이상치 가드가 발동했습니다. 자동 커밋을 중단하고 변경 내역을 PR로 올렸습니다.
 
             - 리포트: `reports/sync-report.json` (원문 URL 포함)
-            - 사유: PRICE_JUMP / MASS_CHANGE(30%) / RETIRED_TRANSITION 중 하나 이상
+            - 사유: PRICE_JUMP / PLAN_PRICE_JUMP(구독료 급변) / QUOTA_CHANGE(한도 변경) / MASS_CHANGE(30%) / RETIRED_TRANSITION 중 하나 이상
 
             확인 후 Merge하면 다음 배포에 반영됩니다.
           commit-message: 'chore(sync): anomaly review snapshot'
@@ -97,7 +97,7 @@ jobs:
           fi
           git config user.name "valuerate-bot"
           git config user.email "valuerate-bot@users.noreply.github.com"
-          git add data/hubs.json data/models.json data/briefings.json
+          git add data/plans.json data/models.json data/briefings.json
           git commit -m "chore(data): daily 1st-party sync $(date -u +%Y-%m-%d)"
           git push
 
