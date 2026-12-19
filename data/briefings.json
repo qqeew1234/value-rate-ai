@@ -1,5 +1,893 @@
 [
   {
+    "id": "brief-2026-12-19-meta-muse-ember-1-1-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Meta Muse Ember 1.1 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Meta Muse Ember 1.1의 OpenRouter 경유 단가가 $0/$0에서 $0.07/$0.35 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "meta-muse-ember-1.1"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0 / $0",
+      "after": "$0.07 / $0.35"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-qwen-qwen4-35b-a3b-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Qwen: Qwen4 35B A3B OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Qwen: Qwen4 35B A3B의 OpenRouter 경유 단가가 $0.024/$0.144에서 $0.02/$0.15 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "qwen-qwen4-35b-a3b"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.024 / $0.144",
+      "after": "$0.02 / $0.15"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-amazon-ergo-1-0-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Amazon Ergo OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Amazon Ergo의 OpenRouter 경유 단가가 $1/$3에서 $0.78/$2.34 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "amazon-ergo-1-0"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$1 / $3",
+      "after": "$0.78 / $2.34"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-moonshotai-kimi-pro-latest-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "MoonshotAI: Kimi Pro Latest OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 MoonshotAI: Kimi Pro Latest의 OpenRouter 경유 단가가 $0.2403/$8.1523에서 $0.207/$8.1 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "moonshotai-kimi-pro-latest"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.2403 / $8.1523",
+      "after": "$0.207 / $8.1"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-upstage-solar-mini-4-5-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Upstage: Solar Mini 4.5 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Upstage: Solar Mini 4.5의 OpenRouter 경유 단가가 $0.01/$0.04에서 $0.03/$0.12 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "upstage-solar-mini-4-5"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.01 / $0.04",
+      "after": "$0.03 / $0.12"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-thinkingmachines-inkling-2-mini-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Thinking Machines: Inkling 2 Mini OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Thinking Machines: Inkling 2 Mini의 OpenRouter 경유 단가가 $0.06/$0.24에서 $0.02475/$0.099 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "thinkingmachines-inkling-2-mini"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.06 / $0.24",
+      "after": "$0.02475 / $0.099"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-radixark-daisyrose-27b-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "RadixArk: DaisyRose 27B OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 RadixArk: DaisyRose 27B의 OpenRouter 경유 단가가 $0.15/$1.875에서 $0.2/$2.5 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "radixark-daisyrose-27b"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.15 / $1.875",
+      "after": "$0.2 / $2.5"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-thinkingmachines-inkling-2-small-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Thinking Machines: Inkling 2 Small OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Thinking Machines: Inkling 2 Small의 OpenRouter 경유 단가가 $0.3/$1에서 $0.15/$0.5 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "thinkingmachines-inkling-2-small"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.3 / $1",
+      "after": "$0.15 / $0.5"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-moonshotai-kimi-k3-1-pro-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "MoonshotAI: Kimi K3.1 Pro OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 MoonshotAI: Kimi K3.1 Pro의 OpenRouter 경유 단가가 $0.253/$8.1에서 $0.207/$8.1 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "moonshotai-kimi-k3-1-pro"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.253 / $8.1",
+      "after": "$0.207 / $8.1"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-deepseek-deepseek-v4-1-flash-1017-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "DeepSeek: DeepSeek V4.1 Flash 1017 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 DeepSeek: DeepSeek V4.1 Flash 1017의 OpenRouter 경유 단가가 $0.045/$0.25에서 $0.1/$0.4 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "deepseek-deepseek-v4-1-flash-1017"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.045 / $0.25",
+      "after": "$0.1 / $0.4"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-reflection-beam-1-0-501b-a23b-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Reflection: Beam 1.0 501B A23B OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Reflection: Beam 1.0 501B A23B의 OpenRouter 경유 단가가 $0.3/$1에서 $0.125/$0.4 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "reflection-beam-1-0-501b-a23b"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.3 / $1",
+      "after": "$0.125 / $0.4"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-inclusionai-ling-3-1-flash-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "inclusionAI: Ling 3.1 Flash OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 inclusionAI: Ling 3.1 Flash의 OpenRouter 경유 단가가 $0.3/$0.9에서 $0.075/$0.225 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "inclusionai-ling-3-1-flash"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.3 / $0.9",
+      "after": "$0.075 / $0.225"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-deepseek-deepseek-pro-latest-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "DeepSeek: DeepSeek Pro Latest OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 DeepSeek: DeepSeek Pro Latest의 OpenRouter 경유 단가가 $0.54912/$1.64736에서 $0.66/$1.98 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "deepseek-deepseek-pro-latest"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.54912 / $1.64736",
+      "after": "$0.66 / $1.98"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-deepseek-deepseek-flash-latest-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "DeepSeek: DeepSeek Flash Latest OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 DeepSeek: DeepSeek Flash Latest의 OpenRouter 경유 단가가 $0.026/$0.26에서 $0.034/$0.6 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "deepseek-deepseek-flash-latest"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.026 / $0.26",
+      "after": "$0.034 / $0.6"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-z-ai-glm-flash-latest-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Z.ai: GLM Flash Latest OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Z.ai: GLM Flash Latest의 OpenRouter 경유 단가가 $0.0356/$0.0784에서 $0.042/$0.184 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "z-ai-glm-flash-latest"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.0356 / $0.0784",
+      "after": "$0.042 / $0.184"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-glm-5-3-flash-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "GLM 5.3 Flash OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 GLM 5.3 Flash의 OpenRouter 경유 단가가 $0.074/$0.24에서 $0.042/$0.184 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "glm-5.3-flash"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.074 / $0.24",
+      "after": "$0.042 / $0.184"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-z-ai-glm-latest-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Z.ai: GLM Latest OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Z.ai: GLM Latest의 OpenRouter 경유 단가가 $1.2/$4에서 $1.4/$4.4 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "z-ai-glm-latest"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$1.2 / $4",
+      "after": "$1.4 / $4.4"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-qwen-qwen3-8-27b-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Qwen: Qwen3.8 27B OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Qwen: Qwen3.8 27B의 OpenRouter 경유 단가가 $0.04/$1.35에서 $0.06/$1.96 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "qwen-qwen3-8-27b"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.04 / $1.35",
+      "after": "$0.06 / $1.96"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-deepseek-deepseek-v4-pro-0813-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "DeepSeek: DeepSeek V4 Pro 0813 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 DeepSeek: DeepSeek V4 Pro 0813의 OpenRouter 경유 단가가 $0.55/$2에서 $0.66/$1.98 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "deepseek-deepseek-v4-pro-0813"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.55 / $2",
+      "after": "$0.66 / $1.98"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-nvidia-nemotron-3-5-lightning-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "NVIDIA: Nemotron 3.5 Lightning OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 NVIDIA: Nemotron 3.5 Lightning의 OpenRouter 경유 단가가 $0.05/$0.16에서 $0.02/$0.096 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "nvidia-nemotron-3-5-lightning"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.05 / $0.16",
+      "after": "$0.02 / $0.096"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-deepseek-deepseek-v4-flash-latest-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "DeepSeek: DeepSeek V4 Flash Latest OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 DeepSeek: DeepSeek V4 Flash Latest의 OpenRouter 경유 단가가 $0.0458/$0.27에서 $0.06/$0.18 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "deepseek-deepseek-v4-flash-latest"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.0458 / $0.27",
+      "after": "$0.06 / $0.18"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-openai-gpt-5-6-sol-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "OpenAI: GPT-5.6 Sol OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 OpenAI: GPT-5.6 Sol의 OpenRouter 경유 단가가 $5.5/$33에서 $5/$30 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "openai-gpt-5-6-sol"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$5.5 / $33",
+      "after": "$5 / $30"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-z-ai-glm-5-2-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Z.ai: GLM 5.2 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Z.ai: GLM 5.2의 OpenRouter 경유 단가가 $0.007/$5.8에서 $0.62/$2.42 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "z-ai-glm-5-2"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.007 / $5.8",
+      "after": "$0.62 / $2.42"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-qwen-qwen3-7-plus-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Qwen: Qwen3.7 Plus OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Qwen: Qwen3.7 Plus의 OpenRouter 경유 단가가 $0.2208/$0.8808에서 $0.32/$1.28 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "qwen-qwen3-7-plus"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.2208 / $0.8808",
+      "after": "$0.32 / $1.28"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-qwen-qwen3-6-35b-a3b-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Qwen: Qwen3.6 35B A3B OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Qwen: Qwen3.6 35B A3B의 OpenRouter 경유 단가가 $0.116/$0.872에서 $0.111/$0.835 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "qwen-qwen3-6-35b-a3b"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.116 / $0.872",
+      "after": "$0.111 / $0.835"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-qwen-qwen3-6-27b-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Qwen: Qwen3.6 27B OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Qwen: Qwen3.6 27B의 OpenRouter 경유 단가가 $0.249/$2.43에서 $0.45/$3.2 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "qwen-qwen3-6-27b"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.249 / $2.43",
+      "after": "$0.45 / $3.2"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-deepseek-deepseek-v4-pro-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "DeepSeek: DeepSeek V4 Pro 0423 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 DeepSeek: DeepSeek V4 Pro 0423의 OpenRouter 경유 단가가 $0.39053/$1.5791에서 $0.881228/$1.5082 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "deepseek-deepseek-v4-pro"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.39053 / $1.5791",
+      "after": "$0.881228 / $1.5082"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-z-ai-glm-5-1-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Z.ai: GLM 5.1 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Z.ai: GLM 5.1의 OpenRouter 경유 단가가 $0.9394/$2.9524에서 $0.94/$2.95 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "z-ai-glm-5-1"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.9394 / $2.9524",
+      "after": "$0.94 / $2.95"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-google-gemma-4-26b-a4b-it-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Google: Gemma 4 26B A4B  OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Google: Gemma 4 26B A4B 의 OpenRouter 경유 단가가 $0.0675/$0.2025에서 $0.05625/$0.16875 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "google-gemma-4-26b-a4b-it"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.0675 / $0.2025",
+      "after": "$0.05625 / $0.16875"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-qwen-qwen3-5-9b-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Qwen: Qwen3.5-9B OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Qwen: Qwen3.5-9B의 OpenRouter 경유 단가가 $0.085/$0.125에서 $0.06/$0.088 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "qwen-qwen3-5-9b"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.085 / $0.125",
+      "after": "$0.06 / $0.088"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-qwen-qwen3-5-35b-a3b-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Qwen: Qwen3.5-35B-A3B OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Qwen: Qwen3.5-35B-A3B의 OpenRouter 경유 단가가 $0.14/$1에서 $0.065/$0.75 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "qwen-qwen3-5-35b-a3b"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.14 / $1",
+      "after": "$0.065 / $0.75"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-z-ai-glm-5-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "Z.ai: GLM 5 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Z.ai: GLM 5의 OpenRouter 경유 단가가 $1/$3.2에서 $0.6/$1.92 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "z-ai-glm-5"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$1 / $3.2",
+      "after": "$0.6 / $1.92"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-deepseek-deepseek-v3-2-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "DeepSeek: DeepSeek V3.2 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 DeepSeek: DeepSeek V3.2의 OpenRouter 경유 단가가 $0.28/$0.42에서 $0.26/$0.38 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "deepseek-deepseek-v3-2"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.28 / $0.42",
+      "after": "$0.26 / $0.38"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-qwen-qwen3-next-80b-a3b-instruct-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Qwen: Qwen3 Next 80B A3B Instruct OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Qwen: Qwen3 Next 80B A3B Instruct의 OpenRouter 경유 단가가 $0.09/$1.1에서 $0.1/$1.1 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "qwen-qwen3-next-80b-a3b-instruct"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.09 / $1.1",
+      "after": "$0.1 / $1.1"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-openai-gpt-oss-120b-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "OpenAI: gpt-oss-120b OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 OpenAI: gpt-oss-120b의 OpenRouter 경유 단가가 $0.09/$0.36에서 $0.037/$0.17 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "openai-gpt-oss-120b"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.09 / $0.36",
+      "after": "$0.037 / $0.17"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-google-gemma-3-27b-it-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "hub-policy",
+    "severity": "info",
+    "title": "Google: Gemma 3 27B OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 Google: Gemma 3 27B의 OpenRouter 경유 단가가 $0.08/$0.16에서 $0.08/$0.45 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "google-gemma-3-27b-it"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.08 / $0.16",
+      "after": "$0.08 / $0.45"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
+    "id": "brief-2026-12-19-deepseek-deepseek-chat-price",
+    "date": "2026-12-19",
+    "detectedAt": "2026-12-19T04:30:34Z",
+    "type": "price-drop",
+    "severity": "info",
+    "title": "DeepSeek: DeepSeek V3 OpenRouter 경유 단가 변경 감지",
+    "summary": "공식 카탈로그 동기화로 DeepSeek: DeepSeek V3의 OpenRouter 경유 단가가 $0.32/$0.89에서 $0.2574/$1.0287 (입력/출력, 1M 기준)로 갱신되었습니다.",
+    "relatedHubIds": [
+      "openrouter"
+    ],
+    "relatedModelIds": [
+      "deepseek-deepseek-chat"
+    ],
+    "metricsDelta": {
+      "label": "Input / Output 1M 단가",
+      "before": "$0.32 / $0.89",
+      "after": "$0.2574 / $1.0287"
+    },
+    "verifiedBy": "tier1-api",
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ]
+  },
+  {
     "id": "brief-2026-12-12-deepseek-v4-1-flash-price",
     "date": "2026-12-12",
     "detectedAt": "2026-12-12T02:11:58Z",
