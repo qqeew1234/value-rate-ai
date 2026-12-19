@@ -1,17 +1,20 @@
-import hubsJson from '../../data/hubs.json';
+import plansJson from '../../data/plans.json';
 import modelsJson from '../../data/models.json';
 import briefingsJson from '../../data/briefings.json';
+import taskPresetsJson from '../../data/task-presets.json';
 import {
   BriefingsDatasetSchema,
-  HubsDatasetSchema,
   ModelsDatasetSchema,
+  PlansDatasetSchema,
+  TaskPresetsDatasetSchema,
   type Briefing,
-  type Hub,
   type Model,
+  type Plan,
+  type TaskPreset,
 } from '../../shared/schema';
 
-export function getVerifiedHubs(): Hub[] {
-  return HubsDatasetSchema.parse(hubsJson);
+export function getVerifiedPlans(): Plan[] {
+  return PlansDatasetSchema.parse(plansJson);
 }
 
 export function getVerifiedModels(): Model[] {
@@ -24,21 +27,23 @@ export function getVerifiedBriefings(): Briefing[] {
   );
 }
 
-export function getHubKpis(hubs: Hub[]) {
-  const activeHubs = hubs.filter((h) => h.status === 'active');
-  const zeroMarkupCount = activeHubs.filter((h) => h.attributes.zeroMarkup).length;
-  const unlockCount = activeHubs.filter((h) => h.hasUnlockBenefit).length;
-  const latestVerifiedAt = hubs
-    .map((h) => h.lastVerifiedAt)
-    .sort()
-    .at(-1) ?? new Date().toISOString();
+export function getTaskPresets(): TaskPreset[] {
+  return TaskPresetsDatasetSchema.parse(taskPresetsJson);
+}
+
+export function getPlanKpis(plans: Plan[]) {
+  const activePlans = plans.filter((p) => p.status === 'active');
+  const latestVerifiedAt =
+    plans
+      .map((p) => p.lastVerifiedAt)
+      .sort()
+      .at(-1) ?? new Date().toISOString();
 
   return {
-    activeCount: activeHubs.length,
-    totalCount: hubs.length,
-    cautionOrRetiredCount: hubs.length - activeHubs.length,
-    zeroMarkupCount,
-    unlockCount,
+    activeCount: activePlans.length,
+    totalCount: plans.length,
+    cautionOrRetiredCount: plans.length - activePlans.length,
+    freeCount: activePlans.filter((p) => p.monthlyPriceUsd === 0).length,
     latestVerifiedAt,
   };
 }

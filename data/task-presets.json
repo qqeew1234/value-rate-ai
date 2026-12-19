@@ -1,0 +1,57 @@
+[
+  {
+    "id": "coding",
+    "label": "코딩 · 리팩터링",
+    "description": "에이전틱 멀티스텝 코드 작성·디버깅·리팩터링 루프. 반복 호출로 컨텍스트 캐시 적중률이 높은 작업.",
+    "inputTokens": 8000,
+    "cachedInputTokens": 6000,
+    "outputTokens": 1200,
+    "runsPerMonthLight": 300,
+    "runsPerMonthHeavy": 1500,
+    "modality": "text-coding"
+  },
+  {
+    "id": "summarize",
+    "label": "문서 요약 · 번역",
+    "description": "긴 문서·로그 요약과 번역. 대량 입력 후 짧은 출력, 캐시 재사용이 많은 배치성 작업.",
+    "inputTokens": 20000,
+    "cachedInputTokens": 15000,
+    "outputTokens": 1500,
+    "runsPerMonthLight": 200,
+    "runsPerMonthHeavy": 2000,
+    "modality": "text-coding"
+  },
+  {
+    "id": "reasoning",
+    "label": "추론 · 분석",
+    "description": "심층 추론·아키텍처 설계·데이터 분석. 긴 사고(Thinking) 출력이 필요한 작업.",
+    "inputTokens": 5000,
+    "cachedInputTokens": 2000,
+    "outputTokens": 3000,
+    "runsPerMonthLight": 100,
+    "runsPerMonthHeavy": 800,
+    "modality": "text-coding"
+  },
+  {
+    "id": "chat",
+    "label": "일상 Q&A · 초안",
+    "description": "일상 질의응답·이메일 초안·간단한 글쓰기. 짧은 입출력 반복 작업.",
+    "inputTokens": 1500,
+    "cachedInputTokens": 500,
+    "outputTokens": 500,
+    "runsPerMonthLight": 1000,
+    "runsPerMonthHeavy": 10000,
+    "modality": "text-coding"
+  },
+  {
+    "id": "multimodal",
+    "label": "음성 · 이미지",
+    "description": "STT 전사·이미지 생성·비디오 편집 등 토큰 환산 입력이 큰 멀티모달 작업.",
+    "inputTokens": 10000,
+    "cachedInputTokens": 3000,
+    "outputTokens": 800,
+    "runsPerMonthLight": 100,
+    "runsPerMonthHeavy": 1000,
+    "modality": null
+  }
+]

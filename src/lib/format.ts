@@ -1,4 +1,12 @@
-import type { BriefingType, HubCategory, ModelModality, RecordStatus } from '../../shared/schema';
+import type {
+  BriefingType,
+  ModelModality,
+  OveragePolicy,
+  PlanCategory,
+  PriceTier,
+  QuotaType,
+  RecordStatus,
+} from '../../shared/schema';
 
 export function formatUsdRate(value: number | null, decimals = 2): string {
   if (value === null || Number.isNaN(value)) {
@@ -73,10 +81,35 @@ export function formatUtcTimestamp(iso: string): string {
   }
 }
 
-export const HUB_CATEGORY_LABELS: Record<HubCategory, string> = {
-  'router-gateway': '라우터 & 게이트웨이',
-  'agent-harness': '에이전트 & 하네스',
-  'low-cost-inference': '저비용 추론 API',
+export const PLAN_CATEGORY_LABELS: Record<PlanCategory, string> = {
+  general: '일반 · 일상',
+  coding: '코딩 · 개발',
+  multimodal: '멀티모달 · 생성',
+  team: '팀 · 조직',
+};
+
+export const PRICE_TIER_LABELS: Record<PriceTier, string> = {
+  free: '무료',
+  budget: '경량 유료',
+  standard: '표준',
+  power: '고용량',
+  team: '팀',
+};
+
+export const QUOTA_TYPE_LABELS: Record<QuotaType, string> = {
+  'rolling-window': '기간 롤링 한도',
+  credits: '크레딧 과금',
+  'fast-slow-pool': '속도 티어 풀',
+  unlimited: '무제한',
+  undisclosed: '미공개',
+};
+
+export const OVERAGE_POLICY_LABELS: Record<OveragePolicy, string> = {
+  'hard-cap': '초과 차단',
+  'slow-queue': '지연 대기열',
+  'payg-api': 'API 종량제 전환',
+  'topup-credits': '크레딧 추가 구매',
+  unknown: '미공개',
 };
 
 export const MODEL_MODALITY_LABELS: Record<ModelModality, string> = {
@@ -94,6 +127,7 @@ export const STATUS_LABELS: Record<RecordStatus, string> = {
 export const BRIEFING_TYPE_LABELS: Record<BriefingType, string> = {
   'price-drop': '가격 인하',
   'new-model': '신규 모델 출시',
-  'hub-policy': '수수료 · 한도 변경',
+  'plan-price-change': '구독료 변동',
+  'quota-change': '한도 · 정책 변경',
   deprecation: '서비스 종료 · 주의',
 };

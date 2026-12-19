@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "ValueRate AI — Verified low-cost AI hubs, gateways, coding agents & cost-effective AI model ledger directory",
+  "description": "ValueRate AI — Cost-per-task AI model comparison & subscription plan ledger directory",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
