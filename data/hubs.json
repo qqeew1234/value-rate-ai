@@ -116,7 +116,7 @@
     "description": "MIT 라이선스 오픈소스 코딩 에이전트와 코딩에 검증된 모델만 큐레이션해 원가 수준으로 중계하는 OpenCode Console(Zen) 및 월 $10 정액형 OpenCode Go 플랜을 함께 제공한다. 75개 이상의 프로바이더 BYOK 연동을 지원한다.",
     "homepageUrl": "https://opencode.ai",
     "githubRepo": "sst/opencode",
-    "latestReleaseTag": "v2.5.1",
+    "latestReleaseTag": "v2.6.4",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "에이전트 무료 (MIT) · 선택형 OpenCode Go $10/월 · Console 종량제",
@@ -154,7 +154,7 @@
       "https://opencode.ai/docs/zen",
       "https://github.com/sst/opencode/releases"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "kilo-code",
@@ -215,7 +215,7 @@
     "description": "Google이 공식 배포하는 오픈소스 터미널 AI 에이전트로, 신용카드 등록 없이 Google 계정 OAuth 로그인만으로 분당 60회·일일 1,000회 요청의 넉넉한 무료 쿼터를 제공하며 Google AI Studio API 키 전환도 즉시 가능하다.",
     "homepageUrl": "https://github.com/google-gemini/gemini-cli",
     "githubRepo": "google-gemini/gemini-cli",
-    "latestReleaseTag": "v0.73.0",
+    "latestReleaseTag": "v0.74.1",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "Google 계정 로그인 시 $0 · AI Studio 유료 키 연동 시 원가 종량제",
@@ -252,7 +252,7 @@
       "https://github.com/google-gemini/gemini-cli/releases",
       "https://ai.google.dev/gemini-api/docs/rate-limits"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "google-ai-studio",
@@ -528,7 +528,7 @@
     "description": "중간 플랫폼 중계 수수료 없이 사용자가 보유한 OrcaRouter·OpenRouter·AI Studio 등 1차 API 키를 직접 연결해 실행하는 MIT 라이선스 자율 코딩 및 워크플로 에이전트다.",
     "homepageUrl": "https://openclaw.ai",
     "githubRepo": "openclaw/openclaw",
-    "latestReleaseTag": "v2026.12.9",
+    "latestReleaseTag": "v2026.12.15",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "MIT 완전 무료 (100% BYOK · 자체 과금 없음)",
@@ -564,7 +564,7 @@
       "https://openclaw.ai",
       "https://github.com/openclaw/openclaw/releases"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "pi-agent",
@@ -624,7 +624,7 @@
     "description": "Nous Research가 공개한 MIT 라이선스 에이전트 프레임워크로 OpenRouter, OrcaRouter, OpenAI 호환 엔드포인트와 자유롭게 연결(BYOK)되며 도구 호출 및 장기 메모리 루프를 플랫폼 수수료 없이 구동한다.",
     "homepageUrl": "https://hermes-agent.nousresearch.com",
     "githubRepo": "NousResearch/hermes-agent",
-    "latestReleaseTag": "v1.0.2",
+    "latestReleaseTag": "v1.0.7",
     "pricing": {
       "subscriptionMonthlyUsd": 0,
       "subscriptionNote": "MIT 오픈소스 무료 (100% BYOK)",
@@ -660,7 +660,7 @@
       "https://hermes-agent.nousresearch.com",
       "https://github.com/NousResearch/hermes-agent/releases"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "github-models",

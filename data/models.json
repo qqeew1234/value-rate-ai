@@ -17,8 +17,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0,
-        "outputPer1M": 0,
+        "inputPer1M": 0.07,
+        "outputPer1M": 0.35,
         "freeTierAvailable": true,
         "available": true,
         "note": "토큰 마크업 0% · :free 변형으로만 등재 (1M 컨텍스트, 최대 출력 512K)"
@@ -36,7 +36,7 @@
       "https://openrouter.ai/api/v1/models",
       "https://ai.meta.com"
     ],
-    "lastVerifiedAt": "2026-12-10T02:14:09Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "glm-5.3-flash",
@@ -64,8 +64,8 @@
       },
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.074,
-        "outputPer1M": 0.24,
+        "inputPer1M": 0.042,
+        "outputPer1M": 0.184,
         "freeTierAvailable": true,
         "available": true,
         "note": "토큰 마크업 0% · 충전 수수료 별도"
@@ -99,7 +99,7 @@
       "https://openrouter.ai/api/v1/models",
       "https://opencode.ai/docs/zen"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "glm-5.4-economy",
@@ -761,8 +761,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.024,
-        "outputPer1M": 0.144,
+        "inputPer1M": 0.02,
+        "outputPer1M": 0.15,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -777,7 +777,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "z-ai-glm-5-4",
@@ -833,8 +833,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 1,
-        "outputPer1M": 3,
+        "inputPer1M": 0.78,
+        "outputPer1M": 2.34,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -849,7 +849,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "google-gemini-hydrogen-latest",
@@ -977,8 +977,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.2403,
-        "outputPer1M": 8.1523,
+        "inputPer1M": 0.207,
+        "outputPer1M": 8.1,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -993,7 +993,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "stepfun-step-5",
@@ -1121,8 +1121,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.01,
-        "outputPer1M": 0.04,
+        "inputPer1M": 0.03,
+        "outputPer1M": 0.12,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -1137,7 +1137,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "upstage-solar-pro-4-contributor",
@@ -1229,8 +1229,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.06,
-        "outputPer1M": 0.24,
+        "inputPer1M": 0.02475,
+        "outputPer1M": 0.099,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -1245,7 +1245,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "radixark-daisyrose-27b",
@@ -1265,8 +1265,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.15,
-        "outputPer1M": 1.875,
+        "inputPer1M": 0.2,
+        "outputPer1M": 2.5,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -1281,7 +1281,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "mistralai-pixtral-large-2502",
@@ -1733,8 +1733,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.3,
-        "outputPer1M": 1,
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.5,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -1749,7 +1749,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "anthropic-claude-fable-5-2",
@@ -2345,7 +2345,7 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.253,
+        "inputPer1M": 0.207,
         "outputPer1M": 8.1,
         "freeTierAvailable": false,
         "available": true,
@@ -2361,7 +2361,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "minimax-minimax-m3-1-flash",
@@ -2417,8 +2417,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.045,
-        "outputPer1M": 0.25,
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.4,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -2433,7 +2433,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "elorian-glimpse",
@@ -2489,8 +2489,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.3,
-        "outputPer1M": 1,
+        "inputPer1M": 0.125,
+        "outputPer1M": 0.4,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -2505,7 +2505,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "prism-ml-ternary-bonsai-2-9b",
@@ -2921,8 +2921,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.3,
-        "outputPer1M": 0.9,
+        "inputPer1M": 0.075,
+        "outputPer1M": 0.225,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -2937,7 +2937,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "openai-gpt-6-1-sol-pro",
@@ -3641,8 +3641,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.54912,
-        "outputPer1M": 1.64736,
+        "inputPer1M": 0.66,
+        "outputPer1M": 1.98,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -3657,7 +3657,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "deepseek-deepseek-flash-latest",
@@ -3677,8 +3677,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.026,
-        "outputPer1M": 0.26,
+        "inputPer1M": 0.034,
+        "outputPer1M": 0.6,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -3693,7 +3693,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "inference-net-schematron-v2-turbo",
@@ -4253,8 +4253,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.0356,
-        "outputPer1M": 0.0784,
+        "inputPer1M": 0.042,
+        "outputPer1M": 0.184,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -4269,7 +4269,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "meta-muse-spark-1-2-contributor",
@@ -4433,8 +4433,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 1.2,
-        "outputPer1M": 4,
+        "inputPer1M": 1.4,
+        "outputPer1M": 4.4,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -4449,7 +4449,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "tencent-hy-mt2-7b",
@@ -4541,8 +4541,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.04,
-        "outputPer1M": 1.35,
+        "inputPer1M": 0.06,
+        "outputPer1M": 1.96,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -4557,7 +4557,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "google-gemini-3-7-flash",
@@ -4685,8 +4685,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.55,
-        "outputPer1M": 2,
+        "inputPer1M": 0.66,
+        "outputPer1M": 1.98,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -4701,7 +4701,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "x-ai-grok-4-6",
@@ -4746,7 +4746,7 @@
     "provider": "nvidia",
     "modality": "text-coding",
     "status": "active",
-    "contextWindow": 1048576,
+    "contextWindow": 262144,
     "maxOutputTokens": null,
     "officialPricing": {
       "inputPer1M": null,
@@ -4757,8 +4757,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.05,
-        "outputPer1M": 0.16,
+        "inputPer1M": 0.02,
+        "outputPer1M": 0.096,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -4773,7 +4773,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "upstage-solar-pro4",
@@ -4901,8 +4901,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.0458,
-        "outputPer1M": 0.27,
+        "inputPer1M": 0.06,
+        "outputPer1M": 0.18,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -4917,7 +4917,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "deepseek-deepseek-v4-flash-0731",
@@ -5405,8 +5405,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 5.5,
-        "outputPer1M": 33,
+        "inputPer1M": 5,
+        "outputPer1M": 30,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -5421,7 +5421,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "x-ai-grok-4-5",
@@ -5693,8 +5693,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.007,
-        "outputPer1M": 5.8,
+        "inputPer1M": 0.62,
+        "outputPer1M": 2.42,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -5709,7 +5709,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "moonshotai-kimi-k2-7-code",
@@ -5873,8 +5873,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.2208,
-        "outputPer1M": 0.8808,
+        "inputPer1M": 0.32,
+        "outputPer1M": 1.28,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -5889,7 +5889,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "minimax-minimax-m3",
@@ -6557,8 +6557,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.116,
-        "outputPer1M": 0.872,
+        "inputPer1M": 0.111,
+        "outputPer1M": 0.835,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -6573,7 +6573,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "qwen-qwen3-6-27b",
@@ -6593,8 +6593,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.249,
-        "outputPer1M": 2.43,
+        "inputPer1M": 0.45,
+        "outputPer1M": 3.2,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -6609,7 +6609,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "openai-gpt-5-5-pro",
@@ -6701,8 +6701,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.39053,
-        "outputPer1M": 1.5791,
+        "inputPer1M": 0.881228,
+        "outputPer1M": 1.5082,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -6717,7 +6717,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "deepseek-deepseek-v4-flash",
@@ -6917,8 +6917,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.9394,
-        "outputPer1M": 2.9524,
+        "inputPer1M": 0.94,
+        "outputPer1M": 2.95,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -6933,7 +6933,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "google-gemma-4-26b-a4b-it",
@@ -6953,8 +6953,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.0675,
-        "outputPer1M": 0.2025,
+        "inputPer1M": 0.05625,
+        "outputPer1M": 0.16875,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -6969,7 +6969,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "google-gemma-4-31b-it",
@@ -7529,8 +7529,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.085,
-        "outputPer1M": 0.125,
+        "inputPer1M": 0.06,
+        "outputPer1M": 0.088,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -7545,7 +7545,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "openai-gpt-5-4-pro",
@@ -7745,8 +7745,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.14,
-        "outputPer1M": 1,
+        "inputPer1M": 0.065,
+        "outputPer1M": 0.75,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -7761,7 +7761,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "qwen-qwen3-5-27b",
@@ -8177,8 +8177,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 1,
-        "outputPer1M": 3.2,
+        "inputPer1M": 0.6,
+        "outputPer1M": 1.92,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -8193,7 +8193,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "anthropic-claude-opus-4-6",
@@ -9005,8 +9005,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.28,
-        "outputPer1M": 0.42,
+        "inputPer1M": 0.26,
+        "outputPer1M": 0.38,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -9021,7 +9021,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "anthropic-claude-opus-4-5",
@@ -9725,7 +9725,7 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.09,
+        "inputPer1M": 0.1,
         "outputPer1M": 1.1,
         "freeTierAvailable": false,
         "available": true,
@@ -9741,7 +9741,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "nousresearch-hermes-4-405b",
@@ -9977,8 +9977,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.09,
-        "outputPer1M": 0.36,
+        "inputPer1M": 0.037,
+        "outputPer1M": 0.17,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -9993,7 +9993,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "openai-gpt-oss-20b",
@@ -11202,7 +11202,7 @@
       {
         "hubId": "openrouter",
         "inputPer1M": 0.08,
-        "outputPer1M": 0.16,
+        "outputPer1M": 0.45,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -11217,7 +11217,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "thedrummer-skyfall-36b-v2",
@@ -11489,8 +11489,8 @@
     "hubPricing": [
       {
         "hubId": "openrouter",
-        "inputPer1M": 0.32,
-        "outputPer1M": 0.89,
+        "inputPer1M": 0.2574,
+        "outputPer1M": 1.0287,
         "freeTierAvailable": false,
         "available": true,
         "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
@@ -11505,7 +11505,7 @@
     "sourceUrls": [
       "https://openrouter.ai/api/v1/models"
     ],
-    "lastVerifiedAt": "2026-12-12T02:11:58Z"
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   },
   {
     "id": "cohere-command-r7b-12-2024",
@@ -12334,5 +12334,293 @@
       "https://openrouter.ai/api/v1/models"
     ],
     "lastVerifiedAt": "2026-12-12T02:11:58Z"
+  },
+  {
+    "id": "prime-intellect-intellect-4",
+    "apiModelId": "prime-intellect/intellect-4",
+    "name": "Prime Intellect: INTELLECT-4",
+    "provider": "prime-intellect",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 1048576,
+    "maxOutputTokens": null,
+    "officialPricing": {
+      "inputPer1M": null,
+      "outputPer1M": null,
+      "cachedInputPer1M": null,
+      "unitNote": "제조사 공식 단가 미검증 (Tier 1 자동 편입) — 경유가는 hubPricing 참조"
+    },
+    "hubPricing": [
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.4,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
+      }
+    ],
+    "highlights": [
+      "자동 편입 (Tier 1 API)",
+      "API 카탈로그 등재"
+    ],
+    "summary": "prime-intellect의 Prime Intellect: INTELLECT-4. OpenRouter 공식 카탈로그에서 자동 편입되었습니다.",
+    "cautionReason": null,
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
+  },
+  {
+    "id": "google-gemini-helium-latest",
+    "apiModelId": "~google/gemini-helium-latest",
+    "name": "Google: Gemini Helium Latest",
+    "provider": "~google",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 1048576,
+    "maxOutputTokens": null,
+    "officialPricing": {
+      "inputPer1M": null,
+      "outputPer1M": null,
+      "cachedInputPer1M": null,
+      "unitNote": "제조사 공식 단가 미검증 (Tier 1 자동 편입) — 경유가는 hubPricing 참조"
+    },
+    "hubPricing": [
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 1.5,
+        "outputPer1M": 7.5,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
+      }
+    ],
+    "highlights": [
+      "자동 편입 (Tier 1 API)",
+      "API 카탈로그 등재"
+    ],
+    "summary": "~google의 Google: Gemini Helium Latest. OpenRouter 공식 카탈로그에서 자동 편입되었습니다.",
+    "cautionReason": null,
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
+  },
+  {
+    "id": "google-gemini-helium",
+    "apiModelId": "google/gemini-helium",
+    "name": "Google: Gemini Helium",
+    "provider": "google",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 1048576,
+    "maxOutputTokens": null,
+    "officialPricing": {
+      "inputPer1M": null,
+      "outputPer1M": null,
+      "cachedInputPer1M": null,
+      "unitNote": "제조사 공식 단가 미검증 (Tier 1 자동 편입) — 경유가는 hubPricing 참조"
+    },
+    "hubPricing": [
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 1.5,
+        "outputPer1M": 7.5,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
+      }
+    ],
+    "highlights": [
+      "자동 편입 (Tier 1 API)",
+      "API 카탈로그 등재"
+    ],
+    "summary": "google의 Google: Gemini Helium. OpenRouter 공식 카탈로그에서 자동 편입되었습니다.",
+    "cautionReason": null,
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
+  },
+  {
+    "id": "mistralai-mistral-5-flash",
+    "apiModelId": "mistralai/mistral-5-flash",
+    "name": "Mistral: Mistral 5 Flash",
+    "provider": "mistralai",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 1048576,
+    "maxOutputTokens": null,
+    "officialPricing": {
+      "inputPer1M": null,
+      "outputPer1M": null,
+      "cachedInputPer1M": null,
+      "unitNote": "제조사 공식 단가 미검증 (Tier 1 자동 편입) — 경유가는 hubPricing 참조"
+    },
+    "hubPricing": [
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.084,
+        "outputPer1M": 0.24,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
+      }
+    ],
+    "highlights": [
+      "자동 편입 (Tier 1 API)",
+      "API 카탈로그 등재"
+    ],
+    "summary": "mistralai의 Mistral: Mistral 5 Flash. OpenRouter 공식 카탈로그에서 자동 편입되었습니다.",
+    "cautionReason": null,
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
+  },
+  {
+    "id": "mistralai-mistral-5-nano",
+    "apiModelId": "mistralai/mistral-5-nano",
+    "name": "Mistral: Mistral 5 Nano",
+    "provider": "mistralai",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 1048576,
+    "maxOutputTokens": null,
+    "officialPricing": {
+      "inputPer1M": null,
+      "outputPer1M": null,
+      "cachedInputPer1M": null,
+      "unitNote": "제조사 공식 단가 미검증 (Tier 1 자동 편입) — 경유가는 hubPricing 참조"
+    },
+    "hubPricing": [
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.042,
+        "outputPer1M": 0.12,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
+      }
+    ],
+    "highlights": [
+      "자동 편입 (Tier 1 API)",
+      "API 카탈로그 등재"
+    ],
+    "summary": "mistralai의 Mistral: Mistral 5 Nano. OpenRouter 공식 카탈로그에서 자동 편입되었습니다.",
+    "cautionReason": null,
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
+  },
+  {
+    "id": "nex-agi-nex-ic",
+    "apiModelId": "nex-agi/nex-ic",
+    "name": "Nex AGI: Nex-IC",
+    "provider": "nex-agi",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 262144,
+    "maxOutputTokens": null,
+    "officialPricing": {
+      "inputPer1M": null,
+      "outputPer1M": null,
+      "cachedInputPer1M": null,
+      "unitNote": "제조사 공식 단가 미검증 (Tier 1 자동 편입) — 경유가는 hubPricing 참조"
+    },
+    "hubPricing": [
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.6,
+        "outputPer1M": 2.4,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
+      }
+    ],
+    "highlights": [
+      "자동 편입 (Tier 1 API)",
+      "API 카탈로그 등재"
+    ],
+    "summary": "nex-agi의 Nex AGI: Nex-IC. OpenRouter 공식 카탈로그에서 자동 편입되었습니다.",
+    "cautionReason": null,
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
+  },
+  {
+    "id": "google-lyria-4",
+    "apiModelId": "google/lyria-4",
+    "name": "Google: Lyria 4",
+    "provider": "google",
+    "modality": "audio-stt-tts",
+    "status": "active",
+    "contextWindow": 1048576,
+    "maxOutputTokens": null,
+    "officialPricing": {
+      "inputPer1M": null,
+      "outputPer1M": null,
+      "cachedInputPer1M": null,
+      "unitNote": "제조사 공식 단가 미검증 (Tier 1 자동 편입) — 경유가는 hubPricing 참조"
+    },
+    "hubPricing": [
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
+      }
+    ],
+    "highlights": [
+      "자동 편입 (Tier 1 API)",
+      "audio-stt-tts"
+    ],
+    "summary": "google의 Google: Lyria 4. OpenRouter 공식 카탈로그에서 자동 편입되었습니다.",
+    "cautionReason": null,
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
+  },
+  {
+    "id": "deepseek-deepseek-v4-1-flash-1214",
+    "apiModelId": "deepseek/deepseek-v4.1-flash-1214",
+    "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
+    "provider": "deepseek",
+    "modality": "text-coding",
+    "status": "active",
+    "contextWindow": 1048576,
+    "maxOutputTokens": null,
+    "officialPricing": {
+      "inputPer1M": null,
+      "outputPer1M": null,
+      "cachedInputPer1M": null,
+      "unitNote": "제조사 공식 단가 미검증 (Tier 1 자동 편입) — 경유가는 hubPricing 참조"
+    },
+    "hubPricing": [
+      {
+        "hubId": "openrouter",
+        "inputPer1M": 0.034,
+        "outputPer1M": 0.6,
+        "freeTierAvailable": false,
+        "available": true,
+        "note": "토큰 마크업 0% · 충전 시 결제 수수료 별도"
+      }
+    ],
+    "highlights": [
+      "자동 편입 (Tier 1 API)",
+      "API 카탈로그 등재"
+    ],
+    "summary": "deepseek의 DeepSeek: DeepSeek V4.1 Flash 1214. OpenRouter 공식 카탈로그에서 자동 편입되었습니다.",
+    "cautionReason": null,
+    "sourceUrls": [
+      "https://openrouter.ai/api/v1/models"
+    ],
+    "lastVerifiedAt": "2026-12-19T04:30:34Z"
   }
 ]
