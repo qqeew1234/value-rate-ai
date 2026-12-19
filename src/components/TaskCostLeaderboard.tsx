@@ -62,9 +62,15 @@ export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderbo
     [rows, preset]
   );
 
+  const validRows = rows.filter(
+    (r) => r.cost !== null && r.intelligence !== null && r.value !== null
+  );
+
+  const effectiveShowUndisclosed = showUndisclosed || validRows.length === 0;
+
   const visibleRows = useMemo(() => {
     let filtered = rows;
-    if (!showUndisclosed) {
+    if (!effectiveShowUndisclosed) {
       filtered = filtered.filter(
         (r) => r.cost !== null && r.intelligence !== null && r.value !== null
       );
@@ -85,7 +91,7 @@ export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderbo
       return ca - cb;
     });
     return sorted.slice(0, 25);
-  }, [rows, sortMode, showUndisclosed]);
+  }, [rows, sortMode, effectiveShowUndisclosed]);
 
   const undisclosedCount = rows.filter(
     (r) => r.cost === null || r.intelligence === null || r.value === null
@@ -165,10 +171,10 @@ export function TaskCostLeaderboard({ models, plans, presets }: TaskCostLeaderbo
       <div className="flex items-center justify-between px-1">
         <button
           type="button"
-          aria-pressed={showUndisclosed}
+          aria-pressed={effectiveShowUndisclosed}
           onClick={() => setShowUndisclosed((v) => !v)}
           className={`cursor-pointer rounded-full border px-3 py-1 text-xs transition-colors ${
-            showUndisclosed
+            effectiveShowUndisclosed
               ? 'border-[#1A1919] bg-[#E4F222] text-[#1A1919] font-medium'
               : 'border-[#E4E1DA] bg-[#FDFDFC] text-[#1A1919]/70 hover:bg-[#F3F1EE]'
           }`}
